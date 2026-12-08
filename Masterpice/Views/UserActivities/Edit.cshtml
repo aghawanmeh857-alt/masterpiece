@@ -1,0 +1,131 @@
+@model Masterpice.Models.UserActivity
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>UserActivity</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="UserId" class="form-label"></label>
+                <input asp-for="UserId" class="form-control" />
+                <span asp-validation-for="UserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ActorUserId" class="form-label"></label>
+                <input asp-for="ActorUserId" class="form-control" />
+                <span asp-validation-for="ActorUserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ActivityType" class="form-label"></label>
+                <input asp-for="ActivityType" class="form-control" />
+                <span asp-validation-for="ActivityType" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="PreviousStatus" class="form-label"></label>
+                <input asp-for="PreviousStatus" class="form-control" />
+                <span asp-validation-for="PreviousStatus" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NewStatus" class="form-label"></label>
+                <input asp-for="NewStatus" class="form-control" />
+                <span asp-validation-for="NewStatus" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ProjectId" class="form-label"></label>
+                <input asp-for="ProjectId" class="form-control" />
+                <span asp-validation-for="ProjectId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="JobId" class="form-label"></label>
+                <input asp-for="JobId" class="form-control" />
+                <span asp-validation-for="JobId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="InternshipId" class="form-label"></label>
+                <input asp-for="InternshipId" class="form-control" />
+                <span asp-validation-for="InternshipId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CourseId" class="form-label"></label>
+                <input asp-for="CourseId" class="form-control" />
+                <span asp-validation-for="CourseId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="EventId" class="form-label"></label>
+                <input asp-for="EventId" class="form-control" />
+                <span asp-validation-for="EventId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="LessonId" class="form-label"></label>
+                <input asp-for="LessonId" class="form-control" />
+                <span asp-validation-for="LessonId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ProjectApplicationId" class="form-label"></label>
+                <input asp-for="ProjectApplicationId" class="form-control" />
+                <span asp-validation-for="ProjectApplicationId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="JobApplicationId" class="form-label"></label>
+                <input asp-for="JobApplicationId" class="form-control" />
+                <span asp-validation-for="JobApplicationId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="InternshipApplicationId" class="form-label"></label>
+                <input asp-for="InternshipApplicationId" class="form-control" />
+                <span asp-validation-for="InternshipApplicationId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="EnrollmentId" class="form-label"></label>
+                <input asp-for="EnrollmentId" class="form-control" />
+                <span asp-validation-for="EnrollmentId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="EventRegistrationId" class="form-label"></label>
+                <input asp-for="EventRegistrationId" class="form-control" />
+                <span asp-validation-for="EventRegistrationId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="OrderId" class="form-label"></label>
+                <input asp-for="OrderId" class="form-control" />
+                <span asp-validation-for="OrderId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ChatId" class="form-label"></label>
+                <input asp-for="ChatId" class="form-control" />
+                <span asp-validation-for="ChatId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CreatedAt" class="form-label"></label>
+                <input asp-for="CreatedAt" class="form-control" />
+                <span asp-validation-for="CreatedAt" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+    </div>
+</div>
+<div class="mt-3">
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

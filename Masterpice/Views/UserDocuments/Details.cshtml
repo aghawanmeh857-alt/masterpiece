@@ -1,0 +1,34 @@
+@model Masterpice.Models.UserDocument
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>UserDocument</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.UserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DocumentType)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.DocumentType)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FileName)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FileName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FileUrl)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FileUrl)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FileType)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FileType)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FileSizeBytes)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FileSizeBytes)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UploadedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.UploadedAt)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

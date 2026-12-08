@@ -1,0 +1,26 @@
+@model Masterpice.Models.UserFollow
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>UserFollow</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FollowerUserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FollowerUserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FollowedUserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FollowedUserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

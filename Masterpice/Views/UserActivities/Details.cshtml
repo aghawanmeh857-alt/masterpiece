@@ -1,0 +1,62 @@
+@model Masterpice.Models.UserActivity
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>UserActivity</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.UserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ActorUserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ActorUserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ActivityType)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ActivityType)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Title)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Title)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Description)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.PreviousStatus)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.PreviousStatus)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.NewStatus)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.NewStatus)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProjectId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ProjectId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.JobId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.JobId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.InternshipId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.InternshipId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CourseId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CourseId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EventId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.EventId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.LessonId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.LessonId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProjectApplicationId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ProjectApplicationId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.JobApplicationId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.JobApplicationId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.InternshipApplicationId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.InternshipApplicationId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EnrollmentId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.EnrollmentId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EventRegistrationId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.EventRegistrationId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.OrderId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ChatId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ChatId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

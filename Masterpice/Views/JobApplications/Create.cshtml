@@ -1,0 +1,95 @@
+@model Masterpice.Models.JobApplication
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>JobApplication</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="JobId" class="form-label"></label>
+                <input asp-for="JobId" class="form-control" />
+                <span asp-validation-for="JobId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="UserId" class="form-label"></label>
+                <input asp-for="UserId" class="form-control" />
+                <span asp-validation-for="UserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ExperienceYears" class="form-label"></label>
+                <input asp-for="ExperienceYears" class="form-control" type="number" step="any" />
+                <span asp-validation-for="ExperienceYears" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CoverLetter" class="form-label"></label>
+                <textarea asp-for="CoverLetter" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="CoverLetter" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="PortfolioUrl" class="form-label"></label>
+                <input asp-for="PortfolioUrl" class="form-control" />
+                <span asp-validation-for="PortfolioUrl" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ResumeUrl" class="form-label"></label>
+                <input asp-for="ResumeUrl" class="form-control" />
+                <span asp-validation-for="ResumeUrl" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <input asp-for="Status" class="form-control" />
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ReviewedByUserId" class="form-label"></label>
+                <input asp-for="ReviewedByUserId" class="form-control" />
+                <span asp-validation-for="ReviewedByUserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ReviewedAt" class="form-label"></label>
+                <input asp-for="ReviewedAt" class="form-control" />
+                <span asp-validation-for="ReviewedAt" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AppliedAt" class="form-label"></label>
+                <input asp-for="AppliedAt" class="form-control" />
+                <span asp-validation-for="AppliedAt" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+    </div>
+</div>
+<div class="mt-3">
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

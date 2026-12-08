@@ -1,0 +1,178 @@
+.saei-admin #navigation {
+  min-height: 0;
+  align-content: start;
+}
+.saei-admin #navigation a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.saei-admin #navigation .nav-icon {
+  flex: 0 0 24px;
+  font: 20px system-ui;
+  text-align: center;
+}
+.saei-admin #navigation a[aria-current='page'] {
+  box-shadow: inset -3px 0 #ff783d;
+}
+.saei-admin .management-nav-group {
+  display: grid;
+  gap: 3px;
+}
+.saei-admin .management-nav-group > p {
+  margin: 10px 12px 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.saei-admin #navigation a:is(:hover, :focus-visible, [aria-current='page']) {
+  color: var(--accent-text);
+  background: var(--surface-raised);
+}
+html:not([data-theme='dark']) .saei-admin .sidebar :is(.brand, #navigation a, .sidebar-bottom a) {
+  color: #edf7f7;
+}
+html:not([data-theme='dark']) .saei-admin .sidebar :is(.brand small, .nav-label, .management-nav-group > p) {
+  color: #b8d5d7;
+}
+html:not([data-theme='dark']) .saei-admin #navigation a:is(:hover, :focus-visible, [aria-current='page']) {
+  color: white;
+  background: #31565c;
+}
+.saei-admin .brand,
+.saei-admin .top-actions {
+  min-width: 0;
+}
+.saei-admin .admin-logout {
+  margin: 0;
+}
+.saei-admin .admin-logout button,
+.saei-admin .theme-toggle {
+  min-height: 40px;
+}
+.saei-admin .quick-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px dashed var(--field-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent-text);
+  text-align: center;
+}
+.saei-admin .quick-actions a:hover {
+  background: var(--surface-raised);
+}
+.saei-admin .bar-fill {
+  min-width: 0;
+}
+.saei-admin .workspace,
+.saei-admin .admin-records {
+  min-width: 0;
+}
+.saei-admin .admin-records td {
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.saei-admin .admin-records td:first-child strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.saei-admin .heading-actions a,
+.saei-admin .page-heading > .secondary,
+.saei-admin .row-actions a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.saei-admin .row-actions a {
+  font-size: 11px;
+  padding-inline: 9px;
+}
+.saei-admin .row-actions a:hover,
+.saei-admin .page-heading > .secondary:hover {
+  color: var(--accent-text);
+  background: var(--surface-raised);
+}
+.saei-admin .admin-records .table-scroll:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.saei-admin .admin-record-form {
+  padding: clamp(16px, 3vw, 28px);
+}
+.saei-admin .admin-record-form > h1,
+.saei-admin .admin-record-form > h4,
+.saei-admin .admin-record-form > hr,
+.saei-admin .admin-record-form > div > h4,
+.saei-admin .admin-record-form > div > hr {
+  display: none;
+}
+.saei-admin .admin-record-form .col-md-6 {
+  width: min(100%, 760px);
+}
+.saei-admin .admin-record-form :is(.form-control, .form-select) {
+  background-color: var(--field-bg);
+  color: var(--text-main);
+  border-color: var(--field-border);
+  min-height: 44px;
+  border-radius: 9px;
+}
+.saei-admin .admin-record-form :is(.form-label, dt) {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.saei-admin .admin-record-form dd {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.saei-admin .admin-record-form dl.row > :is(dt, dd) {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--field-border);
+}
+.saei-admin .admin-record-form a:not(.btn) {
+  color: var(--accent-text);
+}
+.saei-admin .admin-record-form .btn-primary {
+  --bs-btn-bg: var(--workspace-button);
+  --bs-btn-border-color: var(--workspace-button);
+  --bs-btn-color: var(--workspace-button-text);
+  --bs-btn-hover-bg: var(--workspace-button);
+  --bs-btn-hover-border-color: var(--accent-text);
+  --bs-btn-hover-color: var(--workspace-button-text);
+}
+@media (max-width: 800px) {
+  .saei-admin .sidebar:not(.open) {
+    visibility: hidden;
+  }
+  .saei-admin .topbar {
+    min-height: 72px;
+  }
+}
+@media (max-width: 430px) {
+  .saei-admin .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .saei-admin .top-actions {
+    gap: 6px;
+  }
+  .saei-admin .admin-name,
+  .saei-admin .admin-avatar {
+    display: none;
+  }
+  .saei-admin .donut-layout {
+    flex-wrap: wrap;
+  }
+}
+

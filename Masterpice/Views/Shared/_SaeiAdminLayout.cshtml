@@ -1,0 +1,107 @@
+@using Masterpice.Models
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var overview = string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase);
+    var title = overview ? "نظرة عامة" : AdminNavigation.TitleFor(controller);
+    var recordPage = (ViewContext.RouteData.Values["action"] as string) switch
+    {
+        "Create" => "إضافة سجل",
+        "Edit" => "تعديل السجل",
+        "Details" => "تفاصيل السجل",
+        "Delete" => "حذف السجل",
+        _ => null
+    };
+    var dark = Context.Request.Query["theme"] == "dark";
+    var sectionIcons = new Dictionary<string, string>
+    {
+        ["Projects"] = "▣", ["Jobs"] = "▤", ["Internships"] = "◇",
+        ["Courses"] = "▧", ["Events"] = "▦", ["UserActivities"] = "↔",
+        ["ChatMessages"] = "✉", ["Chats"] = "◌", ["Favorites"] = "☆"
+    };
+}
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="@(dark ? "dark" : "light")" data-bs-theme="@(dark ? "dark" : "light")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="@(dark ? "#0b1526" : "#f3f6fb")" />
+    <title>@title — إدارة سعي</title>
+    <link rel="icon" href="~/saei/assets/branding/saei-logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/saei/Admin/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/arabic-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/dashboard-interactions.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/dashboard-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/workspace-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
+</head>
+<body data-section="lobby" data-dashboard="admin" class="saei-admin">
+    <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+    <aside class="sidebar" id="sidebar" aria-label="قائمة الإدارة">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Management">
+            <span class="logo-frame"><img src="~/saei/assets/branding/saei-logo.svg" alt="سعي" width="104" height="104" /></span>
+            <span>لوحة الإدارة<small>إدارة سعي</small></span>
+        </a>
+        <p class="nav-label">مساحة الإدارة</p>
+        <nav id="navigation" aria-label="أقسام لوحة الإدارة">
+            <a asp-area="" asp-controller="Home" asp-action="Management" aria-current="@(overview ? "page" : null)">
+                <span class="nav-icon" aria-hidden="true">◫</span> نظرة عامة
+            </a>
+            @foreach (var group in AdminNavigation.Groups)
+            {
+                <div class="management-nav-group" role="group" aria-label="@group.Title">
+                    <p>@group.Title</p>
+                    @foreach (var link in group.Links)
+                    {
+                        var current = string.Equals(controller, link.Controller, StringComparison.OrdinalIgnoreCase);
+                        <a asp-area="" asp-controller="@link.Controller" asp-action="Index"
+                           aria-current="@(current ? "page" : null)">
+                            <span class="nav-icon" aria-hidden="true">@sectionIcons.GetValueOrDefault(link.Controller, "·")</span>
+                            @link.Label
+                        </a>
+                    }
+                </div>
+            }
+        </nav>
+        <div class="sidebar-bottom"><a href="@Url.Content("~/saei/hero/userHero.html")">زيارة الموقع ↗</a></div>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <button type="button" id="menuButton" class="icon-button" aria-controls="sidebar"
+                    aria-expanded="false" aria-label="فتح قائمة الإدارة">☰</button>
+            <div class="breadcrumbs">سعي <span>/</span> لوحة الإدارة <span>/</span> <strong>@title</strong></div>
+            <div class="top-actions">
+                <button type="button" class="theme-toggle">@(dark ? "الوضع النهاري" : "الوضع الليلي")</button>
+                <span class="admin-avatar" aria-hidden="true">أ</span>
+                <span class="admin-name">الأدمن</span>
+                <form class="admin-logout" asp-area="Identity" asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Content("~/saei/hero/userHero.html")" method="post">
+                    <button type="submit" class="secondary">تسجيل الخروج</button>
+                </form>
+            </div>
+        </header>
+        <main id="main" tabindex="-1">
+            @if (recordPage == null)
+            {
+                @RenderBody()
+            }
+            else
+            {
+                <div class="page-heading">
+                    <div><h1>@recordPage</h1><p>@title</p></div>
+                    <a class="secondary" asp-action="Index">العودة للقائمة</a>
+                </div>
+                <div class="panel admin-record-form">@RenderBody()</div>
+            }
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="~/saei/assets/theme.js" asp-append-version="true"></script>
+    <script defer src="~/js/admin-management.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

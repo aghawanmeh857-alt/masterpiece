@@ -1,0 +1,104 @@
+@using System.Globalization
+@model Masterpice.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "إدارة سعي";
+    var groups = new (string Label, string Controller)[]
+    {
+        ("العمل الحر", "Projects"), ("الوظائف", "Jobs"), ("التدريب", "Internships"),
+        ("الأكاديمية", "Courses"), ("الفعاليات", "Events")
+    };
+    var counts = groups.Select(group => (group.Label, Count: Model.Content.Where(row => row.Section == group.Controller).Sum(row => row.Count))).ToArray();
+    var total = counts.Sum(row => row.Count);
+    var max = Math.Max(1, counts.Max(row => row.Count));
+    var published = Model.Content.Where(row => row.Status == "Published").Sum(row => row.Count);
+    var pending = Model.Content.Where(row => row.Status == "Pending").Sum(row => row.Count);
+    var first = total == 0 ? "0%" : ((double)published / total).ToString("0.####%", CultureInfo.InvariantCulture);
+    var second = total == 0 ? "0%" : (((double)published + pending) / total).ToString("0.####%", CultureInfo.InvariantCulture);
+    var donut = total == 0 ? "var(--surface-raised)" : $"conic-gradient(#46b88f 0 {first}, #ff783d {first} {second}, #8b9bb1 {second} 100%)";
+    var stats = new (string Label, int Count, string Note)[]
+    {
+        ("المستخدمون", Model.UserCount, "حسابات سعي"),
+        ("الفرص", counts.Take(3).Sum(row => row.Count), "مشاريع ووظائف وتدريب"),
+        ("الدورات والفعاليات", counts.Skip(3).Sum(row => row.Count), "محتوى تعليمي ولقاءات"),
+        ("بانتظار المراجعة", pending, "سجلات تحتاج المراجعة")
+    };
+}
+<div class="page-heading">
+    <div><h1>نظرة عامة</h1><p>تابع المحتوى والنشاط في سعي.</p></div>
+</div>
+<section class="stats-grid" aria-label="إحصاءات سعي">
+    @foreach (var stat in stats)
+    {
+        <article class="stat">
+            <div class="stat-top">@stat.Label</div>
+            <strong>@stat.Count</strong>
+            <small>@stat.Note</small>
+        </article>
+    }
+</section>
+<div class="chart-grid">
+    <section class="panel">
+        <div class="panel-heading"><h2>المحتوى حسب القسم</h2></div>
+        <div class="bar-chart">
+            @foreach (var row in counts)
+            {
+                var width = ((double)row.Count / max).ToString("0.####%", CultureInfo.InvariantCulture);
+                <div class="bar-row">
+                    <span>@row.Label</span>
+                    <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:@width"></div></div>
+                    <strong>@row.Count</strong>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-heading"><h2>حالة المحتوى</h2></div>
+        <div class="donut-layout">
+            <div class="donut" style="background:@donut"><strong>@total<small>إجمالي المحتوى</small></strong></div>
+            <div class="legend">
+                <span><i style="background:#46b88f" aria-hidden="true"></i>منشور · @published</span>
+                <span><i style="background:#ff783d" aria-hidden="true"></i>بانتظار المراجعة · @pending</span>
+                <span><i style="background:#8b9bb1" aria-hidden="true"></i>حالات أخرى · @(total - published - pending)</span>
+            </div>
+        </div>
+    </section>
+</div>
+<div class="lower-grid">
+    <section class="panel">
+        <div class="panel-heading"><h2>بانتظار المراجعة</h2></div>
+        @if (Model.ReviewItems.Count == 0)
+        {
+            <p class="muted">لا يوجد محتوى بانتظار المراجعة.</p>
+        }
+        @foreach (var row in Model.ReviewItems)
+        {
+            <div class="review-row">
+                <div><strong>@row.Title</strong><small>@Masterpice.Models.AdminNavigation.TitleFor(row.Section)</small></div>
+                <a class="text-button" asp-controller="@row.Section" asp-action="Edit" asp-route-id="@row.Id">مراجعة</a>
+            </div>
+        }
+    </section>
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>آخر النشاطات</h2>
+            <a class="text-button" asp-controller="UserActivities" asp-action="Index">السجل ←</a>
+        </div>
+        @if (Model.RecentActivity.Count == 0)
+        {
+            <p class="muted">لا يوجد نشاط مسجّل حاليًا.</p>
+        }
+        @foreach (var row in Model.RecentActivity)
+        {
+            <div class="activity-row"><span class="activity-dot" aria-hidden="true"></span><div>
+                <strong>@row.Title</strong><small>@row.CreatedAt?.ToString("yyyy-MM-dd")</small>
+            </div></div>
+        }
+    </section>
+</div>
+<nav class="quick-actions" aria-label="إجراءات سريعة">
+    <a asp-controller="Projects" asp-action="Create">+ مشروع جديد</a>
+    <a asp-controller="Jobs" asp-action="Create">+ فرصة عمل</a>
+    <a asp-controller="Courses" asp-action="Create">+ دورة تعليمية</a>
+    <a asp-controller="Events" asp-action="Create">+ فعالية</a>
+</nav>
+

@@ -1,0 +1,35 @@
+@{
+    var course = (Course)ViewBag.Course;
+    ViewData["Title"] = course.Title;
+}
+<main dir="rtl" lang="ar" class="py-4">
+    <h1>@course.Title</h1>
+    <p>@course.Description</p>
+    @if (course.Price > 0m)
+    {
+        <p>السعر @course.Price</p>
+        <form asp-controller="Cart" asp-action="Add" method="post">
+            <input type="hidden" name="kind" value="course" />
+            <input type="hidden" name="id" value="@course.Id" />
+            <button type="submit" class="btn btn-primary">أضف للسلّة</button>
+        </form>
+        <form asp-action="Enroll" asp-route-id="@course.Id" method="post" class="mt-3">
+            <label class="form-label">رقم عنصر الطلب المدفوع
+                <input class="form-control" type="number" name="orderItemId" min="1" required />
+            </label>
+            <button type="submit" class="btn btn-outline-primary">تسجيل بعد الدفع</button>
+        </form>
+    }
+    else
+    {
+        <form asp-action="Enroll" asp-route-id="@course.Id" method="post">
+            <button type="submit" class="btn btn-primary">سجّل بالدورة</button>
+        </form>
+    }
+    <form asp-controller="Favorites" asp-action="Add" method="post" class="mt-3">
+        <input type="hidden" name="kind" value="course" />
+        <input type="hidden" name="id" value="@course.Id" />
+        <button type="submit" class="btn btn-outline-primary">أضف للمفضلة</button>
+    </form>
+    <p class="mt-3"><a asp-action="Lessons" asp-route-id="@course.Id">دروس الدورة</a></p>
+</main>

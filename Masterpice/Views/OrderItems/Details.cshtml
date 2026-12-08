@@ -1,0 +1,32 @@
+@model Masterpice.Models.OrderItem
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>OrderItem</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.OrderId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CourseId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CourseId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EventId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.EventId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.InternshipId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.InternshipId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Title)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Title)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Price)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Price)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

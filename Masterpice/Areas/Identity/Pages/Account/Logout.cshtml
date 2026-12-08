@@ -1,0 +1,30 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LogoutModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_SaeiAuthLayout";
+    ViewData["Title"] = "تسجيل الخروج";
+    ViewData["AuthPage"] = "logout";
+
+    var requestedReturn = Request.Query["returnUrl"].ToString();
+    var returnTo = Url.IsLocalUrl(requestedReturn)
+        ? requestedReturn
+        : Url.Content("~/saei/index.html");
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <h1 id="formTitle">تسجيل الخروج</h1>
+    <p class="auth-subtitle">بدك تنهي جلستك الحالية؟</p>
+    <form method="post" asp-page="./Logout" asp-route-returnUrl="@returnTo">
+        <button id="logout-submit" class="btn btn-orange w-100" type="submit">تسجيل الخروج</button>
+    </form>
+    <p class="auth-switch">
+        <a asp-area="" asp-controller="SaeiAccess" asp-action="Start">العودة إلى حسابي</a>
+    </p>
+}
+else
+{
+    <h1 id="formTitle">أنت خارج الحساب</h1>
+    <a class="btn btn-orange w-100" href="@returnTo">العودة إلى الرئيسية</a>
+}

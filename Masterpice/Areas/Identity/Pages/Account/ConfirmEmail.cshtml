@@ -1,0 +1,28 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.ConfirmEmailModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_SaeiAuthLayout";
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    ViewData["AuthPage"] = "register";
+
+    var requestedReturn = Request.Query["returnUrl"].ToString();
+    var returnTo = Url.IsLocalUrl(requestedReturn)
+        ? requestedReturn
+        : Url.Action("Start", "SaeiAccess", new { area = "" });
+    var confirmed = Model.StatusMessage == "Thank you for confirming your email.";
+}
+
+@if (confirmed)
+{
+    <h2 id="formTitle">تم تأكيد بريدك الإلكتروني</h2>
+    <p class="auth-subtitle">حسابك جاهز. سجّل دخولك للمتابعة.</p>
+    <a id="confirmed-login" class="btn btn-orange w-100" asp-page="./Login" asp-route-returnUrl="@returnTo">تسجيل الدخول</a>
+}
+else
+{
+    <h2 id="formTitle">تعذّر تأكيد البريد الإلكتروني</h2>
+    <p class="auth-subtitle">تأكد من فتح رابط التأكيد كاملًا أو اطلب رابطًا جديدًا.</p>
+    <a class="btn btn-orange w-100" asp-page="./ResendEmailConfirmation">إعادة إرسال رابط التأكيد</a>
+    <p class="auth-switch"><a asp-page="./Login" asp-route-returnUrl="@returnTo">العودة لتسجيل الدخول</a></p>
+}

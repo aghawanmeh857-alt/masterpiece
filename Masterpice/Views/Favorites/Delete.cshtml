@@ -1,0 +1,36 @@
+@model Masterpice.Models.FavoriteItem
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<h1>Delete</h1>
+
+<h3>Are you sure you want to delete this record?</h3>
+<div>
+    <h4>FavoriteItem</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.UserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CourseId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CourseId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProjectId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ProjectId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.JobId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.JobId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.InternshipId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.InternshipId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EventId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.EventId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.AddedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.AddedAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="submit" value="Delete" class="btn btn-danger" />
+    <a asp-action="Index">Back to List</a>
+</form>

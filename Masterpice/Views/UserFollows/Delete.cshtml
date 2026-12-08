@@ -1,0 +1,28 @@
+@model Masterpice.Models.UserFollow
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<h1>Delete</h1>
+
+<h3>Are you sure you want to delete this record?</h3>
+<div>
+    <h4>UserFollow</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FollowerUserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FollowerUserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FollowedUserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.FollowedUserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="submit" value="Delete" class="btn btn-danger" />
+    <a asp-action="Index">Back to List</a>
+</form>

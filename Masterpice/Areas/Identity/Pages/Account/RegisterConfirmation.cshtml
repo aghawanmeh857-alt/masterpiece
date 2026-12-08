@@ -1,0 +1,41 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.RegisterConfirmationModel
+@using System.Net
+@using Microsoft.Extensions.Hosting
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_SaeiAuthLayout";
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    ViewData["AuthPage"] = "register";
+    Response.Headers.CacheControl = "no-store";
+
+    var requestedReturn = Request.Query["returnUrl"].ToString();
+    var returnTo = Url.IsLocalUrl(requestedReturn)
+        ? requestedReturn
+        : Url.Action("Start", "SaeiAccess", new { area = "" });
+
+    var address = Request.HttpContext.Connection.RemoteIpAddress;
+    var host = Request.Host.Host.Trim('[', ']');
+    var localHost = string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
+        || (IPAddress.TryParse(host, out var hostAddress) && IPAddress.IsLoopback(hostAddress));
+    var canConfirmLocally = Environment.IsDevelopment() && localHost
+        && address != null && IPAddress.IsLoopback(address) && Model.DisplayConfirmAccountLink
+        && !string.IsNullOrEmpty(Model.EmailConfirmationUrl);
+}
+
+<h2 id="formTitle">تأكيد البريد الإلكتروني</h2>
+@if (canConfirmLocally)
+{
+    <p class="auth-subtitle">تم إنشاء حسابك. اضغط على الزر لتأكيده في نسخة التطوير المحلية.</p>
+    <a id="confirm-account" class="btn btn-orange w-100" href="@Model.EmailConfirmationUrl">تأكيد الحساب</a>
+}
+else if (Model.DisplayConfirmAccountLink)
+{
+    <p class="auth-subtitle">تم إنشاء حسابك. خدمة إرسال بريد التأكيد غير مفعّلة حاليًا.</p>
+}
+else
+{
+    <p class="auth-subtitle">افتح رسالة التأكيد في بريدك الإلكتروني واضغط على الرابط لتفعيل حسابك.</p>
+}
+<p class="auth-switch"><a asp-page="./Login" asp-route-returnUrl="@returnTo">العودة لتسجيل الدخول</a></p>

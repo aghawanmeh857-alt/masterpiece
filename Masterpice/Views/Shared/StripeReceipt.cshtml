@@ -1,0 +1,37 @@
+@model StripeReceiptViewModel
+@{
+    Layout = null;
+    var title = Model.Confirmed ? "تم تأكيد الدفع التجريبي"
+        : Model.Cancelled ? "أُغلق الدفع التجريبي" : "الدفع بانتظار التأكيد";
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title — سعي</title>
+    <link rel="stylesheet" href="~/saei/assets/fonts.css" />
+    <style>
+        body { margin: 0; background: #edf2f6; color: #14283a; font: 1rem/1.7 system-ui, sans-serif; }
+        main { width: min(100% - 2rem, 32rem); margin: 12vh auto; padding: 2rem; box-sizing: border-box;
+               background: #fff; border: 1px solid #ccd7e1; border-radius: 1rem; }
+        h1 { margin: 0 0 0.5rem; font-size: clamp(1.3rem, 4vw, 1.85rem); }
+        a { color: #10454c; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>@title</h1>
+        <p>الطلب رقم <bdi>@Model.OrderId</bdi></p>
+        @if (Model.Confirmed)
+        {
+            <p>أكّد Stripe عملية الاختبار. بإمكانك الرجوع لتبويب سعي واستخدام المحتوى.</p>
+        }
+        else
+        {
+            <p>بإمكانك الرجوع لتبويب سعي للتحقق من الطلب أو متابعة الدفع.</p>
+        }
+        <a href="~/saei/Academy/Cart/cart.html">العودة إلى سعي</a>
+    </main>
+</body>
+</html>

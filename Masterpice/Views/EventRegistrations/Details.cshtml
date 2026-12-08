@@ -1,0 +1,30 @@
+@model Masterpice.Models.EventRegistration
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>EventRegistration</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.UserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EventId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.EventId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderItemId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.OrderItemId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Status)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Status)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.RegisteredAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.RegisteredAt)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

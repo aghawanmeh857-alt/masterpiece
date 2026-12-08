@@ -1,0 +1,75 @@
+@model Masterpice.Models.ChatMessage
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>ChatMessage</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="ChatId" class="form-label"></label>
+                <input asp-for="ChatId" class="form-control" />
+                <span asp-validation-for="ChatId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SenderUserId" class="form-label"></label>
+                <input asp-for="SenderUserId" class="form-control" />
+                <span asp-validation-for="SenderUserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MessageContent" class="form-label"></label>
+                <textarea asp-for="MessageContent" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="MessageContent" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AttachedFileUrl" class="form-label"></label>
+                <input asp-for="AttachedFileUrl" class="form-control" />
+                <span asp-validation-for="AttachedFileUrl" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MessageType" class="form-label"></label>
+                <input asp-for="MessageType" class="form-control" />
+                <span asp-validation-for="MessageType" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CallStatus" class="form-label"></label>
+                <input asp-for="CallStatus" class="form-control" />
+                <span asp-validation-for="CallStatus" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CallRoomUrl" class="form-label"></label>
+                <input asp-for="CallRoomUrl" class="form-control" />
+                <span asp-validation-for="CallRoomUrl" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CallTimeSeconds" class="form-label"></label>
+                <input asp-for="CallTimeSeconds" class="form-control" />
+                <span asp-validation-for="CallTimeSeconds" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SentAt" class="form-label"></label>
+                <input asp-for="SentAt" class="form-control" />
+                <span asp-validation-for="SentAt" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ReadAt" class="form-label"></label>
+                <input asp-for="ReadAt" class="form-control" />
+                <span asp-validation-for="ReadAt" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+    </div>
+</div>
+<div class="mt-3">
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

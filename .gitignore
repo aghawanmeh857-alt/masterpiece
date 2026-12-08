@@ -1,8 +1,22 @@
-# Local agent settings and UI verification screenshots.
+.vs/
+bin/
+obj/
+*.user
+*.suo
 .codex/
-.tmp-*
-
-# Local SQL Server backups and database files.
+.env
+.env.*
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.db
+*.sqlite
+*.sqlite3
 *.bak
 *.mdf
 *.ldf
+*.log
+node_modules/
+**/wwwroot/uploads/

@@ -1,0 +1,89 @@
+@model IEnumerable<Masterpice.Models.CartItem>
+
+@if (AdminNavigation.TitleFor(ViewContext.RouteData.Values["controller"] as string) != null)
+{
+    <partial name="_SaeiAdminRecords" model="Model" />
+    return;
+}
+
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "إدارة السلال" : "سلّتي";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.UserId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.User)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CourseId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EventId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Event)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.InternshipId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Internship)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AddedAt)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.UserId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.User)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.CourseId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Course)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EventId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Event)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.InternshipId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Internship)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AddedAt)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,117 @@
+@using System.Globalization
+@model System.Collections.IEnumerable
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var title = AdminNavigation.TitleFor(controller);
+    var description = controller switch
+    {
+        "Projects" => "إدارة المشاريع ومراجعة تفاصيلها.",
+        "Jobs" => "فرص العمل والشركات وحالة النشر.",
+        "Internships" => "إدارة فرص التدريب والجهات المقدّمة.",
+        "Courses" => "الدورات والمدرّبون والمحتوى التعليمي.",
+        "Events" => "اللقاءات والورش وتفاصيل التسجيل.",
+        _ => null
+    };
+    var records = Model.Cast<object>().Select(AdminRecordRow.From).ToList();
+    var statusOptions = records.Where(row => !string.IsNullOrWhiteSpace(row.Status))
+        .DistinctBy(row => row.Status, StringComparer.OrdinalIgnoreCase)
+        .OrderBy(row => row.StatusLabel)
+        .ToList();
+}
+
+<div class="page-heading">
+    <div>
+        <h1 id="admin-section-title">@title</h1>
+        @if (description != null)
+        {
+            <p>@description</p>
+        }
+    </div>
+    <div class="heading-actions">
+        <a class="primary" asp-action="Create">+ إضافة</a>
+    </div>
+</div>
+
+<section class="panel table-panel admin-records" data-records aria-labelledby="admin-section-title">
+    <div class="table-toolbar">
+        <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" data-record-search placeholder="ابحث بالعنوان أو المسؤول…" aria-label="البحث في القسم" />
+        </label>
+        @if (statusOptions.Count > 0)
+        {
+            <label class="filter-label">
+                الحالة
+                <select data-record-status>
+                    <option value="">الكل</option>
+                    @foreach (var status in statusOptions)
+                    {
+                        <option value="@status.Status">@status.StatusLabel</option>
+                    }
+                </select>
+            </label>
+        }
+        <span class="muted" data-record-count aria-live="polite">@records.Count سجل</span>
+    </div>
+    <div class="table-scroll" data-record-table role="region" tabindex="0" aria-label="جدول @title" hidden="@(records.Count == 0)">
+        <table>
+            <caption class="visually-hidden">سجلات @title</caption>
+            <thead>
+                <tr>
+                    <th scope="col">العنوان / الاسم</th>
+                    <th scope="col">الجهة / المسؤول</th>
+                    <th scope="col">التصنيف</th>
+                    <th scope="col">الحالة</th>
+                    <th scope="col">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in records)
+                {
+                    <tr data-status="@row.Status">
+                        <td>
+                            <strong dir="auto">@(string.IsNullOrWhiteSpace(row.Title) ? $"سجل #{row.Id}" : row.Title)</strong>
+                            @if (row.Date.HasValue)
+                            {
+                                var date = row.Date.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                                <small><time datetime="@date" dir="ltr">@date</time></small>
+                            }
+                        </td>
+                        <td><bdi>@(string.IsNullOrWhiteSpace(row.Owner) ? "—" : row.Owner)</bdi></td>
+                        <td><bdi>@(string.IsNullOrWhiteSpace(row.Category) ? "—" : row.Category)</bdi></td>
+                        <td>
+                            @if (string.IsNullOrWhiteSpace(row.StatusLabel))
+                            {
+                                <span class="muted">—</span>
+                            }
+                            else
+                            {
+                                <span class="badge @row.StatusClass">@row.StatusLabel</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="secondary" asp-action="Details" asp-route-id="@row.Id">التفاصيل</a>
+                                <a class="secondary" asp-action="Edit" asp-route-id="@row.Id">تعديل</a>
+                                <a class="secondary record-delete" asp-action="Delete" asp-route-id="@row.Id">حذف</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" data-record-empty hidden="@(records.Count > 0)">
+        <span aria-hidden="true">⌕</span>
+        <h2>@(records.Count == 0 ? "لا توجد سجلات بعد" : "لا توجد نتائج")</h2>
+        @if (records.Count > 0)
+        {
+            <p>جرّب كلمات أخرى أو غيّر فلتر الحالة.</p>
+        }
+    </div>
+    <div class="table-footer" data-record-pages aria-label="صفحات النتائج" hidden>
+        <button type="button" class="secondary" data-record-previous>السابق</button>
+        <span data-record-page-number></span>
+        <button type="button" class="secondary" data-record-next>التالي</button>
+    </div>
+</section>

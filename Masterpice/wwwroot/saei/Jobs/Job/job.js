@@ -81,6 +81,8 @@ const pageData = {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
     get('detailDescription').textContent = record.description;
+    window.OfoqPublishing.appendCover(get('detailDescription'), record);
+    window.OfoqPublishing.appendPdf(get('detailDescription'), record);
     get('detailDescription').insertAdjacentHTML(
       'afterend',
       window.OfoqPublishers.card(window.OfoqPublishers.forRecord(kind, record))

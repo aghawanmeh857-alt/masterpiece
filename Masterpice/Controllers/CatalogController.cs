@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Masterpice.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class CatalogController(ApplicationDbContext context) : Controller
+public class CatalogController(ApplicationDbContext context, PublishedCovers covers) : Controller
 {
     private const string Published = "Published";
 
@@ -70,8 +70,11 @@ public class CatalogController(ApplicationDbContext context) : Controller
     [Authorize(Policy = "SaeiCompany")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveOpportunity([FromBody] OpportunityInput? input)
+    [RequestSizeLimit(PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> SaveOpportunity(CancellationToken cancellation)
     {
+        var publication = await PublishedCovers.ReadInput<OpportunityInput>(Request, cancellation);
+        var input = publication.Value;
         if (input == null || !ModelState.IsValid || input.Kind is not ("jobs" or "internships"))
             return BadRequest(new { message = "راجع بيانات الفرصة." });
 
@@ -79,7 +82,7 @@ public class CatalogController(ApplicationDbContext context) : Controller
         var description = input.Description?.Trim() ?? "";
         var requirements = input.Requirements?.Trim() ?? "";
         if (title.Length is < 3 or > 140 || description.Length is < 20 or > 3000 ||
-            requirements.Length is < 1 or > 3000 || input.Deadline == null ||
+            requirements.Length is < 1 or > 3000 || input.PublisherDetails?.Length > 10000 || input.Deadline == null ||
             (input.Id == null && input.Deadline < DateOnly.FromDateTime(DateTime.UtcNow)) ||
             input.Amount is < 0 or > 100000000 || input.ApplicationFee is < 0 or > 100000 ||
             input.Category is not ("development" or "design" or "marketing" or "career") ||
@@ -90,7 +93,6 @@ public class CatalogController(ApplicationDbContext context) : Controller
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return Forbid();
-        var cancellation = HttpContext.RequestAborted;
         var deadline = input.Deadline.Value.ToDateTime(TimeOnly.MinValue);
         int id;
 
@@ -115,6 +117,13 @@ public class CatalogController(ApplicationDbContext context) : Controller
                 if (job == null) return NotFound();
             }
 
+            PublishedCovers.PublicationWrite uploaded;
+            try { uploaded = await covers.WritePublication(publication, Request.PathBase, cancellation); }
+            catch (InvalidDataException error) { return BadRequest(new { message = error.Message }); }
+            using var files = uploaded;
+            if (files.CoverUrl != null || publication.RemoveCover) job.ImageUrl = files.CoverUrl;
+            if (files.PdfUrl != null || publication.RemovePdf) job.DetailsPdfUrl = files.PdfUrl;
+            if (input.PublisherDetails != null) job.PublisherDetails = input.PublisherDetails.Trim();
             job.Title = title;
             job.Description = description;
             job.Requirements = requirements;
@@ -125,6 +134,7 @@ public class CatalogController(ApplicationDbContext context) : Controller
             job.Salary = input.Amount;
             job.Deadline = deadline;
             await context.SaveChangesAsync(cancellation);
+            files.Commit();
             id = job.Id;
         }
         else
@@ -148,6 +158,13 @@ public class CatalogController(ApplicationDbContext context) : Controller
                 if (internship == null) return NotFound();
             }
 
+            PublishedCovers.PublicationWrite uploaded;
+            try { uploaded = await covers.WritePublication(publication, Request.PathBase, cancellation); }
+            catch (InvalidDataException error) { return BadRequest(new { message = error.Message }); }
+            using var files = uploaded;
+            if (files.CoverUrl != null || publication.RemoveCover) internship.ImageUrl = files.CoverUrl;
+            if (files.PdfUrl != null || publication.RemovePdf) internship.DetailsPdfUrl = files.PdfUrl;
+            if (input.PublisherDetails != null) internship.PublisherDetails = input.PublisherDetails.Trim();
             internship.Title = title;
             internship.Description = description;
             internship.Requirements = requirements;
@@ -158,6 +175,7 @@ public class CatalogController(ApplicationDbContext context) : Controller
             internship.Price = input.ApplicationFee ?? 0;
             internship.Deadline = deadline;
             await context.SaveChangesAsync(cancellation);
+            files.Commit();
             id = internship.Id;
         }
 
@@ -197,14 +215,17 @@ public class CatalogController(ApplicationDbContext context) : Controller
     [Authorize(Policy = "SaeiMember")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveProject([FromBody] ProjectInput? input)
+    [RequestSizeLimit(PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> SaveProject(CancellationToken cancellation)
     {
+        var publication = await PublishedCovers.ReadInput<ProjectInput>(Request, cancellation);
+        var input = publication.Value;
         if (input == null || !ModelState.IsValid) return BadRequest();
         var title = input.Title?.Trim() ?? "";
         var description = input.Description?.Trim() ?? "";
         var skills = input.Skills?.Trim() ?? "";
         if (title.Length is < 5 or > 120 || description.Length is < 20 or > 2000 ||
-            skills.Length > 150 || input.Weeks is < 1 or > 104 || input.Budget is < 1 or > 1000000 ||
+            skills.Length > 150 || input.PublisherDetails?.Length > 10000 || input.Weeks is < 1 or > 104 || input.Budget is < 1 or > 1000000 ||
             input.Category is not ("التطوير" or "التصميم" or "التسويق" or "أخرى"))
         {
             return BadRequest(new { message = "راجع عنوان المشروع ووصفه والميزانية والمدة." });
@@ -212,7 +233,6 @@ public class CatalogController(ApplicationDbContext context) : Controller
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return Forbid();
-        var cancellation = HttpContext.RequestAborted;
         Project? project;
         if (input.Id == null)
         {
@@ -226,6 +246,13 @@ public class CatalogController(ApplicationDbContext context) : Controller
             if (project == null) return NotFound();
         }
 
+        PublishedCovers.PublicationWrite uploaded;
+        try { uploaded = await covers.WritePublication(publication, Request.PathBase, cancellation); }
+        catch (InvalidDataException error) { return BadRequest(new { message = error.Message }); }
+        using var files = uploaded;
+        if (files.CoverUrl != null || publication.RemoveCover) project.ImageUrl = files.CoverUrl;
+        if (files.PdfUrl != null || publication.RemovePdf) project.DetailsPdfUrl = files.PdfUrl;
+        if (input.PublisherDetails != null) project.PublisherDetails = input.PublisherDetails.Trim();
         project.Title = title;
         project.Description = description;
         project.Category = input.Category;
@@ -234,6 +261,7 @@ public class CatalogController(ApplicationDbContext context) : Controller
         project.Budget = input.Budget;
         project.DurationDays = input.Weeks * 7;
         await context.SaveChangesAsync(cancellation);
+        files.Commit();
         return Json(await Projects(userId, project.Id).SingleAsync(cancellation));
     }
 
@@ -267,7 +295,7 @@ public class CatalogController(ApplicationDbContext context) : Controller
                 .Select(item => new OpportunityRow(item.Id, item.Title, item.Description, item.Requirements,
                     item.Company.Name, item.Category, item.Skills, item.WorkMode, item.EmploymentType,
                     item.ExperienceLevel, null, item.Salary, null, item.Deadline, item.Status, item.CreatedAt,
-                    item.ImageUrl, item.DetailsPdfUrl));
+                    item.ImageUrl, item.DetailsPdfUrl, item.PublisherDetails));
         }
 
         var internships = context.Internships.AsNoTracking();
@@ -279,7 +307,7 @@ public class CatalogController(ApplicationDbContext context) : Controller
             .Select(item => new OpportunityRow(item.Id, item.Title, item.Description, item.Requirements,
                 item.Company.Name, item.Category, item.Skills, item.WorkMode, null, null, item.DurationMonths,
                 item.MonthlyStipend, item.Price, item.Deadline, item.Status, item.CreatedAt,
-                item.ImageUrl, item.DetailsPdfUrl));
+                item.ImageUrl, item.DetailsPdfUrl, item.PublisherDetails));
     }
 
     private IQueryable<ProjectRow> Projects(string? viewer, int? id = null)
@@ -288,7 +316,9 @@ public class CatalogController(ApplicationDbContext context) : Controller
             .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id)
             .Select(item => new ProjectRow(item.Id, item.Title, item.Description, item.Requirements, item.Category,
                 item.Skills, item.ProjectType, item.Budget, item.DurationDays, item.Deadline, item.CreatedAt,
-                item.ImageUrl, item.DetailsPdfUrl, item.OwnerUserId == viewer,
+                item.ImageUrl, item.DetailsPdfUrl, item.PublisherDetails, item.OwnerUserId == viewer,
+                viewer != null && context.UserFollows.Any(follow => follow.FollowerUserId == viewer &&
+                    follow.FollowedUserId == item.OwnerUserId),
                 context.UserClaims.Where(claim => claim.UserId == item.OwnerUserId &&
                     claim.ClaimType == SaeiPageAccess.DisplayNameClaim).OrderBy(claim => claim.Id)
                     .Select(claim => claim.ClaimValue).FirstOrDefault()));
@@ -297,17 +327,17 @@ public class CatalogController(ApplicationDbContext context) : Controller
     private sealed record OpportunityRow(int Id, string? Title, string? Description, string? Requirements,
         string? Company, string? Category, string? Skills, string? WorkMode, string? ItemType, string? Extra,
         int? DurationMonths, decimal? Amount, decimal? ApplicationFee, DateTime? Deadline, string? Status,
-        DateTime? CreatedAt, string? ImageUrl, string? DetailsPdfUrl);
+        DateTime? CreatedAt, string? ImageUrl, string? DetailsPdfUrl, string? PublisherDetails);
 
     private sealed record ProjectRow(int Id, string? Title, string? Description, string? Requirements,
         string? Category, string? Skills, string? ProjectType, decimal? Budget, int? DurationDays, DateTime? Deadline,
-        DateTime? CreatedAt, string? ImageUrl, string? DetailsPdfUrl, bool IsOwner, string? OwnerName);
+        DateTime? CreatedAt, string? ImageUrl, string? DetailsPdfUrl, string? PublisherDetails, bool IsOwner, bool IsFollowed, string? OwnerName);
 
     public sealed record OpportunityInput(string Kind, int? Id, string? Title, string? Description,
         string? Requirements, string? Category, string? WorkMode, string? ItemType, string? Extra,
-        decimal? Amount, decimal? ApplicationFee, DateOnly? Deadline);
+        decimal? Amount, decimal? ApplicationFee, DateOnly? Deadline, string? PublisherDetails);
     public sealed record OpportunityStatusInput(string Kind, int Id, string Status);
     public sealed record ProjectInput(int? Id, string? Title, string? Description, string? Category,
-        string? Skills, int Weeks, decimal Budget);
+        string? Skills, int Weeks, decimal Budget, string? PublisherDetails);
     public sealed record ProjectArchiveInput(int Id);
 }

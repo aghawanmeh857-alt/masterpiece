@@ -1,0 +1,497 @@
+/* Shared surfaces, navigation and controls */
+:root {
+  --ui-line: var(--field-border, #dce4ec);
+  --ui-soft: var(--surface-raised, #f4f7fa);
+  --ui-shadow: 0 4px 16px rgb(16 38 61 / 5%);
+  --ui-good: #126846;
+  --ui-bad: #ae302e;
+  --ui-blue: #255e99;
+  --card-gap: 20px;
+  --card-radius: 16px;
+}
+html[data-theme="dark"] {
+  --ui-good: #82e2b9;
+  --ui-bad: #ffa6a0;
+  --ui-blue: #9ecbff;
+}
+html body :is(.account-panel,.panel,.stat,.favorite-row,.applicant-card,.order-summary) {
+  min-width: 0;
+  border-radius: 15px;
+  box-shadow: var(--ui-shadow);
+  overflow-wrap: anywhere;
+}
+html body :is(.btn-orange,.btn-small-outline,.primary,.secondary,.card-preview-open,.card-popup-primary,.card-popup-pdf,.quick-link) {
+  border-radius: 10px;
+  line-height: 1.55;
+  white-space: normal;
+  font-weight: 650;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+html body :is(.heading-actions,.row-actions,.favorite-controls,.activity-toolbar,.dialog-buttons,.account-heading,.page-heading,.company-opportunity-toolbar) {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html body :is(.form-control,.form-select,.company-editor-grid input,.company-editor-grid select) {
+  border-radius: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+html body :is(button,a,summary,input,select,textarea):focus-visible {
+  outline: 3px solid #f8885075;
+  outline-offset: 2px;
+}
+html body .shared-navbar .account-menu > summary .account-item-icon {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+html body .shared-navbar details.account-menu .account-menu-links {
+  border-radius: 16px;
+  box-shadow: 0 14px 42px #0c21352b;
+  padding: 8px;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html body .shared-navbar details.account-menu .account-menu-links :is(a,button) {
+  gap: 11px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+html body .shared-navbar details.account-menu .account-menu-links .account-item-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  box-sizing: border-box;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--ui-soft);
+  color: var(--text-main);
+}
+html body .shared-navbar details.account-menu .account-menu-links :is(a,button):hover {
+  background: var(--ui-soft);
+}
+html body .shared-navbar .account-menu .account-menu-links button[data-logout],
+html body :is(.admin-logout button,.company-logout,.navbar-logout,.account-exit,#logout-submit) {
+  color: var(--ui-bad);
+  background: color-mix(in srgb, var(--ui-bad) 7%, var(--surface, white));
+  border: 1px solid color-mix(in srgb, var(--ui-bad) 20%, transparent);
+  border-radius: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+html body :is(.admin-logout button,.company-logout,.account-exit,#logout-submit):not([hidden]),
+html body .shared-navbar button[data-logout]:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+html body :is(.admin-logout button,.company-logout,.account-exit,#logout-submit,[data-logout]):not(:has(svg))::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9M15 12H3m5-5-5 5 5 5'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+html body :is(.admin-logout button,.company-logout,.account-exit,#logout-submit,[data-logout]):hover {
+  box-shadow: inset 0 0 0 1px var(--ui-bad);
+}
+html body .workspace .topbar {
+  height: auto;
+  min-height: 70px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 12px;
+}
+html body .workspace .top-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+html body .workspace .admin-avatar {
+  border-radius: 50%;
+  background: #285971;
+  color: white;
+  flex: none;
+  font-weight: 700;
+}
+.workspace .admin-name { max-width: 16rem; overflow-wrap: anywhere; }
+html body .workspace-rail { align-self: start; border-radius: 16px; gap: 6px; }
+html body .workspace-rail a { border-radius: 10px; font-size: 14px; }
+html body .workspace-rail a[aria-current="page"] { box-shadow: inset -3px 0 #ff8347; }
+
+/* Flexible catalogue rows keep footers aligned when labels wrap. */
+html body[data-section] :is(#projectList.project-list,#itemList.listing-list,#courseList.course-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: clamp(14px, 1.5vw, 22px);
+}
+html body[data-section] :is(.project-card,.listing-card,.course-card).card-preview {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  grid-template-rows: auto 1fr auto !important;
+  border-radius: 16px;
+  box-shadow: var(--ui-shadow);
+}
+html body[data-section] .card-preview > :is(.project-cover,.opportunity-media,.course-cover) {
+  height: auto !important;
+  aspect-ratio: 2 / 1 !important;
+}
+html body[data-section] .card-preview :is(.project-details,.listing-details,.course-body) > h2 {
+  font-size: 16px;
+  line-height: 1.55;
+  min-block-size: 0;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow-wrap: anywhere;
+}
+html body[data-section] .card-preview-summary small { font-size: 12px; }
+html body[data-section] .card-preview-summary span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+html body[data-section] .card-preview > .card-preview-actions {
+  height: auto;
+  border-top: 1px solid var(--ui-line);
+}
+html body[data-section] .card-preview-actions .card-preview-open {
+  height: auto;
+  min-height: 42px;
+  font-size: 14px;
+  white-space: normal;
+  padding-inline: 8px;
+}
+html body :is(.dashboard-grid,.account-stack,.dashboard-grid > *,.activity-item,.stats-grid > *,.workspace,.chart-grid > *) {
+  min-width: 0;
+}
+html body .table-scroll { max-width: 100%; overflow-x: auto; }
+html body .table-scroll :is(th,td) { padding: 14px 16px; vertical-align: middle; }
+html body .table-scroll tbody tr:hover { background: var(--ui-soft); }
+html body .table-scroll .row-actions { gap: 7px; }
+
+/* Applicant review */
+#mainContent:has(#projectApplicantsPanel) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding-bottom: 110px;
+}
+#mainContent:has(#projectApplicantsPanel) > :is(.account-heading,.field,.demo-note,.details-link) { margin: 0; }
+#mainContent:has(#projectApplicantsPanel) > .details-link { justify-self: start; }
+.member-workspace #mainContent #projectApplicantsPanel {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#projectApplicantsPanel > .demo-note { margin: 0 0 14px; }
+#projectApplicantsPanel .applicants-toolbar:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(145px,22%) auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+#applicantsToolbar :is(input,select) { width: 100%; min-height: 44px; margin: 0; }
+#applicantCount { margin: 0; font-weight: 700; }
+#projectApplicantsPanel .applicant-ranking {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 6px 20px;
+  align-items: center;
+  border-inline-start: 4px solid #f47a3e;
+  padding: 18px 20px;
+}
+#projectApplicantsPanel .applicant-ranking > :is(h3,p) { margin: 0; grid-column: 1; }
+#rankApplicantsForm {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-items: center;
+  gap: 8px;
+}
+#rankApplicantsForm .field { display: flex; align-items: center; gap: 9px; margin: 0; }
+#rankApplicantsForm label { font-size: 13px; margin: 0; }
+#rankApplicantsForm input { width: 76px; text-align: center; }
+#rankApplicantsForm :is(input,button) { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+#projectApplicantsPanel #applicantRankingStatus { grid-column: 1/-1; }
+#projectApplicantsPanel :is(.profile-status,.candidate-skills,.candidate-message):empty { display: none; }
+#applicantList,.company-applicant-list:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 16px;
+}
+#applicantList .applicant-card, #companyJobApplicants .company-applicant-card {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 14px;
+  padding: clamp(16px,2vw,24px);
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ui-shadow);
+  overflow-wrap: anywhere;
+}
+#applicantList .applicant-heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+#applicantList .candidate-avatar { width: 44px; height: 44px; color: white; background: #21596b; font-size: 18px; }
+#applicantList article:nth-child(3n+2) .candidate-avatar { background: #615298; }
+#applicantList article:nth-child(3n) .candidate-avatar { background: #277656; }
+#applicantList .applicant-heading h3, #companyJobApplicants h3 { margin: 0; font-size: 17px; line-height: 1.6; }
+#applicantList .applicant-heading p, #companyJobApplicants p { margin: 3px 0 0; font-size: 13px; line-height: 1.7; }
+#applicantList .candidate-state, #companyJobApplicants .company-label {
+  margin: 0;
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+#applicantList :is(.candidate-message,.candidate-offer,.meeting-card,.applicant-ranking-result) { margin: 0; }
+#applicantList .candidate-message { font-size: 14px; line-height: 1.85; }
+#applicantList .candidate-skills span { font-size: 12px; padding: 5px 10px; border-radius: 8px; }
+#applicantList .applicant-ranking-result { border-inline-start: 3px solid #39918b; padding: 14px 16px; line-height: 1.8; }
+#applicantList .applicant-ranking-result-title { flex-wrap: wrap; }
+#applicantList .meeting-card { flex-wrap: wrap; gap: 8px; }
+#applicantList .candidate-actions,#companyJobApplicants .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--ui-line);
+  padding-top: 14px;
+}
+#applicantList .candidate-actions button,#companyJobApplicants .row-actions > * {
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 9px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+}
+#applicantList [data-action="shortlist"] { margin-inline-start: auto; }
+#applicantList [data-action="accepted"],#companyJobApplicants .row-actions button:first-child { --decision: var(--ui-good); }
+#applicantList [data-action="rejected"],#companyJobApplicants .row-actions button:nth-child(2) { --decision: var(--ui-bad); }
+#applicantList [data-action="shortlist"] { --decision: var(--ui-blue); }
+#applicantList .candidate-actions :is([data-action="accepted"],[data-action="rejected"],[data-action="shortlist"]),
+#companyJobApplicants .row-actions button:nth-child(-n+2) {
+  color: var(--decision);
+  border: 1px solid color-mix(in srgb,var(--decision) 24%,transparent);
+  background: color-mix(in srgb,var(--decision) 8%,transparent);
+}
+#applicantList .candidate-actions button:enabled:hover,#companyJobApplicants .row-actions > :not(:disabled):hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+#companyJobApplicants .company-applicant-card > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 3px 12px;
+  align-items: center;
+}
+#companyJobApplicants .company-label { grid-column: 2; grid-row: 1; }
+#companyJobApplicants p { grid-column: 1/-1; }
+#companyJobApplicants .row-actions a:first-of-type { margin-inline-start: auto; }
+#companyJobList .company-opportunity-card { gap: 12px; padding: 18px; }
+#companyJobList .company-opportunity-card :is(p,dl > div) { font-size: 13px; }
+#companyJobList .row-actions > button { flex: 1 1 100px; }
+@media (max-width: 1150px) {
+  #projectApplicantsPanel .applicant-ranking { grid-template-columns: minmax(0,1fr); }
+  #rankApplicantsForm { grid-area: auto; margin-top: 8px; }
+  #applicantList .candidate-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #applicantList [data-action="shortlist"] { margin: 0; }
+}
+@media (max-width: 700px) {
+  #projectApplicantsPanel .applicants-toolbar:not([hidden]) { grid-template-columns: minmax(0,1fr) auto; }
+  #applicantSearch { grid-column: 1 / -1; }
+  #applicantList .applicant-heading { grid-template-columns: 40px minmax(0,1fr); gap: 8px 12px; }
+  #applicantList .applicant-heading .candidate-state { grid-column: 2; }
+  #applicantList .candidate-actions,#companyJobApplicants .row-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #companyJobApplicants .row-actions a:first-of-type { margin: 0; }
+  #applicantList .candidate-actions button,#companyJobApplicants .row-actions > * { padding: 8px; }
+  #rankApplicantsForm .field { flex: 1 0 100%; justify-content: space-between; }
+  #rankApplicantsForm button { flex: 1 1 120px; }
+  html body .workspace .topbar { gap: 8px; padding: 10px 12px; }
+  html body .workspace .top-actions { gap: 6px; }
+  html body .workspace .top-actions .admin-name { display: none; }
+  html body .workspace .top-actions :is(.theme-toggle,.company-logout,.admin-logout button) { font-size: 12px; padding: 7px 9px; }
+  html body .favorite-controls { width: 100%; }
+  html body .favorite-controls > * { white-space: normal; }
+  html body .member-workspace { width: calc(100% - 28px); }
+  html body .member-workspace .workspace-rail { align-self: auto; }
+  html body #ownerAssistantButton .saei-assistant-greeting { display: none; }
+  html body #ownerAssistantButton .saei-assistant-stage { height: 74px; width: 48px; }
+}
+@media (max-width: 440px) {
+  html body .shared-navbar .account-menu > summary { font-size: 0; gap: 0; }
+  html body .shared-navbar .account-menu > summary::after { display: none; }
+  html body .shared-navbar .account-menu > summary .account-item-icon { display: block; }
+}
+
+/* Account, learning and detail views */
+html body .member-workspace :is(.account-heading,.account-panel,.order-summary),
+html body:is([data-section="company"],[data-dashboard="admin"]) #main :is(.panel,.stat,.page-heading) {
+  border-radius: 16px;
+  box-shadow: var(--ui-shadow);
+}
+html body .member-workspace .account-heading h1,
+html body .account-page #projectApplicantsPanel > h2 {
+  font-size: clamp(20px, 1.8vw, 28px);
+  line-height: 1.55;
+  margin-block: 0 6px;
+}
+html body .member-workspace .account-heading { margin-bottom: 18px; }
+html body .member-workspace :is(.activity-card,.quick-link,.settings-option,.profile-info-block) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+}
+.member-workspace :is(.dashboard-grid,.account-stack,.stats-grid,.account-grid) { gap: 18px; }
+.member-workspace :is(.quick-link,.activity-card) { padding-block: 14px; }
+.member-workspace :is(.form-actions,.chat-heading,.chat-heading-actions,.profile-document-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.member-workspace #findMember input { flex: 1 1 115px; margin: 0; }
+.member-workspace .chat-identity { min-width: 0; }
+.member-workspace .chat-bubble { overflow-wrap: anywhere; line-height: 1.8; }
+.member-workspace .chat-heading-actions > :not([hidden]) { padding: 7px 11px; font-size: 13px; }
+.member-workspace .conversation-list button { min-width: 0; gap: 10px; }
+.member-workspace .inbox-grid { border-radius: 16px; }
+html body :is(.detail-grid,.course-intro,.project-layout,.meeting-layout) > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html body :is(.purchase-panel,.detail-comment,.project-offer,.course-intro,.meeting-stage,.filter-panel,.community-banner) {
+  border-radius: 16px;
+}
+html body :is(.detail-facts,.course-facts,.project-facts) { gap: 12px; }
+html body :is(.detail-facts,.course-facts) > div { min-width: 0; overflow-wrap: anywhere; }
+html body :is(.filter-panel,.settings-shell,.order-summary) .field { margin-bottom: 16px; }
+html body :is(.filter-panel,.settings-shell,.order-summary) label { line-height: 1.65; }
+html body :is(.card-details-dialog,.interview-dialog,.company-editor) {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 32px);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+html body :is(.meeting-header,.meeting-header .header-actions,.meeting-intro,.stage-footer) { flex-wrap: wrap; }
+html body .meeting-brand img { width: 72px; height: 54px; object-fit: contain; }
+html body :is(.meeting-layout,.meeting-intro) { gap: 20px; }
+html body .auth-shell :is(input,select) { min-width: 0; }
+html body .auth-shell :is(.field,.identity-auth-options) { margin-bottom: 16px; }
+html body .auth-shell .identity-auth-options { flex-wrap: wrap; gap: 10px; }
+html body .auth-shell .auth-errors { line-height: 1.8; overflow-wrap: anywhere; }
+html body .auth-shell :is(.password-field,.form-control) { border-radius: 11px; }
+html body .auth-shell .auth-switch { margin-top: 16px; line-height: 1.8; }
+#applicantList .applicant-ranking-result-title .candidate-state { direction: ltr; }
+#applicantList .candidate-actions .btn-small-outline:not([data-action="accepted"],[data-action="rejected"],[data-action="shortlist"]) {
+  background: var(--surface);
+  color: var(--text-main);
+  border-color: var(--ui-line);
+}
+#projectApplicantsPanel :is(.btn-orange,.btn-small-outline):disabled { opacity: .65; }
+@media (min-width: 992px) and (max-width: 1199px) {
+  html body .site-header.shared-navbar .section-nav > a { padding-inline: 6px; font-size: 12px; }
+  html body .shared-navbar .header-actions > :is(a,button) { padding-inline: 8px; }
+}
+@media (max-width: 1080px) {
+  .member-workspace .dashboard-grid { grid-template-columns: minmax(0,1fr); }
+  html body .member-workspace .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  html body :is(.detail-grid,.course-intro,.project-layout,.meeting-layout,.settings-shell .form-row) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  html body .meeting-header .header-actions { gap: 10px; justify-content: space-between; }
+  html body .account-page .stats-grid { gap: 10px; }
+  html body .member-workspace .account-panel:not(.chat-panel) { padding: 16px; }
+  html body .member-workspace .profile-fields { grid-template-columns: minmax(0,1fr); }
+  html body .member-workspace .activity-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+  html body .member-workspace .activity-toolbar button { padding: 8px 10px; }
+  html body .member-workspace .account-heading > .btn { align-self: stretch; }
+  html body #mainContent .card-popup-actions { flex-wrap: wrap; }
+  html body .company-opportunity-toolbar { align-items: start; }
+}
+@media (max-width: 991px) {
+  html body[data-section="hero"] .hero-navbar.shared-navbar .hero-navigation[open] .room-nav {
+    inset-inline: auto 0;
+    min-width: min(190px, calc(100vw - 40px));
+  }
+}
+
+/* Publishing and application review */
+.saei-admin .publication-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+.saei-admin .publication-editor > .mb-3 { margin: 0 !important; min-width: 0; }
+.saei-admin .publication-editor .form-label { color: var(--text-main); font-weight: 700; font-size: 14px; }
+.saei-admin .publication-editor > :is(.validation-summary-errors, :has(textarea), :has(input[type=file]), :has(#Title), button) { grid-column: 1 / -1; }
+.saei-admin .publication-editor .validation-summary-valid { display: none; }
+.saei-admin .publication-editor :is(.form-control,.form-select) { margin: 0; padding-block: 10px; }
+.saei-admin .publication-editor > button.btn-primary {
+  background: var(--accent, #ff793c);
+  border: none;
+  border-radius: 11px;
+  color: #101f31;
+  font-weight: 750;
+  padding: 12px 30px;
+  justify-self: start;
+}
+body[data-section="company"] .company-opportunity-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));}
+body .payment-dialog .payment-actions {display:flex;gap:10px;flex-wrap:wrap;}
+body .payment-dialog .payment-actions > [hidden] { display:none; }
+body .payment-dialog .payment-actions > :not([hidden]) {flex:1 1 auto; text-align:center; min-height:44px;}
+@media (max-width: 700px) {
+  .saei-admin .publication-editor { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .saei-admin .publication-editor > button.btn-primary { justify-self: stretch; }
+}
+
+.saei-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); gap:16px; margin:20px 0; }
+.saei-metrics > * { border:1px solid var(--ui-line); background:var(--surface,#fff); color:inherit; text-decoration:none; border-radius:16px; padding:20px; }
+.saei-metrics > :first-child { background:#12324a; color:#fff; border-color:#12324a; }
+.saei-metrics strong { display:block; text-align:right; font-size:1.55rem; margin-block:8px; }
+.saei-metrics small { color:#c9e1ef; }
+.saei-metrics a:hover { border-color:#ff783d; }
+[data-saei-notifications]:not([hidden]) { display:flex; gap:6px; align-items:center; }
+.saei-guide-trigger { font-size:13px; white-space:nowrap; }
+.saei-guide .guide-topics,.saei-guide form { display:flex; flex-wrap:wrap; gap:8px; margin-block:16px; }
+.saei-guide p { line-height:1.9; padding:14px; background:var(--ui-soft); border-inline-start:3px solid #f6793a; border-radius:12px; }
+.saei-guide input { flex:1; min-width:0; background:transparent; border:1px solid var(--ui-line); color:inherit; border-radius:10px; padding:12px; font:inherit; }
+.saei-guide a { color:var(--ui-blue); font-weight:bold; }
+#courseCertificate[hidden] { display:none!important; }
+#courseCertificate:not([hidden]) { display:inline-flex; margin:8px; }
+html[data-theme="dark"] :is(.saei-guide,.saei-metrics > :not(:first-child)) { color:#f2f6ff; background:#142338; }
+html[data-theme="dark"] .saei-guide p { background:#1c3249; }
+@media(max-width:680px) {
+  .saei-metrics { gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .saei-metrics > * { padding:12px; overflow-wrap:anywhere; }
+  .saei-metrics strong { font-size:1.12rem; }
+  .saei-guide-trigger { padding:6px; min-width:0; }
+  .saei-account-dialog { max-width:calc(100vw - 24px); max-height:85dvh; overflow:auto; }
+  .applicant-card,.listing-card,.course-card { min-width:0; overflow-wrap:anywhere; }
+  .applicant-card :is(input,select,textarea),video { max-width:100%; }
+  .applicant-card button { white-space:normal; }
+}

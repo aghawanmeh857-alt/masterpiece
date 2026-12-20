@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="../assets/fonts.css" />
     <link rel="stylesheet" href="../assets/popup-ui.css" />
     <link rel="stylesheet" href="../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../assets/saei-polish.css" />
   </head>
 
   <body data-section="freelance">
@@ -147,6 +148,7 @@
               <label for="sortBy">الترتيب حسب</label>
 
               <select id="sortBy" class="form-select">
+                <option value="recommended">مشاريع المتابَعين أولًا</option>
                 <option value="recent">الأحدث</option>
                 <option value="budget-high">الأعلى ميزانية</option>
                 <option value="budget-low">الأقل ميزانية</option>
@@ -183,7 +185,7 @@
           </div>
 
           <p class="demo-note">
-            تفاعل مع المشاريع وتابع طلباتك خلال هذه الزيارة. لا تُرسل الطلبات إلى جهة خارجية.
+            تفاعل مع المشاريع وتابع حالة طلباتك بعد التقديم.
           </p>
         </section>
       </div>
@@ -271,10 +273,11 @@
 
               <div class="field">
                 <label for="applicantCV"
-                  >السيرة الذاتية (CV) <span class="field-hint">— اختياري</span></label
+                  >السيرة الذاتية (CV) <span class="field-hint">— إلزامي</span></label
                 >
                 <input
                   id="applicantCV"
+                  required
                   name="cv"
                   class="form-control"
                   type="file"
@@ -282,13 +285,12 @@
                   aria-describedby="applicantCVHint"
                 />
                 <p id="applicantCVHint" class="field-hint"
-                  >اختر ملف PDF أو Word. الملف للمعاينة فقط؛ لا يُرفع أو يُحفظ.</p
+                  >اختر ملف PDF أو Word. يُحفظ الملف مع الطلب.</p
                 >
               </div>
 
               <p class="demo-note">
-                بعد التأكيد يظهر الطلب في لوحة متابعتك خلال هذه الزيارة. لا تُرسل البيانات أو
-                الملفات إلى جهة خارجية.
+                بعد التأكيد يظهر الطلب في سجل نشاطك ويستطيع ناشر المشروع مراجعته.
               </p>
 
               <button class="btn btn-orange w-100" type="submit"> معاينة الطلب </button>
@@ -460,6 +462,7 @@
 
     <script src="../assets/theme.js"></script>
     <script src="freelance.js"></script>
+    <script src="../assets/detail-comments.js"></script>
     <script src="../assets/community.js"></script>
     <script src="../assets/application-form.js"></script>
     <script defer src="../assets/project-details.js"></script>

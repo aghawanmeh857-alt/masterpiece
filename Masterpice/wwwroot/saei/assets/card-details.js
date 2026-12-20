@@ -222,7 +222,8 @@ function enhance(root = document) {
     const data = dataFor(card);
     const cover = card.querySelector('.project-cover>img,.opportunity-cover>img,.course-cover>img');
     const image = data.coverImage?.id ? window.OfoqFrontend.documentFor(data.coverImage.id) : null;
-    if (cover && image) cover.src = image.url;
+    const coverUrl = data.coverImage?.url || image?.url;
+    if (cover && coverUrl) cover.src = coverUrl;
     const body = card.querySelector('.project-details,.listing-details,.course-body');
     const summary = node('div');
     summary.className = 'card-preview-summary';
@@ -508,6 +509,6 @@ pdf.addEventListener('click', () => {
 
 enhance();
 new MutationObserver(() => enhance()).observe(
-  document.querySelector('#projectList,#itemList,#courseList') || document.body,
+  document.querySelector('#projectList,#itemList,#courseList') || document,
   { childList: true, subtree: true }
 );

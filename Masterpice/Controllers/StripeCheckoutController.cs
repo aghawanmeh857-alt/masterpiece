@@ -13,7 +13,7 @@ namespace Masterpice.Controllers;
 [Route("checkout/stripe")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class StripeCheckoutController(
-    ApplicationDbContext db, CheckoutPricing pricing, StripeSandbox stripe,
+    ApplicationDbContext db, CheckoutPricing pricing, StripeSandbox stripe, CheckoutFulfillment fulfillment, PayPalSandbox paypal,
     ILogger<StripeCheckoutController> logger) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -43,7 +43,7 @@ public sealed class StripeCheckoutController(
         try
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
-            var lockKey = "SaeiStripe:" + UserId;
+            var lockKey = "SaeiCheckout:" + UserId;
             var lockResult = await db.Database.SqlQuery<int>($"""
                 DECLARE @result int;
                 EXEC @result = sys.sp_getapplock @Resource = {lockKey},
@@ -54,13 +54,29 @@ public sealed class StripeCheckoutController(
                 return StatusCode(503, new { error = "الطلب قيد المعالجة. حاول بعد لحظات." });
 
             var wanted = order.Items.Select(ItemKey).ToHashSet();
-            var previous = await Payments().Include(row => row.Order.Items)
-                .Where(row => row.Order.UserId == UserId && (row.Status == Pending || row.Status == Paid))
+            var previous = await db.Payments.Include(row => row.Order.Items)
+                .Where(row => row.Order.UserId == UserId && (row.Status == Pending || row.Status == Paid ||
+                    row.Status == PayPalSandbox.Pending || row.Status == PayPalSandbox.Paid ||
+                    (row.PaymentMethod == "CliQ Sandbox" && row.Status == "SandboxConfirmed")))
                 .OrderByDescending(row => row.Id).ToListAsync(cancellation);
             foreach (var prior in previous)
             {
                 if (!prior.Order.Items.Where(row => row.Price > 0).Select(ItemKey).Any(wanted.Contains)) continue;
-                if (prior.Status == Paid) return Conflict(new { error = "سبق دفع رسوم أحد العناصر المختارة." });
+                if (prior.Status == PayPalSandbox.Pending)
+                {
+                    if (paypal.Enabled)
+                    {
+                        var previousPayPal = await paypal.Read(prior.TransactionReference!, cancellation);
+                        if (PayPalSandbox.Matches(previousPayPal, prior) && PayPalSandbox.Text(previousPayPal, "status") == "VOIDED")
+                        {
+                            prior.Status = PayPalSandbox.Expired;
+                            prior.Order.Status = PayPalSandbox.Expired;
+                            continue;
+                        }
+                    }
+                    return Conflict(new { error = "في طلب PayPal جارٍ لنفس العناصر." });
+                }
+                if (prior.Status != Pending) return Conflict(new { error = "سبق دفع رسوم أحد العناصر المختارة." });
                 var existing = await stripe.Read(prior.TransactionReference!, cancellation);
                 if (existing.Id != prior.TransactionReference || !existing.Matches(prior.Order)) return InvalidSession();
                 if (existing.Status == "expired")
@@ -177,31 +193,7 @@ public sealed class StripeCheckoutController(
         if (session.Id != payment.TransactionReference || !session.Matches(payment.Order) ||
             session.Status != "complete" || session.PaymentStatus != "paid") return false;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
-        var time = DateTime.UtcNow;
-        var changed = await db.Payments.Where(row => row.Id == payment.Id && row.Status == Pending)
-            .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, Paid)
-                .SetProperty(row => row.PaidAt, time), cancellation);
-        if (changed == 0)
-            return await db.Payments.AnyAsync(row => row.Id == payment.Id && row.Status == Paid, cancellation);
-
-        await db.Orders.Where(row => row.Id == payment.OrderId)
-            .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, Paid), cancellation);
-        var items = await db.OrderItems.AsNoTracking().Where(row => row.OrderId == payment.OrderId).ToListAsync(cancellation);
-        var user = payment.Order.UserId;
-        foreach (var item in items)
-        {
-            if (item.CourseId is int course && !await db.CourseEnrollments.AnyAsync(
-                row => row.UserId == user && row.CourseId == course, cancellation))
-                db.CourseEnrollments.Add(new CourseEnrollment
-                    { UserId = user, CourseId = course, OrderItemId = item.Id, Status = "Enrolled", EnrolledAt = time });
-            if (item.EventId is int eventId && !await db.EventRegistrations.AnyAsync(
-                row => row.UserId == user && row.EventId == eventId, cancellation))
-                db.EventRegistrations.Add(new EventRegistration
-                    { UserId = user, EventId = eventId, OrderItemId = item.Id, Status = "Registered", RegisteredAt = time });
-        }
-        await db.SaveChangesAsync(cancellation);
-        await transaction.CommitAsync(cancellation);
+        if (!await fulfillment.Confirm(payment, Pending, Paid, cancellation)) return false;
         logger.LogInformation("Stripe sandbox payment confirmed for order {OrderId}.", payment.OrderId);
         return true;
     }

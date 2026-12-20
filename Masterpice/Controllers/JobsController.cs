@@ -9,10 +9,12 @@ using Masterpice.Data;
 public class JobsController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly Masterpice.PublishedCovers _covers;
 
-    public JobsController(ApplicationDbContext context)
+    public JobsController(ApplicationDbContext context, Masterpice.PublishedCovers covers)
     {
         _context = context;
+        _covers = covers;
     }
 
     // GET: Jobs
@@ -50,7 +52,8 @@ public class JobsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("CompanyId,Title,Description,Requirements,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,EmploymentType,ExperienceLevel,Location,Salary,Deadline,Status,CreatedAt")] Job job)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Create([Bind("CompanyId,Title,Description,Requirements,PublisherDetails,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,EmploymentType,ExperienceLevel,Location,Salary,Deadline,Status,CreatedAt")] Job job, IFormFile? coverImage)
     {
         ModelState.Remove(nameof(Job.Company));
         ModelState.Remove(nameof(Job.Applications));
@@ -61,9 +64,17 @@ public class JobsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) job.ImageUrl = uploaded.Url;
                 _context.Add(job);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
                 return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(job);
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
@@ -94,7 +105,8 @@ public class JobsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CompanyId,Title,Description,Requirements,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,EmploymentType,ExperienceLevel,Location,Salary,Deadline,Status,CreatedAt")] Job job)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CompanyId,Title,Description,Requirements,PublisherDetails,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,EmploymentType,ExperienceLevel,Location,Salary,Deadline,Status,CreatedAt")] Job job, IFormFile? coverImage)
     {
         if (id != job.Id)
         {
@@ -110,8 +122,16 @@ public class JobsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) job.ImageUrl = uploaded.Url;
                 _context.Update(job);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(job);
             }
             catch (DbUpdateConcurrencyException)
             {

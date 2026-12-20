@@ -123,7 +123,7 @@
   const views = {
     companyData: ['بيانات شركتي المحفوظة', 'الإعلانات والطلبات المرتبطة بحساب شركتك.'],
     students: ['الطلاب المسجّلون', 'الطلاب مجمّعون حسب الدورة التابعة لشركتك.'],
-    employees: ['الموظفون', 'فريق الشركة والطلبات الوظيفية المقبولة خلال هذه الزيارة.'],
+    employees: ['الموظفون', 'فريق الشركة والطلبات الوظيفية المقبولة.'],
     companyActivity: [
       'التسجيلات والطلبات',
       'التسجيلات والطلبات المالية المرتبطة بخدمات شركتك فقط.'
@@ -209,8 +209,36 @@
         }
       }
       if (!listings.children.length) append(listings, 'لا توجد منشورات محفوظة.');
-      for (const request of [...data.jobApplications, ...data.internshipApplications]) {
-        append(applications, [request.fullName, request.title, request.status].filter(Boolean).join(' · '));
+      const app = window.OfoqFrontend;
+      const reviewLabels = app.companyReviewLabels;
+      for (const [kind, rows] of [['job', data.jobApplications], ['internship', data.internshipApplications]]) {
+        for (const request of rows) {
+          append(applications, [request.fullName, request.title].filter(Boolean).join(' · '));
+          const row = applications.lastElementChild;
+          const select = document.createElement('select');
+          select.className = 'form-select form-select-sm w-auto d-inline-block ms-2';
+          select.setAttribute('aria-label', 'حالة طلب ' + (request.fullName || request.title));
+          for (const [value, label] of Object.entries(reviewLabels)) select.add(new Option(label, value));
+          select.value = request.status in reviewLabels ? request.status : 'Pending';
+          select.addEventListener('change', async () => {
+            select.disabled = true;
+            try {
+              await app.saveCompanyReview(kind, request.applicationId, select.value);
+              request.status = select.value;
+              status.textContent = 'تم حفظ حالة الطلب.';
+            } catch {
+              select.value = request.status in reviewLabels ? request.status : 'Pending';
+              status.textContent = 'تعذّر حفظ حالة الطلب. حاول مجددًا.';
+            } finally { select.disabled = false; }
+          });
+          row.append(' · ', select);
+        if (/^[/]application-documents[/][a-f0-9]{32}[.](pdf|docx?)$/.test(request.resumeUrl || '')) {
+          const download = document.createElement('a');
+          download.href = request.resumeUrl;
+          download.textContent = 'تنزيل السيرة الذاتية ↓';
+          row.append(' · ', download);
+        }
+        }
       }
       if (!applications.children.length) append(applications, 'لا توجد طلبات محفوظة.');
     } catch {
@@ -242,7 +270,7 @@
           title +
           '</div><strong>' +
           total +
-          '</strong><small>خلال هذه الزيارة</small></article>'
+          '</strong></article>'
       )
       .join('');
     $('recentContent').replaceChildren();

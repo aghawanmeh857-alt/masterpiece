@@ -18,6 +18,14 @@ namespace Masterpice.Controllers
         public async Task<IActionResult> Management([FromServices] ApplicationDbContext context,
             CancellationToken cancellation)
         {
+            var payments = context.Payments.Where(p =>
+                (p.PaymentMethod == PayPalSandbox.Method && p.Status == PayPalSandbox.Paid) ||
+                (p.PaymentMethod == StripeSandbox.Method && p.Status == StripeSandbox.Paid));
+            ViewBag.SandboxTotal = await payments.SumAsync(p => p.Amount, cancellation) ?? 0m;
+            ViewBag.PaidCount = await payments.CountAsync(cancellation);
+            ViewBag.Enrollments = await context.CourseEnrollments.CountAsync(x => x.Status == "Enrolled" || x.Status == "Completed", cancellation);
+            ViewBag.Registrations = await context.EventRegistrations.CountAsync(x => x.Status == "Registered", cancellation);
+            ViewBag.TrainingCount = await context.InternshipApplications.CountAsync(cancellation);
             var content = context.Projects.Select(row => new { row.Id, Section = "Projects", row.Title, row.Status, row.CreatedAt })
                 .Concat(context.Jobs.Select(row => new { row.Id, Section = "Jobs", row.Title, row.Status, row.CreatedAt }))
                 .Concat(context.Internships.Select(row => new { row.Id, Section = "Internships", row.Title, row.Status, row.CreatedAt }))

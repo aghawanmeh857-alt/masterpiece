@@ -3,6 +3,7 @@
   <head>
     <script src="../../assets/frontend-runtime.js"></script>
     <script src="../../assets/platform-data.js"></script>
+    <script src="../../assets/publishing.js"></script>
     <meta charset="UTF-8" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,15 +28,14 @@
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
     <link rel="stylesheet" href="../../assets/payment.css" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css" />
   </head>
   <body data-section="internships" data-kind="internship">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
     <script src="../../assets/shared-navbar.js?v=account-dropdown-6" data-mode="site"></script>
     <main id="mainContent" tabindex="-1" class="container-xl account-page">
       <a class="details-link mb-4" href="../internships.html">→ العودة إلى فرص التدريب</a>
-      <p class="preview-note"
-        >فرصة توضيحية. يمكنك تجربة نموذج التقديم؛ لا يُرسل طلب فعلي ولا تُحفظ معلوماتك.</p
-      >
+      
       <section id="notFound" class="account-panel" tabindex="-1" hidden>
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
       </section>
@@ -77,7 +77,7 @@
               ><p class="eyebrow">خطوتك الأولى / عرّف عن نفسك</p
               ><h2 id="previewFormTitle">التقديم على فرصة التدريب</h2
               ><p>أضف معلوماتك واهتمامك بالتدريب، ثم تابع طلبك من لوحة حسابك.</p></div
-            ><span class="application-demo-label">معاينة تجريبية</span></div
+            ><span class="application-demo-label">طلب تدريب</span></div
           >
           <form autocomplete="off" id="previewForm" novalidate>
             <div class="application-fields">
@@ -116,12 +116,12 @@
                   placeholder="احكِ لنا عن مهاراتك وما تتطلّع لتعلّمه خلال التدريب…"
                   required
                 ></textarea
-                ><small>حتى 1000 حرف. لا تُحفظ أو تُرسل معلوماتك.</small></div
+                ><small>حتى 1000 حرف.</small></div
               >
             </div>
             <div class="application-footer"
               ><button class="btn btn-orange" type="submit">تأكيد التقديم ←</button
-              ><p id="trainingFormNotice" role="status">نموذج تجريبي؛ لا يُرسل طلب فعلي إلى الجهة.</p></div
+              ><p id="trainingFormNotice" role="status">سيظهر طلبك للشركة الناشرة.</p></div
             >
           </form>
           <div
@@ -130,11 +130,9 @@
             role="status"
             tabindex="-1"
             hidden
-            ><span aria-hidden="true">✓</span><h3>اكتملت معاينة طلبك</h3
-            ><p>اجتازت البيانات التحقق ثم مُسحت دون حفظ أو إرسال.</p
-            ><button id="previewAgain" class="btn btn-orange" type="button"
-              >تجربة النموذج مجددًا</button
-            ></div
+            ><span aria-hidden="true">✓</span><h3>تم تقديم الطلب</h3
+            ><p>يمكنك متابعة حالة الطلب من حسابك.</p
+            ><a class="btn btn-orange" href="../../Account/Dashboard/dashboard.html?tab=application">لوحة المتابعة ←</a></div
           >
         </section>
       </div>

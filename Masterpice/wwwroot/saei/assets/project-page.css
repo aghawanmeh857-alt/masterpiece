@@ -801,6 +801,10 @@ html.theme-transition
   gap: 14px;
   margin-bottom: 22px;
 }
+.applicants-toolbar[hidden],
+.applicant-ranking-controls button[hidden] {
+  display: none;
+}
 .applicants-toolbar .form-control {
   flex: 1;
 }
@@ -821,6 +825,44 @@ html.theme-transition
   display: flex;
   align-items: center;
   gap: 13px;
+}
+.applicant-ranking {
+  margin-bottom: 20px;
+}
+.applicant-ranking h3 {
+  font-size: 1.1rem;
+}
+.applicant-ranking-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.applicant-ranking-controls input {
+  width: 7rem;
+}
+.applicant-ranking-result {
+  margin-block-start: 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  padding: 12px;
+}
+.applicant-ranking-result-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.applicant-ranking-result p {
+  margin: 6px 0;
+}
+.applicant-ranking-result blockquote {
+  margin: 6px 0 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--field-border);
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 .candidate-avatar {
   width: 48px;

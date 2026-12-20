@@ -15,7 +15,7 @@
   panel.id = 'companyJobsPanel';
   panel.hidden = true;
   panel.innerHTML =
-    '<div class="company-opportunity-toolbar"><div><h2 id="companyOpportunityTitle"></h2><p id="companyOpportunitySummary"></p></div><button type="button" class="primary" id="newCompanyOpportunity">+ إضافة فرصة</button></div><div id="companyJobList" class="company-opportunity-grid"></div><div id="companyJobApplicants" class="company-applicant-list"></div>';
+    '<div class="company-opportunity-toolbar"><div><h2 id="companyOpportunityTitle"></h2><p id="companyOpportunitySummary" role="status"></p></div><button type="button" class="primary" id="newCompanyOpportunity">+ إضافة فرصة</button></div><div id="companyJobList" class="company-opportunity-grid"></div><div id="companyJobApplicants" class="company-applicant-list"></div>';
   const main = document.getElementById('main');
   main.insertBefore(panel, main.querySelector('footer'));
   const nav = document.getElementById('navigation');
@@ -198,15 +198,16 @@
     status.textContent = 'جاري تجهيز المنشور…';
     try {
       await recordsReady;
-      const publishing = await window.OfoqPublishing.read(form);
+      const publishing = await window.OfoqPublishing.read(form, { persisted: true });
       const saved = await app.saveCatalog('SaveOpportunity', {
         kind, id: values.id ? Number(values.id) : null,
         title: values.title, description: values.description, requirements: values.requirements,
         category: values.category, workMode: values.location, itemType: values.itemType, extra: values.extra,
         amount: values.offer === '' ? null : Number(values.offer),
-        applicationFee: Number(values.applicationFee) || 0, deadline: values.deadline
-      });
-      const record = { ...app.catalogRow(kind, saved), ...publishing };
+        applicationFee: Number(values.applicationFee) || 0, deadline: values.deadline,
+        publisherDetails: publishing.details.join('\n')
+      }, window.OfoqPublishing.fileChanges(form));
+      const record = app.catalogRow(kind, saved);
       if (old) Object.assign(old, record);
       else sources[kind].unshift(record);
       app.log?.('publish', (old ? 'تعديل فرصة: ' : 'نشر فرصة: ') + record.title);
@@ -240,7 +241,7 @@
   }
   function attachment(row, container) {
     if (!row.pdf) return;
-    const file = app.documentFor(row.pdf.id);
+    const file = window.OfoqPublishing.documentFor(row.pdf);
     if (!file) return;
     const link = node('a', 'تحميل ملف PDF ↓', 'text-button');
     link.href = file.url;
@@ -282,16 +283,23 @@
           const button = node('button', decision, 'secondary');
           button.type = 'button';
           button.disabled = request.status === decision;
-          button.addEventListener('click', () => {
-            app.reviewApplication(request.applicationId, decision, 'company');
-            render();
-            dispatchEvent(new Event('ofoq:company-content'));
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            try {
+              const [status] = Object.entries(app.companyReviewLabels).find(([, label]) => label === decision);
+              await app.saveCompanyReview(request.kind, request.applicationId.slice(request.kind.length + 1), status);
+              render();
+              dispatchEvent(new Event('ofoq:company-content'));
+            } catch (error) {
+              document.getElementById('companyOpportunitySummary').textContent = error.message;
+              button.disabled = false;
+            }
           });
           actions.append(button);
         }
-        if (request.resume?.url) {
+        if (/^[/]application-documents[/][a-f0-9]{32}[.](pdf|docx?)$/.test(request.resumeUrl || "")) {
           const cv = node('a', 'عرض السيرة الذاتية ↗', 'secondary');
-          cv.href = request.resume.url;
+          cv.href = request.resumeUrl;
           cv.target = '_blank';
           cv.rel = 'noopener';
           actions.append(cv);
@@ -317,6 +325,14 @@
       if (!rows.length) list.append(node('p', 'لا توجد فرص منشورة بعد.', 'company-empty'));
       for (const row of rows) {
         const card = node('article', undefined, 'panel company-opportunity-card');
+        if (row.coverImage?.url) {
+          const image = node('img', undefined, 'published-cover');
+          image.src = row.coverImage.url;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.style.cssText = 'width:100%;max-height:240px;object-fit:cover;border-radius:10px';
+          card.append(image);
+        }
         card.append(
           node('span', row.status === 'published' ? 'منشورة' : 'متوقفة', 'company-label'),
           node('h3', row.title),

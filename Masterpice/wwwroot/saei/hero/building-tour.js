@@ -798,7 +798,7 @@ export async function createBuildingTour(
     // Ambient effects do not need to run at the display's full refresh rate
     // while reading. Camera motion is rendered on each available frame.
     const elapsedMs = now - lastRender;
-    if (!moving && elapsedMs < (reducedMotion ? 58 : 27)) return;
+    if (!moving && elapsedMs < (reducedMotion ? 80 : 33)) return;
     lastRender = now;
     const dt = Math.min(elapsedMs / 1000, 0.05);
     if (preview?.playing) {

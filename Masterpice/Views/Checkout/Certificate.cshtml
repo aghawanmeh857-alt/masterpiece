@@ -1,0 +1,24 @@
+@model Masterpice.Models.CourseEnrollment
+@{ Layout = null; }
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>شهادة إتمام · @Model.Course.Title</title>
+<style>
+body{margin:0;background:#edf2f7;color:#112940;text-align:center;font:18px/1.8 Tahoma,Arial,sans-serif}
+main{max-width:960px;margin:5vh auto;padding:clamp(20px,6vw,75px);background:white;border:12px solid #132b43;outline:1px solid #de793b;outline-offset:-23px;overflow-wrap:anywhere}
+b{color:#ac4818;letter-spacing:3px}h1{font-size:clamp(28px,5vw,54px);margin:16px}h2{color:#104f68;margin:8px}
+small{display:block;margin-top:42px}button{padding:14px 24px;background:#142b42;color:white;border:none;border-radius:10px;font:inherit;cursor:pointer}
+@@page{size:A4 landscape;margin:12mm}@@media print{body{background:white}main{margin:0;padding:10mm}button{display:none}}
+</style>
+</head><body>
+<main><b>سعي &nbsp; / &nbsp; SAEI</b><h1>شهادة إتمام</h1>
+تشهد أكاديمية سعي بأنّ<h2>@ViewBag.Student</h2>
+أتمّ جميع دروس دورة<h2>@Model.Course.Title</h2>
+<small>رقم التسجيل <bdi>SAEI-@Model.CourseId-@Model.Id</bdi>
+@if (Model.CompletedAt.HasValue) { <span> · تاريخ الإتمام @Model.CompletedAt.Value.ToString("yyyy-MM-dd")</span> }
+</small></main>
+<button onclick="window.print()">طباعة أو حفظ PDF</button>
+</body></html>

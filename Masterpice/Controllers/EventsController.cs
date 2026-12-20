@@ -9,10 +9,12 @@ using Masterpice.Data;
 public class EventsController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly Masterpice.PublishedCovers _covers;
 
-    public EventsController(ApplicationDbContext context)
+    public EventsController(ApplicationDbContext context, Masterpice.PublishedCovers covers)
     {
         _context = context;
+        _covers = covers;
     }
 
     // GET: Events
@@ -50,7 +52,8 @@ public class EventsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Category,Location,MeetingUrl,StartsAt,EndsAt,Price,Capacity,Status,CreatedAt")] Event eventRecord)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Create([Bind("AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Category,Location,MeetingUrl,StartsAt,EndsAt,Price,Capacity,Status,CreatedAt")] Event eventRecord, IFormFile? coverImage)
     {
         ModelState.Remove(nameof(Event.OrderItems));
         ModelState.Remove(nameof(Event.Registrations));
@@ -62,9 +65,17 @@ public class EventsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) eventRecord.ImageUrl = uploaded.Url;
                 _context.Add(eventRecord);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
                 return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(eventRecord);
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
@@ -95,7 +106,8 @@ public class EventsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Category,Location,MeetingUrl,StartsAt,EndsAt,Price,Capacity,Status,CreatedAt")] Event eventRecord)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Category,Location,MeetingUrl,StartsAt,EndsAt,Price,Capacity,Status,CreatedAt")] Event eventRecord, IFormFile? coverImage)
     {
         if (id != eventRecord.Id)
         {
@@ -112,8 +124,16 @@ public class EventsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) eventRecord.ImageUrl = uploaded.Url;
                 _context.Update(eventRecord);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(eventRecord);
             }
             catch (DbUpdateConcurrencyException)
             {

@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" href="../../assets/branding/saei-logo.svg" />
 
     <link rel="stylesheet" href="../../assets/site-base.css" />
-    <link rel="stylesheet" href="../../assets/project-page.css" />
+    <link rel="stylesheet" href="../../assets/project-page.css?v=applicant-ranking-2" />
     <link rel="stylesheet" href="../../assets/arabic-ui.css" />
     <script defer src="../../assets/arabic-ui.js"></script>
     <script defer src="../../assets/demo-auth.js"></script>
@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
     <link rel="stylesheet" href="../../assets/workspace-theme.css" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css" />
   </head>
   <body data-section="freelance" data-kind="project">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
@@ -40,13 +41,12 @@
         ><label for="ownerProject">اختر منشورك</label
         ><select id="ownerProject" class="form-select"></select
       ></div>
-      <p class="demo-note">واجهة صاحب المشروع · طلبات التقديم خلال هذه الزيارة.</p>
+      <p class="demo-note">راجع طلبات التقديم والمرفقات لمشروعك.</p>
       <section id="projectApplicantsPanel" class="applicants-panel"
         ><h2>طلبات التقديم على المشروع</h2
         ><p class="demo-note"
-          >راجع بيانات المتقدمين ومرفقاتهم وحدّد قرارك. يظهر القرار في طلبات المستخدم خلال الزيارة
-          نفسها؛ لا يوجد ربط بخادم أو صلاحيات فعلية بعد.</p
-        ><div class="applicants-toolbar"
+          >راجع بيانات المتقدّمين ومرفقاتهم. يمكنك قبول متقدّم واحد للمشروع، ويظهر القرار في حسابه.</p
+        ><div id="applicantsToolbar" class="applicants-toolbar"
           ><input
             class="form-control"
             id="applicantSearch"
@@ -62,7 +62,20 @@
             ><option value="accepted">مقبول</option
             ><option value="rejected">مرفوض</option></select
           ><span id="applicantCount" class="demo-note"></span></div
-        ><p id="applicantStatus" class="profile-status" role="status"></p
+        ><section class="applicant-card applicant-ranking" aria-labelledby="rankApplicantsTitle">
+          <h3 id="rankApplicantsTitle">ترتيب المتقدّمين حسب متطلبات المشروع</h3>
+          <p class="demo-note">يعرض التحليل أدلة من السير الذاتية لمساعدتك في المراجعة.</p>
+          <form id="rankApplicantsForm" class="applicant-ranking-controls">
+            <div class="field mb-0">
+              <label for="rankApplicantCount">عدد النتائج</label>
+              <input id="rankApplicantCount" class="form-control" type="number" min="1" step="1" value="5" required disabled />
+            </div>
+            <button id="rankApplicantsButton" class="btn btn-orange" type="submit" disabled>اعرض الأفضل</button>
+            <button id="showAllApplicants" class="btn btn-small-outline" type="button" hidden>عرض كل المتقدّمين</button>
+          </form>
+          <p id="applicantRankingStatus" class="profile-status" role="status"></p>
+          <ol id="applicantRankingList" class="applicant-ranking-list" aria-label="ترتيب المتقدّمين" hidden></ol>
+        </section><p id="applicantStatus" class="profile-status" role="status"></p
         ><div id="applicantList" class="applicant-list"></div
       ></section>
     </main>
@@ -80,28 +93,8 @@
           >×</button
         ></div
       ><p id="candidateProfileBio"></p
-      ><p class="dialog-hint">أمثلة أعمال توضيحية، وليست ملفات مستقل حقيقي.</p
+      ><p class="dialog-hint">المرفقات والروابط التي شاركها المتقدّم مع طلبه.</p
       ><div id="candidatePortfolio"></div
-    ></dialog>
-    <dialog id="privateMessageDialog" class="interview-dialog"
-      ><div class="dialog-top"
-        ><h2 id="messageRecipient"></h2
-        ><button class="dialog-close" data-close="privateMessageDialog" aria-label="إغلاق"
-          >×</button
-        ></div
-      ><p class="dialog-hint">هذه محادثة تجريبية؛ لا تُرسل الرسائل إلى أي شخص.</p
-      ><div id="candidateMessages"></div
-      ><form autocomplete="off" id="privateMessageForm"
-        ><label for="privateMessageText">رسالتك</label
-        ><textarea
-          id="privateMessageText"
-          class="form-control"
-          rows="3"
-          maxlength="1000"
-          required
-        ></textarea
-        ><button class="btn btn-orange">إضافة للمعاينة</button
-        ><p id="privateMessageStatus" role="status" class="dialog-hint"></p></form
     ></dialog>
     <dialog id="meetingDialog" class="interview-dialog"
       ><form autocomplete="off" id="meetingForm"
@@ -130,12 +123,12 @@
             dir="ltr"
             class="form-control"
             placeholder="https://zoom.us/j/123456789" /></div
-        ><p class="dialog-hint">هذه شاشة عرض فقط؛ لا يتم حفظ أو إرسال أي بيانات.</p
+        ><p class="dialog-hint">يظهر الموعد ورابط الانضمام في طلبات المتقدّم بعد الحفظ.</p
         ><p id="meetingError" role="alert" class="dialog-error"></p
         ><div class="dialog-buttons"
           ><button class="btn btn-small-outline" type="button" data-close="meetingDialog"
             >إلغاء</button
-          ><button class="btn btn-orange">تحديد الموعد في المعاينة</button></div
+          ><button class="btn btn-orange" type="submit">حفظ موعد المقابلة</button></div
         ></form
       ></dialog
     >
@@ -148,6 +141,6 @@
     /></dialog>
 
     <script defer src="../../assets/theme.js"></script>
-    <script type="module" src="owner.js"></script>
+    <script type="module" src="owner.js?v=owner-assistant-voice-1"></script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 using Masterpice;
 using Masterpice.Data;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,8 +16,43 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    var redirectToAccessDenied = options.Events.OnRedirectToAccessDenied;
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        var http = context.HttpContext;
+        var request = http.Request;
+        var wantsPage = request.GetTypedHeaders().Accept?.Any(item =>
+            string.Equals(item.MediaType.Value, "text/html", StringComparison.OrdinalIgnoreCase) &&
+            item.Quality.GetValueOrDefault(1) > 0) == true;
+
+        if (HttpMethods.IsGet(request.Method) && wantsPage &&
+            http.GetEndpoint()?.Metadata.GetMetadata<IDisableCookieRedirectMetadata>() == null &&
+            request.Headers["X-Requested-With"] != "XMLHttpRequest")
+        {
+            return http.ChallengeAsync(IdentityConstants.ApplicationScheme);
+        }
+
+        return redirectToAccessDenied(context);
+    };
+});
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CheckoutPricing>();
+builder.Services.AddSingleton<PublishedCovers>();
+builder.Services.AddSingleton<ApplicationDocuments>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ResumeText>();
+builder.Services.AddScoped<ProjectApplicantRanking>();
+builder.Services.AddScoped<SaeiNotifications>();
+builder.Services.AddSingleton<LessonVideos>();
+builder.Services.AddScoped<CheckoutFulfillment>();
+builder.Services.AddScoped<PayPalConfirmation>();
+builder.Services.AddHostedService<PayPalRecovery>();
+builder.Services.AddHttpClient<PayPalSandbox>(client => client.Timeout = TimeSpan.FromSeconds(12))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient<StripeSandbox>(client => client.Timeout = TimeSpan.FromSeconds(12))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddAuthorization(options =>
@@ -26,6 +62,25 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("SaeiCompany", policy => policy.RequireAuthenticatedUser()
         .RequireAssertion(context => SaeiPageAccess.RoleFor(context.User) == SaeiPageAccess.Company));
 });
+
+builder.Services.AddHttpClient<OllamaService>(client =>
+{
+    client.BaseAddress = new Uri("http://127.0.0.1:11434/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+
+// Keep the same private storage root across runs and published builds.
+var mediaRoot = builder.Configuration["Saei:MediaRoot"];
+if (!string.IsNullOrWhiteSpace(mediaRoot))
+{
+    var root = Path.GetFullPath(mediaRoot, builder.Environment.ContentRootPath);
+    var web = Path.GetFullPath(builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot"));
+    if (root.Equals(web, StringComparison.OrdinalIgnoreCase) ||
+        root.StartsWith(web + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Saei:MediaRoot must be outside wwwroot.");
+    foreach (var key in new[] { "PublishingCovers", "MemberDocuments", "ApplicationDocuments", "LessonVideos" })
+        builder.Configuration[key + ":Directory"] ??= Path.Combine(root, key);
+}
 
 var app = builder.Build();
 

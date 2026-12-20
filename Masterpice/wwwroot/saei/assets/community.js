@@ -1,4 +1,4 @@
-// Projects are stored in the catalog. Comments belong to the current visit.
+// Published projects and their discussions.
 (() => {
   const get = (id) => document.getElementById(id);
   if (!get('postForm')) return;
@@ -30,6 +30,7 @@
       text(card, '.idea-category', idea.category);
       text(card, '.idea-title', idea.title);
       text(card, '.idea-description', idea.description);
+      window.OfoqPublishing.appendCover(card.querySelector('.idea-title'), idea);
       text(card, '.idea-budget', idea.budget ? '$' + idea.budget : 'الميزانية بالاتفاق');
       for (const skill of idea.skills
         .split(/[,،]/)
@@ -39,37 +40,12 @@
         tag.textContent = skill;
         card.querySelector('.idea-skills').append(tag);
       }
-      const comments = card.querySelector('.idea-comments');
-      const showComments = () => {
-        comments.replaceChildren();
-        text(card, '.comment-count', idea.comments.length + ' تعليقات');
-        for (const comment of idea.comments) {
-          const row = document.createElement('p'),
-            name = document.createElement('strong');
-          name.textContent = comment.name + ': ';
-          row.append(name, document.createTextNode(comment.text));
-          comments.append(row);
-        }
-      };
-      showComments();
-      const commentForm = card.querySelector('form');
-      commentForm.querySelector('.comment-name').value = app.profile.name;
-      commentForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const name = commentForm.querySelector('.comment-name'),
-          message = commentForm.querySelector('.comment-message');
-        name.value = name.value.trim();
-        message.value = message.value.trim();
-        name.setCustomValidity(name.value.length >= 2 ? '' : 'اكتب اسمًا من حرفين على الأقل.');
-        message.setCustomValidity(message.value ? '' : 'اكتب تعليقًا.');
-        if (!commentForm.reportValidity()) return;
-        idea.comments.push({ name: name.value, text: message.value });
-        app.log?.('comment', 'إضافة ملاحظة على مشروع: ' + idea.title);
-        message.value = '';
-        showComments();
-        text(card, '.comment-status', 'أُضيف تعليقك.');
+      window.OfoqComments.mount({
+        kind: 'projects', id: idea.id, form: card.querySelector('form'),
+        list: card.querySelector('.idea-comments'), status: card.querySelector('.comment-status'),
+        name: card.querySelector('.comment-name'), message: card.querySelector('.comment-message'),
+        count: card.querySelector('.comment-count'), disclosure: card.querySelector('details')
       });
-      commentForm.addEventListener('input', (event) => event.target.setCustomValidity(''));
       if (idea.ownerUserId !== app.profile.userKey || !app.user.signedIn) {
         get('ideaFeed').append(card);
         continue;
@@ -144,14 +120,15 @@
     postStatus.textContent = '';
     let idea;
     try {
-      const attachment = await window.OfoqPublishing.read(form);
+      const attachment = await window.OfoqPublishing.read(form, { persisted: true });
       const saved = await app.saveCatalog('SaveProject', {
         id: old ? Number(old.id) : null,
         title: get('postTitle').value, description: get('postDescription').value,
         category: get('postCategory').value, budget: Number(get('postBudget').value),
-        skills: get('postSkills').value, weeks: Number(form.elements.weeks.value)
-      });
-      const project = { ...app.catalogRow('projects', saved), ...attachment };
+        skills: get('postSkills').value, weeks: Number(form.elements.weeks.value),
+        publisherDetails: attachment.details.join('\n')
+      }, window.OfoqPublishing.fileChanges(form));
+      const project = app.catalogRow('projects', saved);
       idea = {
         ...project, name: project.publisherName, category: project.rawCategory,
         skills: project.skills.join('، '), ownerUserId: app.profile.userKey, comments: old?.comments || []

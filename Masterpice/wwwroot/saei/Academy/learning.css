@@ -676,6 +676,19 @@ body[data-section='academy'] .overview-learning .course-grid {
   font-size: clamp(22px, 2.5vw, 32px);
   line-height: 1.7;
 }
+.lesson-video {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #0b111a;
+  border-radius: 12px;
+  margin: 1rem 0;
+}
+.lesson-video[hidden] {
+  display: none;
+}
 #lessonBody {
   max-width: 700px;
   line-height: 1.95;

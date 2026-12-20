@@ -14,19 +14,24 @@
   cv.innerHTML = `<header class="cv-page-heading"><span class="cv-eyebrow">ملفك المهني</span><h2>سيرتك الذاتية، مرتّبة وجاهزة.</h2><p>ارفع سيرتك الجاهزة أو حدّث خبراتك وأرفق شهاداتك في مكان واحد.</p></header>
   <form id="cvForm"><div class="cv-section-grid">
   <section class="cv-editor-card" aria-labelledby="cvExperienceTitle"><div class="cv-card-heading"><span class="cv-card-icon" aria-hidden="true">01</span><div><h3 id="cvExperienceTitle">الخبرات والمهارات</h3><p>خلّي خبرتك تحكي عنك.</p></div></div><label for="cvExperience">الخبرات العملية</label><textarea class="form-control" id="cvExperience" rows="5" maxlength="4000" placeholder="المسمى الوظيفي، الجهة، الفترة وأبرز إنجازاتك"></textarea></section>
-  <section class="cv-editor-card" aria-labelledby="cvEducationTitle"><div class="cv-card-heading"><span class="cv-card-icon" aria-hidden="true">02</span><div><h3 id="cvEducationTitle">التعليم والشهادات</h3><p>أضف ما يثبت مهاراتك وإنجازاتك.</p></div></div><label class="cv-dropzone" for="cvEducation"><span class="cv-upload-symbol" aria-hidden="true">↑</span><strong>اختر صور أو ملفات الشهادات</strong><span>PDF · JPG · PNG · WebP</span><input id="cvEducation" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple aria-describedby="cvEducationHelp cvEducationStatus"></label><p id="cvEducationHelp" class="cv-field-help">حتى 5 مرفقات · 10 ميغابايت للملف. الاختيار الجديد يستبدل المرفقات الحالية.</p><p id="cvEducationStatus" class="cv-feedback" role="status"></p><div id="cvEducationList" class="cv-education-list"></div></section>
+  <section class="cv-editor-card" aria-labelledby="cvEducationTitle"><div class="cv-card-heading"><span class="cv-card-icon" aria-hidden="true">02</span><div><h3 id="cvEducationTitle">التعليم والشهادات</h3><p>أضف ما يثبت مهاراتك وإنجازاتك.</p></div></div><label class="cv-dropzone" for="cvEducation"><span class="cv-upload-symbol" aria-hidden="true">↑</span><strong>اختر صور أو ملفات الشهادات</strong><span>PDF · JPG · PNG · WebP</span><input id="cvEducation" type="file" data-managed-upload accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple aria-describedby="cvEducationHelp cvEducationStatus"></label><p id="cvEducationHelp" class="cv-field-help">حتى 5 مرفقات · 10 ميغابايت للملف. الاختيار الجديد يستبدل المرفقات الحالية.</p><p id="cvEducationStatus" class="cv-feedback" role="status"></p><div id="cvEducationList" class="cv-education-list"></div></section>
   </div><div class="cv-save-row"><p id="cvStatus" class="cv-feedback" role="status"></p><button class="btn btn-orange" type="submit">حفظ بيانات السيرة</button></div></form>
   <div class="profile-tools-actions"><button id="viewCV" class="text-button" type="button">عرض السيرة</button><button id="downloadCV" class="text-button" type="button">تحميل السيرة ↓</button></div><article id="cvPreview" hidden></article>`;
   stack.append(cv);
   const upload = node('div', undefined, 'cv-file-upload');
   upload.innerHTML =
-    '<div class="cv-card-heading"><span class="cv-file-badge" aria-hidden="true">PDF</span><div><h3>ملف السيرة الذاتية</h3><p>نسختك الجاهزة للتقديم والمشاركة.</p></div><span class="cv-format-badge">حتى 10 MB</span></div><label class="cv-dropzone cv-resume-dropzone" for="cvFile"><span class="cv-upload-symbol" aria-hidden="true">↑</span><strong>اختر ملف سيرتك الذاتية</strong><span>ملف PDF من جهازك</span><input id="cvFile" type="file" accept=".pdf,application/pdf" aria-describedby="cvFileName cvFileStatus"></label><p id="cvFileName" class="cv-current-file"></p><p id="cvFileStatus" class="cv-feedback" role="status"></p><small class="cv-field-help">المرفقات متاحة أثناء التنقّل خلال هذه الزيارة.</small>';
+    '<div class="cv-card-heading"><span class="cv-file-badge" aria-hidden="true">PDF</span><div><h3>ملف السيرة الذاتية</h3><p>نسختك الجاهزة للتقديم والمشاركة.</p></div><span class="cv-format-badge">حتى 10 MB</span></div><label class="cv-dropzone cv-resume-dropzone" for="cvFile"><span class="cv-upload-symbol" aria-hidden="true">↑</span><strong>اختر ملف سيرتك الذاتية</strong><span>ملف PDF من جهازك</span><input id="cvFile" type="file" data-managed-upload accept=".pdf,application/pdf" aria-describedby="cvFileName cvFileStatus"></label><p id="cvFileName" class="cv-current-file"></p><p id="cvFileStatus" class="cv-feedback" role="status"></p><small class="cv-field-help">المرفقات محفوظة في حسابك.</small>';
   cv.querySelector('#cvForm').before(upload);
   upload.append(cv.querySelector('.profile-tools-actions'));
   upload.after(cv.querySelector('#cvPreview'));
   const get = (id) => document.getElementById(id);
   const details = (app.cv ||= { experience: '', education: '', languages: '' });
   for (const [key, id] of [['experience', 'cvExperience']]) get(id).value = details[key];
+  async function saveDocuments(type, files) {
+    const form = new FormData();
+    for (const file of files) form.append('uploads', file);
+    return app.memberProfileRequest('files/' + type, form);
+  }
   let educationRequest = 0;
   function renderEducation() {
     get('cvEducationList').replaceChildren();
@@ -65,17 +70,11 @@
     get('cvEducationStatus').textContent = 'جاري تجهيز المرفقات…';
     try {
       if (files.length > 5) throw new Error('يمكن إرفاق 5 ملفات كحد أقصى.');
-      const kinds = await Promise.all(
-        files.map((file) => window.OfoqPublishing.validateEducationFile(file))
-      );
+      await Promise.all(files.map(file => window.OfoqPublishing.validateEducationFile(file)));
       if (request !== educationRequest) return;
-      app.cvEducationFiles = files.map((file, index) => ({
-        ...app.addDocument(file),
-        kind: kinds[index]
-      }));
+      app.cvEducationFiles = await saveDocuments('education', files);
       renderEducation();
-      get('cvEducationStatus').textContent =
-        'أُضيفت المرفقات؛ يمكنك عرضها وتحميلها خلال هذه الزيارة.';
+      get('cvEducationStatus').textContent = 'تم حفظ المرفقات في حسابك.';
     } catch (error) {
       if (request !== educationRequest) return;
       get('cvEducationStatus').textContent = error.message;
@@ -95,7 +94,7 @@
     try {
       await window.OfoqPublishing.validatePDFFile(file);
       if (request !== fileRequest) return;
-      app.cvFile = app.addDocument(file);
+      [app.cvFile] = await saveDocuments('resume', [file]);
       app.log?.('document', 'تحديث ملف السيرة الذاتية', file.name);
       get('cvFileName').textContent = 'الملف الحالي: ' + app.cvFile.name;
       get('cvFileStatus').textContent = 'سيرتك جاهزة للعرض والتحميل.';
@@ -126,10 +125,14 @@
     }
     return section;
   }
-  get('cvForm').addEventListener('submit', (event) => {
+  get('cvForm').addEventListener('submit', async (event) => {
     event.preventDefault();
-    for (const [key, id] of [['experience', 'cvExperience']]) details[key] = get(id).value.trim();
-    get('cvStatus').textContent = 'تم تحديث سيرتك خلال هذه الزيارة.';
+    const experience = get('cvExperience').value.trim();
+    try {
+      await app.memberProfileRequest('experience', { experience });
+      details.experience = experience;
+      get('cvStatus').textContent = 'تم حفظ بيانات سيرتك.';
+    } catch (error) { get('cvStatus').textContent = error.message; return; }
     get('cvPreview').replaceChildren(sheet());
   });
   get('viewCV').onclick = () => {

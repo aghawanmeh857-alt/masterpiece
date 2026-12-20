@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="~/saei/assets/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/saei/assets/workspace-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/saei-polish.css" asp-append-version="true" />
 </head>
 <body data-section="lobby" data-dashboard="admin" class="saei-admin">
     <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -73,6 +74,7 @@
                     aria-expanded="false" aria-label="فتح قائمة الإدارة">☰</button>
             <div class="breadcrumbs">سعي <span>/</span> لوحة الإدارة <span>/</span> <strong>@title</strong></div>
             <div class="top-actions">
+                <div data-saei-notifications hidden></div>
                 <button type="button" class="theme-toggle">@(dark ? "الوضع النهاري" : "الوضع الليلي")</button>
                 <span class="admin-avatar" aria-hidden="true">أ</span>
                 <span class="admin-name">الأدمن</span>
@@ -100,8 +102,8 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="~/saei/assets/theme.js" asp-append-version="true"></script>
+    <script defer src="~/saei/assets/notifications.js" asp-append-version="true"></script>
     <script defer src="~/js/admin-management.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-

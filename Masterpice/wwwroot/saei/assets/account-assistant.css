@@ -1,0 +1,131 @@
+[data-saei-notifications][hidden] {
+  display: none !important;
+}
+.saei-notification-trigger {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  min-height: 42px;
+  border: 1px solid var(--field-border, #cdd8e1);
+  border-radius: 11px;
+  background: var(--surface-raised, #f4f7fa);
+  color: var(--text-main, #182b40);
+}
+.saei-notification-badge {
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-end: -5px;
+  min-width: 18px;
+  padding-inline: 3px;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 18px;
+  background: #ff783d;
+  color: #152435;
+  font-weight: 800;
+}
+.saei-account-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(540px, calc(100vw - 24px));
+  max-height: min(82dvh, 680px);
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid var(--field-border, #cdd8e1);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  color: var(--text-main, #182b40);
+  overflow: auto;
+}
+.saei-account-dialog::backdrop {
+  background: #111c2bb8;
+}
+.saei-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+.saei-dialog-heading h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.saei-quiet-button {
+  border: 1px solid var(--field-border, #cdd8e1);
+  border-radius: 8px;
+  background: var(--surface-raised, #f4f7fa);
+  color: var(--text-main, #182b40);
+  padding: 8px 12px;
+  font: inherit;
+}
+.saei-quiet-button:disabled {
+  opacity: 0.55;
+}
+.saei-dialog-status {
+  margin: 8px 0;
+  color: var(--text-muted, #4b6075);
+}
+.saei-dialog-status:empty {
+  display: none;
+}
+.saei-notification-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.saei-notification-link {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 12px;
+  text-align: start;
+  border: 1px solid var(--field-border, #cdd8e1);
+  border-radius: 10px;
+  background: var(--surface-raised, #f4f7fa);
+  color: inherit;
+}
+.saei-notification-link.is-unread {
+  border-inline-start: 4px solid #ff783d;
+}
+.saei-notification-link small {
+  color: var(--text-muted, #4b6075);
+}
+.saei-assistant-suggestions,
+.saei-assistant-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saei-assistant-form input {
+  flex: 1 1 180px;
+  padding: 10px;
+  border: 1px solid var(--field-border, #cdd8e1);
+  border-radius: 8px;
+  background: var(--surface-raised, #f4f7fa);
+  color: inherit;
+}
+.saei-assistant-history {
+  display: grid;
+  gap: 10px;
+  max-height: min(42dvh, 340px);
+  overflow: auto;
+  margin-block: 12px;
+}
+.saei-assistant-message {
+  border: 1px solid var(--field-border, #cdd8e1);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--surface-raised, #f4f7fa);
+}
+.saei-assistant-message.is-user {
+  border-inline-start: 4px solid #ff783d;
+}
+.saei-assistant-message p {
+  margin: 0 0 4px;
+}
+.saei-assistant-message button + button {
+  margin-inline-start: 6px;
+}

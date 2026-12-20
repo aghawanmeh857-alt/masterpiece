@@ -40,6 +40,53 @@ public class CompanyDataController : Controller
         return Json(new { companyName });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(2048)]
+    public async Task<IActionResult> Review([FromServices] SaeiNotifications notifications, string kind, int id, [FromBody] ApplicationReview? input,
+        CancellationToken cancellation)
+    {
+        var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (input?.Status is not ("Pending" or "Shortlist" or "Accepted" or "Rejected")) return BadRequest();
+        var target = kind switch
+        {
+            "job" => await _context.JobApplications.Where(x => x.Id == id && x.Job.Company.OwnerUserId == user)
+                .Select(x => new { x.UserId, x.Status, x.Job.Title }).SingleOrDefaultAsync(cancellation),
+            "internship" => await _context.InternshipApplications.Where(x => x.Id == id && x.Internship.Company.OwnerUserId == user)
+                .Select(x => new { x.UserId, x.Status, x.Internship.Title }).SingleOrDefaultAsync(cancellation),
+            _ => null
+        };
+        if (target == null) return NotFound();
+        if (target.Status == input.Status) return NoContent();
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellation);
+        var reviewedAt = DateTime.UtcNow;
+        var updated = kind switch
+        {
+            "job" => await _context.JobApplications
+                .Where(row => row.Id == id && row.Status == target.Status && row.Job.Company.OwnerUserId == user)
+                .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, input.Status)
+                    .SetProperty(row => row.ReviewedByUserId, user).SetProperty(row => row.ReviewedAt, reviewedAt), cancellation),
+            "internship" => await _context.InternshipApplications
+                .Where(row => row.Id == id && row.Status == target.Status && row.Internship.Company.OwnerUserId == user)
+                .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, input.Status)
+                    .SetProperty(row => row.ReviewedByUserId, user).SetProperty(row => row.ReviewedAt, reviewedAt), cancellation),
+            _ => 0
+        };
+        if (updated != 1) return Conflict();
+        var state = input.Status switch
+        {
+            "Accepted" => "مقبول", "Rejected" => "مرفوض",
+            "Shortlist" => "ضمن القائمة القصيرة", _ => "قيد المراجعة"
+        };
+        notifications.Add(target.UserId, "تحديث حالة الطلب", $"طلبك على «{target.Title}» {state}.", SaeiNotifications.MyApplicationsLink);
+        await _context.SaveChangesAsync(cancellation);
+        await transaction.CommitAsync(cancellation);
+        return NoContent();
+    }
+
+    public sealed record ApplicationReview(string Status);
+
+
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Index()
@@ -62,7 +109,7 @@ public class CompanyDataController : Controller
         var jobApplications = await _context.JobApplications.AsNoTracking()
             .Where(application => companyIds.Contains(application.Job.CompanyId))
             .OrderByDescending(application => application.AppliedAt)
-            .Select(application => new { postId = application.JobId, applicationId = application.Id, application.Email, application.FullName, Title = application.Job.Title, application.Status, application.AppliedAt }).ToListAsync();
+            .Select(application => new { postId = application.JobId, applicationId = application.Id, application.Email, application.FullName, Title = application.Job.Title, application.Status, application.AppliedAt, application.ResumeUrl }).ToListAsync();
         var internshipApplications = await _context.InternshipApplications.AsNoTracking()
             .Where(application => companyIds.Contains(application.Internship.CompanyId))
             .OrderByDescending(application => application.AppliedAt)

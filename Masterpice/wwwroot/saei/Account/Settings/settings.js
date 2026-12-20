@@ -1,5 +1,5 @@
 (function () {
-  // Messages and settings are front-end previews. No data is sent or stored.
+  // Account preferences and the legacy messages view.
   const get = (id) => document.getElementById(id);
   window.componentsReady
     .then(() => {
@@ -72,6 +72,7 @@
 
   if (document.body.dataset.page === 'settings') {
     const form = get('settingsForm');
+    get('settingsEmail').readOnly = true;
     const app = window.OfoqFrontend;
     function populate() {
       get('settingsName').value = app.profile.name;
@@ -81,27 +82,31 @@
         get(id).checked = app.settings[id];
     }
     populate();
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       get('settingsName').value = get('settingsName').value.trim();
       get('settingsName').setCustomValidity(
         get('settingsName').value.length >= 2 ? '' : 'اكتب اسمًا من حرفين على الأقل.'
       );
       if (!form.reportValidity()) return;
-      app.profile.name = get('settingsName').value;
-      app.profile.email = get('settingsEmail').value.trim();
-      app.settings.availability = get('settingsAvailability').value;
-      for (const id of ['projectUpdates', 'courseUpdates', 'communityUpdates'])
-        app.settings[id] = get(id).checked;
-      app.log?.('settings', 'تحديث إعدادات الحساب');
-      get('settingsStatus').textContent = 'تم تطبيق التفضيلات وتحديث بيانات ملفك خلال هذه الزيارة.';
+      const settings = {
+        name: get('settingsName').value, availability: get('settingsAvailability').value,
+        projectUpdates: get('projectUpdates').checked, courseUpdates: get('courseUpdates').checked,
+        communityUpdates: get('communityUpdates').checked
+      };
+      try {
+        await app.memberProfileRequest('settings', settings);
+        app.profile.name = settings.name;
+        Object.assign(app.settings, settings);
+        get('settingsStatus').textContent = 'تم حفظ التفضيلات في حسابك.';
+      } catch (error) { get('settingsStatus').textContent = error.message; }
     });
     form.addEventListener('input', (event) => event.target.setCustomValidity(''));
     get('resetSettings').addEventListener('click', () => {
       form.reset();
       populate();
       form.querySelectorAll('input').forEach((input) => input.setCustomValidity(''));
-      get('settingsStatus').textContent = 'أُعيدت الإعدادات التوضيحية.';
+      get('settingsStatus').textContent = 'أُعيد عرض إعداداتك المحفوظة.';
     });
   }
 })();

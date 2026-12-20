@@ -406,3 +406,8 @@ html[data-theme='dark'] body[data-page='messages'] {
     transition: none;
   }
 }
+
+.my-chat-username, .followed-projects { margin-block: 1rem; }
+#usernameForm, #findMember { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#usernameForm .form-control { width: min(100%, 15rem); }
+[data-page="messages"] [hidden] { display: none !important; }

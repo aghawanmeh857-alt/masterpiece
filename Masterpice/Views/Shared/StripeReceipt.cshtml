@@ -1,8 +1,8 @@
 @model StripeReceiptViewModel
 @{
     Layout = null;
-    var title = Model.Confirmed ? "تم تأكيد الدفع التجريبي"
-        : Model.Cancelled ? "أُغلق الدفع التجريبي" : "الدفع بانتظار التأكيد";
+    var title = Model.Confirmed ? "تم تأكيد الدفع"
+        : Model.Cancelled ? "أُلغي الدفع" : "الدفع بانتظار التأكيد";
 }
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -16,6 +16,7 @@
         main { width: min(100% - 2rem, 32rem); margin: 12vh auto; padding: 2rem; box-sizing: border-box;
                background: #fff; border: 1px solid #ccd7e1; border-radius: 1rem; }
         h1 { margin: 0 0 0.5rem; font-size: clamp(1.3rem, 4vw, 1.85rem); }
+        .purchase { display:block; background:#123e49; color:white; padding:12px 16px; border-radius:12px; margin-bottom:14px; text-decoration:none; }
         a { color: #10454c; font-weight: 700; }
     </style>
 </head>
@@ -25,13 +26,27 @@
         <p>الطلب رقم <bdi>@Model.OrderId</bdi></p>
         @if (Model.Confirmed)
         {
-            <p>أكّد Stripe عملية الاختبار. بإمكانك الرجوع لتبويب سعي واستخدام المحتوى.</p>
+            <p>أكّد @Model.Gateway الدفع. المحتوى متاح الآن في حسابك.</p>
         }
         else
         {
             <p>بإمكانك الرجوع لتبويب سعي للتحقق من الطلب أو متابعة الدفع.</p>
         }
-        <a href="~/saei/Academy/Cart/cart.html">العودة إلى سعي</a>
+        @if (Model.Confirmed && ViewData["Purchases"] is List<OrderItem> items)
+        {
+            foreach (var item in items)
+            {
+                var url = item.CourseId is int course ? $"~/saei/Academy/Course/course.html?id={course}"
+                    : item.EventId is int ev ? $"~/saei/Events/Event/event.html?id={ev}"
+                    : $"~/saei/Internships/Internship/internship.html?id={item.InternshipId}";
+                <a class="purchase" href="@Url.Content(url)">@item.Title ←</a>
+            }
+            if (items.Count == 1)
+            {
+                <script>location.replace(document.querySelector('.purchase').href);</script>
+            }
+        }
+        <a href="~/saei/Account/Dashboard/dashboard.html">العودة إلى حسابي</a>
     </main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Publishing fields and PDFs belong to the current tab's session, never browser storage.
+// Validate publisher attachments before submitting them.
 (() => {
   async function validatePDFFile(file) {
     if (!/\.pdf$/i.test(file.name) || file.size > 10 * 1024 * 1024 || file.size < 5)
@@ -75,7 +75,7 @@
     const block = document.createElement('fieldset');
     block.className = 'publisher-fields';
     block.innerHTML =
-      '<div class="publisher-image-field"><div class="publisher-image-heading"><div><strong>صورة الغلاف</strong><p>الصورة التي ستظهر على الكارد</p></div><small>اختياري</small></div><label class="publisher-image-picker"><span class="publisher-image-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg></span><b>أضف صورة تعبّر عن المحتوى</b><small>JPG، PNG أو WebP · حتى 10 ميغابايت</small><span class="publisher-image-action">اختيار صورة</span><input name="publisherImage" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="اختيار صورة الكارد"></label><div class="publisher-image-preview" hidden><img alt="معاينة صورة الكارد"></div><p class="publisher-current-image"></p><label class="publisher-image-remove" hidden><input name="removePublisherImage" type="checkbox"> إزالة الصورة الحالية</label></div><legend>تفاصيل الناشر وملف PDF</legend><label>التفاصيل الكاملة — كل نقطة بسطر<textarea name="publisherDetails" rows="5" maxlength="10000" placeholder="الأهداف، الشروط، المخرجات أو التعليمات…"></textarea></label><label>ملف التفاصيل PDF (اختياري، حتى 10 ميغابايت)<input name="publisherPDF" type="file" accept=".pdf,application/pdf"></label><p class="publisher-current-file"></p><label class="publisher-remove-label" hidden><input name="removePublisherPDF" type="checkbox"> إزالة الملف الحالي</label><p class="publisher-file-note">الملف متاح خلال هذه الزيارة فقط ويختفي عند تحديث الصفحة. لا يُرفع إلى خادم.</p><p class="publisher-error" role="alert"></p>';
+      '<div class="publisher-image-field"><div class="publisher-image-heading"><div><strong>صورة الغلاف</strong><p>الصورة التي ستظهر على الكارد</p></div><small>اختياري</small></div><label class="publisher-image-picker"><span class="publisher-image-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg></span><b>أضف صورة تعبّر عن المحتوى</b><small>JPG، PNG أو WebP · حتى 10 ميغابايت</small><span class="publisher-image-action">اختيار صورة</span><input name="publisherImage" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="اختيار صورة الكارد"></label><div class="publisher-image-preview" hidden><img alt="معاينة صورة الكارد"></div><p class="publisher-current-image"></p><label class="publisher-image-remove" hidden><input name="removePublisherImage" type="checkbox"> إزالة الصورة الحالية</label></div><legend>تفاصيل الناشر وملف PDF</legend><label>التفاصيل الكاملة — كل نقطة بسطر<textarea name="publisherDetails" rows="5" maxlength="10000" placeholder="الأهداف، الشروط، المخرجات أو التعليمات…"></textarea></label><label>ملف التفاصيل PDF (اختياري، حتى 10 ميغابايت)<input name="publisherPDF" type="file" data-managed-upload accept=".pdf,application/pdf"></label><p class="publisher-current-file"></p><label class="publisher-remove-label" hidden><input name="removePublisherPDF" type="checkbox"> إزالة الملف الحالي</label><p class="publisher-file-note">يُحفظ الملف مع المنشور، ويمكن تنزيله بعد النشر.</p><p class="publisher-error" role="alert"></p>';
     block.prepend(block.querySelector('legend'));
     if (admin)
       for (const [kind, html] of Object.entries(groups)) {
@@ -158,7 +158,7 @@
     form.elements.publisherImage.value = '';
     form.elements.removePublisherImage.checked = false;
     state.block.querySelector('.publisher-current-image').textContent = row.coverImage
-      ? 'الصورة الحالية: ' + row.coverImage.name
+      ? 'الصورة الحالية: ' + (row.coverImage.name || 'الغلاف المنشور')
       : 'لم تُرفق صورة بعد.';
     form.elements.publisherDetails.value = Array.isArray(row.details)
       ? row.details.join('\n')
@@ -166,7 +166,7 @@
     form.elements.publisherPDF.value = '';
     form.elements.removePublisherPDF.checked = false;
     state.block.querySelector('.publisher-current-file').textContent = row.pdf
-      ? 'الملف الحالي: ' + row.pdf.name
+      ? 'الملف الحالي: ' + (row.pdf.name || 'ملف التفاصيل PDF')
       : 'لا يوجد ملف مرفق.';
     const attachment = documentFor(row.pdf);
     if (attachment) {
@@ -202,7 +202,7 @@
                 : field.options?.[0]?.value || ''));
     }
   }
-  async function read(form) {
+  async function read(form, { persisted = false } = {}) {
     const state = states.get(form);
     if (!state) return {};
     if (state.block.hidden) return {};
@@ -233,14 +233,15 @@
     try {
       if (file) {
         await validatePDFFile(file);
-        pdf = app.addDocument(file);
+        if (!persisted) pdf = app.addDocument(file);
       }
       if (imageFile) {
         const kind = await validateEducationFile(imageFile);
         if (kind !== 'image') throw new Error('اختر صورة JPG أو PNG أو WebP.');
-        coverImage = app.addDocument(imageFile);
+        if (!persisted) coverImage = app.addDocument(imageFile);
       }
       return { details, pdf, coverImage, ...extra };
+
     } catch (error) {
       state.block.querySelector('.publisher-error').textContent = error.message;
       throw error;
@@ -251,9 +252,38 @@
   window.OfoqPublishing = {
     mount,
     fill,
+    fileChanges(form) {
+      return {
+        coverImage: form.elements.publisherImage.files[0],
+        removeCover: form.elements.removePublisherImage.checked,
+        publicationPdf: form.elements.publisherPDF.files[0],
+        removePdf: form.elements.removePublisherPDF.checked
+      };
+    },
     read,
     validatePDFFile,
     validateEducationFile,
+    appendCover(anchor, record) {
+      const url = record.coverImage?.url;
+      if (!anchor || !url) return;
+      const image = document.createElement('img');
+      image.className = 'published-cover';
+      image.src = url;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.style.cssText = 'display:block;width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin:1rem 0';
+      anchor.before(image);
+    },
+    appendPdf(anchor, record) {
+      const file = documentFor(record.pdf);
+      if (!anchor || !file) return;
+      const link = document.createElement('a');
+      link.className = 'btn btn-outline-secondary mt-3';
+      link.textContent = 'تنزيل ملف التفاصيل PDF ↓';
+      link.href = file.url;
+      link.download = file.name;
+      anchor.after(link);
+    },
     documentFor
   };
 })();

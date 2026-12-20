@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
     <link rel="stylesheet" href="../../assets/workspace-theme.css" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css" />
   </head>
   <body data-section="lobby" data-page="messages">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
@@ -37,78 +38,34 @@
         >
         <a class="btn btn-orange" href="../Dashboard/dashboard.html">العودة إلى لوحة المتابعة ←</a>
       </div>
-      <p class="preview-note"
-        >محادثات تفاعلية خلال هذه الزيارة؛ لا تُرسل إلى أشخاص حقيقيين وتُمسح عند تحديث الصفحة.</p
-      >
+      <section class="account-panel my-chat-username">
+        <p>اسم المستخدم الخاص فيك <bdi id="myUsername">…</bdi></p>
+        <form id="usernameForm"><label for="myUsernameInput">اسم مستخدم جديد</label>
+          <input id="myUsernameInput" class="form-control" dir="ltr" maxlength="24" required />
+          <button class="btn btn-orange" type="submit">حفظ الاسم</button></form>
+        <p id="usernameStatus" role="status"></p>
+      </section>
       <div class="inbox-grid">
         <aside class="account-panel" aria-labelledby="inboxTitle">
           <h2 id="inboxTitle">المحادثات</h2>
-          <label for="conversationSearch" class="visually-hidden"
-            >البحث في المحادثات التوضيحية</label
-          >
-          <input
-            id="conversationSearch"
-            class="form-control"
-            type="search"
-            placeholder="ابحث بالاسم…"
-          />
-          <div class="conversation-list">
-            <button data-conversation="0" type="button" aria-pressed="true"
-              ><strong>لينا حداد</strong><small>مصممة · مثال توضيحي</small></button
-            >
-            <button data-conversation="1" type="button" aria-pressed="false"
-              ><strong>عمر خليل</strong><small>مطوّر · مثال توضيحي</small></button
-            >
-          </div>
+          <form id="findMember">
+            <label for="conversationSearch">ابحث باسم المستخدم</label>
+            <input id="conversationSearch" class="form-control" dir="ltr" type="search" placeholder="@username" required />
+            <button class="btn btn-orange" type="submit">بحث</button>
+          </form>
+          <p id="memberSearchStatus" role="status"></p>
+          <div class="conversation-list"></div>
           <p id="noConversations" class="demo-note mt-3" role="status" hidden
-            >لا توجد محادثات تطابق بحثك.</p
+            >ما في محادثات بعد.</p
           >
         </aside>
         <section class="account-panel chat-panel" aria-labelledby="chatName">
           <div class="chat-heading">
-            <a
-              id="chatProfileLink"
-              class="publisher-account"
-              href="../Profile/profile.html?user=lina"
-            >
-              <img
-                id="chatAvatar"
-                class="publisher-avatar"
-                src="../../assets/avatars/orange.svg"
-                alt="صورة حساب لينا حداد"
-                width="48"
-                height="48"
-              />
-              <div class="chat-identity"
-                ><h2 id="chatName">لينا حداد</h2><p id="chatRole">مصممة</p></div
-              >
-            </a>
-            <div class="chat-heading-actions">
-              <span class="chat-preview-badge">محادثة تجريبية</span>
-              <a
-                id="startMeeting"
-                class="chat-meeting-button"
-                href="../../Meeting/meeting.html?recipient=lina"
-                aria-label="بدء اجتماع فيديو"
-                title="بدء اجتماع فيديو"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="6" width="12" height="12" rx="3" />
-                  <path d="m15 10 6-4v12l-6-4Z" />
-                </svg>
-              </a>
-            </div>
+            <div class="chat-identity"><h2 id="chatName">الرسائل</h2><p id="chatRole"></p></div>
+            <div class="chat-heading-actions"><button id="followMember" class="btn btn-orange" type="button" aria-pressed="false" hidden>متابعة المشاريع</button><a id="startMeeting" class="btn btn-outline-secondary" href="../../Meeting/meeting.html" hidden>اجتماع فيديو</a></div>
           </div>
-          <div id="chatMessages" class="chat-messages" role="log" aria-label="رسائل توضيحية"></div>
-          <form autocomplete="off" id="messageForm" class="message-form" novalidate>
+          <div id="chatMessages" class="chat-messages" role="log" aria-label="الرسائل"><p class="chat-empty">ابحث عن شخص أو افتح محادثة من القائمة.</p></div>
+          <form autocomplete="off" id="messageForm" class="message-form" hidden>
             <label for="messageInput">رسالتك</label>
             <div class="message-composer">
               <textarea
@@ -121,8 +78,8 @@
                 required
                 aria-describedby="messageHint"
               ></textarea
-              ><button class="btn btn-orange" type="submit" aria-label="إضافة الرسالة"
-                ><span>إضافة</span
+              ><button class="btn btn-orange" type="submit" aria-label="إرسال الرسالة"
+                ><span>إرسال</span
                 ><svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -136,12 +93,16 @@
                   <path d="m10 14 11-11" /></svg></button
             ></div>
             <div class="message-actions"
-              ><small id="messageHint">معاينة فقط، لا تُرسل الرسائل.</small></div
+              ><small id="messageHint">بتوصل الرسالة لعضو المحادثة.</small></div
             >
             <p id="messageStatus" class="profile-status" role="status"></p>
           </form>
         </section>
       </div>
+      <section class="account-panel followed-projects">
+        <h2>مشاريع الأشخاص اللي بتتابعهم</h2>
+        <ul id="followedProjects"></ul>
+      </section>
     </main>
     <footer class="page-footer container-xl">
       <span>© SAEI <span id="year"></span></span>

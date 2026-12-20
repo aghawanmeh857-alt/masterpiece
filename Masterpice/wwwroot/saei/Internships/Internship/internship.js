@@ -80,6 +80,8 @@ const pageData = {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
     get('detailDescription').textContent = record.description;
+    window.OfoqPublishing.appendCover(get('detailDescription'), record);
+    window.OfoqPublishing.appendPdf(get('detailDescription'), record);
     get('detailDescription').insertAdjacentHTML(
       'afterend',
       window.OfoqPublishers.card(window.OfoqPublishers.forRecord(kind, record))
@@ -164,7 +166,7 @@ const pageData = {
         addFact('الوقت', record.eventTime);
         addFact('المكان', record.venue);
         get('tasksTitle').textContent = 'برنامج الفعالية';
-        get('previewFormTitle').textContent = 'معاينة التسجيل بالفعالية';
+        get('previewFormTitle').textContent = 'التسجيل في الفعالية';
         get('messageField').hidden = true;
         get('previewMessage').required = false;
       }
@@ -203,13 +205,18 @@ const pageData = {
         paymentConfirmed = true;
         pay.hidden = true;
         get('previewForm').hidden = false;
-        get('trainingFormNotice').textContent = 'تم التأكيد التجريبي. يمكنك الآن تقديم الطلب في بيئة الاختبار.';
+        get('trainingFormNotice').textContent = 'تم تأكيد الدفع. يمكنك الآن تعبئة نموذج التقديم.';
         get('previewMessage').parentElement.querySelector('small').textContent = 'حتى 1000 حرف.';
       } catch {}
     }
 
-    refreshTrainingAccess();
-    addEventListener('saei:checkout-confirmed', refreshTrainingAccess);
+    if (!existing) refreshTrainingAccess();
+    if (!existing) addEventListener('saei:checkout-confirmed', refreshTrainingAccess);
+  }
+  const saved = window.OfoqFrontend.applications.some(row => row.kind === 'internship' && String(row.id) === String(record?.id));
+  if (saved) {
+    get('previewForm').hidden = true;
+    get('previewSuccess').hidden = false;
   }
   get('previewForm').addEventListener('input', (event) => event.target.setCustomValidity(''));
   get('previewForm').addEventListener('submit', async (event) => {
@@ -244,14 +251,10 @@ const pageData = {
       (get('previewSuccess').querySelector('h3').textContent = 'تم تقديم الطلب');
     get('previewSuccess').querySelector('p') &&
       (get('previewSuccess').querySelector('p').textContent =
-        'يمكنك متابعة نشاطك من لوحة المتابعة خلال هذه الزيارة.');
+        'يمكنك متابعة نشاطك من لوحة حسابك.');
     get('previewSuccess').hidden = false;
     get('previewSuccess').focus();
   });
 
-  get('previewAgain').addEventListener('click', () => {
-    get('previewSuccess').hidden = true;
-    get('previewForm').hidden = false;
-    get('previewName').focus();
-  });
+
 })();

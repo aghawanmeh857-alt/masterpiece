@@ -9,10 +9,12 @@ using Masterpice.Data;
 public class InternshipsController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly Masterpice.PublishedCovers _covers;
 
-    public InternshipsController(ApplicationDbContext context)
+    public InternshipsController(ApplicationDbContext context, Masterpice.PublishedCovers covers)
     {
         _context = context;
+        _covers = covers;
     }
 
     // GET: Internships
@@ -50,7 +52,8 @@ public class InternshipsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("CompanyId,Title,Description,Requirements,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,Location,DurationMonths,Price,MonthlyStipend,Deadline,Status,CreatedAt")] Internship internship)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Create([Bind("CompanyId,Title,Description,Requirements,PublisherDetails,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,Location,DurationMonths,Price,MonthlyStipend,Deadline,Status,CreatedAt")] Internship internship, IFormFile? coverImage)
     {
         ModelState.Remove(nameof(Internship.Company));
         ModelState.Remove(nameof(Internship.OrderItems));
@@ -63,9 +66,17 @@ public class InternshipsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) internship.ImageUrl = uploaded.Url;
                 _context.Add(internship);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
                 return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(internship);
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
@@ -96,7 +107,8 @@ public class InternshipsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CompanyId,Title,Description,Requirements,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,Location,DurationMonths,Price,MonthlyStipend,Deadline,Status,CreatedAt")] Internship internship)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CompanyId,Title,Description,Requirements,PublisherDetails,ImageUrl,DetailsPdfUrl,Category,Skills,WorkMode,Location,DurationMonths,Price,MonthlyStipend,Deadline,Status,CreatedAt")] Internship internship, IFormFile? coverImage)
     {
         if (id != internship.Id)
         {
@@ -114,8 +126,16 @@ public class InternshipsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) internship.ImageUrl = uploaded.Url;
                 _context.Update(internship);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(internship);
             }
             catch (DbUpdateConcurrencyException)
             {

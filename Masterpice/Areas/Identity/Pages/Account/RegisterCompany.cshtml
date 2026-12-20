@@ -12,6 +12,11 @@
 }
 
 <h2 id="formTitle">إنشاء حساب شركة</h2>
+@if (TempData["CompanyRequestSent"] != null)
+{
+    <p class="auth-subtitle" role="status">وصل طلب شركتك. بننشئ الحساب بعد موافقة الأدمن.</p>
+}
+<p class="auth-subtitle">طلب التسجيل يمر بمراجعة الأدمن قبل إنشاء حساب الشركة.</p>
 <partial name="_SaeiAccountType" />
 <form id="registerForm" method="post" asp-page="./RegisterCompany" asp-route-returnUrl="@returnTo" asp-route-theme="@theme">
     <div asp-validation-summary="ModelOnly" class="auth-errors" role="alert"></div>

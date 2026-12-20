@@ -37,7 +37,7 @@ if (window.OfoqFrontend?.contentFor)
         deadline: '',
         projectType: '',
         skills: '',
-        sort: 'recent'
+        sort: 'recommended'
       };
 
       const normalize = (value) => value.trim().toLowerCase();
@@ -102,6 +102,9 @@ if (window.OfoqFrontend?.contentFor)
             if (state.sort === 'deadline') {
               return a.weeks - b.weeks;
             }
+
+            if (state.sort === 'recommended' && Boolean(a.isFollowed) !== Boolean(b.isFollowed))
+              return b.isFollowed ? 1 : -1;
 
             return b.date.localeCompare(a.date);
           });

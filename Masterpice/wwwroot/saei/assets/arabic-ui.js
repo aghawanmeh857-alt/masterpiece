@@ -90,7 +90,7 @@
   });
   document.addEventListener('change', (event) => {
     const field = event.target;
-    if (!field.matches('input[type="file"][accept]')) return;
+    if (!field.matches('input[type="file"][accept]:not([data-managed-upload])')) return;
     const file = field.files?.[0];
     let message = '';
     if (file && /\.pdf|\.doc/i.test(field.accept)) {

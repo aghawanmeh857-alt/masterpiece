@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="../assets/fonts.css" />
     <link rel="stylesheet" href="../assets/popup-ui.css" />
     <link rel="stylesheet" href="../assets/workspace-theme.css" />
+    <link rel="stylesheet" href="../assets/saei-polish.css" />
   </head>
   <body data-section="company">
     <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -50,7 +51,7 @@
         >
       </nav>
       <div class="sidebar-bottom"
-        ><span class="online-dot"></span> مساحة شركة تجريبية<a href="../hero/userHero.html"
+        ><span class="online-dot"></span> مساحة الشركة<a href="../hero/userHero.html"
           >زيارة الموقع ↗</a
         ><a href="#companyData">سجلات شركتي ↗</a></div
       >
@@ -70,9 +71,9 @@
         >
         <div class="top-actions"
           ><button id="themeToggle" class="theme-toggle" type="button">☾ الوضع الليلي</button
-          ><span class="admin-avatar" aria-hidden="true">ش</span
+          ><div data-saei-notifications hidden></div><span class="admin-avatar" aria-hidden="true">ش</span
           ><span class="admin-name"
-            ><span data-company-name>شركتي</span><small>حساب شركة</small></span
+            ><span data-company-name>شركتي</span><small>حساب شركة</small></span><a class="company-logout" target="_top" href="../../SaeiAccess/Logout">تسجيل الخروج</a
           ></div
         >
       </header>
@@ -253,7 +254,7 @@
         </section>
         <footer
           ><span>© <span id="year"></span> سعي · لوحة الشركة</span
-          ><span>البيانات مؤقتة خلال هذه الزيارة.</span></footer
+          ><span>لوحة إدارة الشركة</span></footer
         >
       </main>
     </div>
@@ -387,5 +388,6 @@
         ><button class="primary" id="acceptApplicant">قبول الطلب</button></div
       ></dialog
     >
+    <script defer src="../assets/notifications.js?v=1"></script>
     <div id="toast" role="status" aria-live="polite"></div> </body
 ></html>

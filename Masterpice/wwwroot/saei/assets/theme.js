@@ -1,5 +1,5 @@
 document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'));
-(function () {
+function initializeTheme() {
   // Theme travels in page links; no browser storage or backend is needed.
 
   window.siteThemeUrl = function (href) {
@@ -47,7 +47,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
         if (node.nodeType === 1) updateThemeLinks(node);
       })
     );
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  }).observe(document, { childList: true, subtree: true });
 
   document.addEventListener(
     'click',
@@ -70,4 +70,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
   );
 
   window.componentsReady = Promise.resolve();
-})();
+}
+
+if (document.documentElement) initializeTheme();
+else document.addEventListener('DOMContentLoaded', initializeTheme, { once: true });

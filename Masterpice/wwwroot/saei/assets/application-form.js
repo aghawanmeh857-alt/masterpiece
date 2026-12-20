@@ -1,4 +1,4 @@
-// Local application preview only. Files and form values are never sent or stored.
+// Validate and review the application before submitting it.
 (() => {
   const form = document.querySelector('#applicationForm, #previewForm');
   if (!form) return;
@@ -29,7 +29,7 @@
   remove.hidden = true;
   cv.after(fileInfo, remove);
   document.getElementById('applicantCVHint').textContent =
-    'PDF أو Word، حتى 5 ميغابايت. الملف للمعاينة فقط؛ لا يُرفع أو يُحفظ.';
+    'PDF أو Word، حتى 5 ميغابايت. يُحفظ الملف مع طلبك ويظهر لصاحب المشروع.';
   const fields = [name, email, experience, portfolio, cv];
   const errors = new Map();
   fields.forEach((field) => {
@@ -55,7 +55,8 @@
       (!/^https?:\/\//i.test(value) || field.validity.typeMismatch)
     )
       return 'أدخل رابطًا كاملًا يبدأ بـ https:// أو http://.';
-    if (field === cv && field.files.length) {
+    if (field === cv) {
+      if (!field.files.length) return 'أرفق سيرتك الذاتية لإرسال الطلب.';
       const file = field.files[0];
       if (!/\.(pdf|doc|docx)$/i.test(file.name)) return 'اختر ملف PDF أو Word بصيغة DOC أو DOCX.';
       if (file.size > 5 * 1024 * 1024) return 'حجم الملف أكبر من 5 ميغابايت. اختر ملفًا أصغر.';

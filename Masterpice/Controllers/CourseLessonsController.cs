@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Masterpice;
 using Masterpice.Models;
 using Masterpice.Data;
 
@@ -10,9 +11,12 @@ public class CourseLessonsController : Controller
 {
     private readonly ApplicationDbContext _context;
 
-    public CourseLessonsController(ApplicationDbContext context)
+    private readonly LessonVideos _videos;
+
+    public CourseLessonsController(ApplicationDbContext context, LessonVideos videos)
     {
         _context = context;
+        _videos = videos;
     }
 
     // GET: CourseLessons
@@ -50,7 +54,9 @@ public class CourseLessonsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("CourseId,Title,Content,VideoUrl,AttachmentUrl,SortOrder,DurationMinutes")] CourseLesson courseLesson)
+    [RequestSizeLimit(LessonVideos.MaxRequestSize)]
+    [RequestFormLimits(MultipartBodyLengthLimit = LessonVideos.MaxFileSize)]
+    public async Task<IActionResult> Create([Bind("CourseId,Title,Content,AttachmentUrl,SortOrder,DurationMinutes")] CourseLesson courseLesson, IFormFile? video, CancellationToken cancellation)
     {
         ModelState.Remove(nameof(CourseLesson.Course));
         ModelState.Remove(nameof(CourseLesson.ProgressEntries));
@@ -58,10 +64,14 @@ public class CourseLessonsController : Controller
 
         if (ModelState.IsValid)
         {
+            using var uploaded = await SaveVideo(video, cancellation);
+            if (!ModelState.IsValid) return View(courseLesson);
+            courseLesson.VideoUrl = uploaded?.Url;
             try
             {
                 _context.Add(courseLesson);
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync(cancellation);
+                uploaded?.Commit();
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
@@ -93,12 +103,14 @@ public class CourseLessonsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CourseId,Title,Content,VideoUrl,AttachmentUrl,SortOrder,DurationMinutes")] CourseLesson courseLesson)
+    [RequestSizeLimit(LessonVideos.MaxRequestSize)]
+    [RequestFormLimits(MultipartBodyLengthLimit = LessonVideos.MaxFileSize)]
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CourseId,Title,Content,AttachmentUrl,SortOrder,DurationMinutes")] CourseLesson courseLesson, IFormFile? video, CancellationToken cancellation)
     {
-        if (id != courseLesson.Id)
-        {
-            return NotFound();
-        }
+        if (id != courseLesson.Id) return NotFound();
+        var current = await _context.CourseLessons.FindAsync([courseLesson.Id], cancellation);
+        if (current == null) return NotFound();
+        courseLesson.VideoUrl = current.VideoUrl;
 
         ModelState.Remove(nameof(CourseLesson.Course));
         ModelState.Remove(nameof(CourseLesson.ProgressEntries));
@@ -106,10 +118,14 @@ public class CourseLessonsController : Controller
 
         if (ModelState.IsValid)
         {
+            using var uploaded = await SaveVideo(video, cancellation);
+            if (!ModelState.IsValid) return View(courseLesson);
+            if (uploaded != null) courseLesson.VideoUrl = uploaded.Url;
             try
             {
-                _context.Update(courseLesson);
-                await _context.SaveChangesAsync();
+                _context.Entry(current).CurrentValues.SetValues(courseLesson);
+                await _context.SaveChangesAsync(cancellation);
+                uploaded?.Commit();
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -185,6 +201,16 @@ public class CourseLessonsController : Controller
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<LessonVideos.PendingVideo?> SaveVideo(IFormFile? video, CancellationToken cancellation)
+    {
+        try { return await _videos.Save(video, Request.PathBase, cancellation); }
+        catch (InvalidDataException error)
+        {
+            ModelState.AddModelError("video", error.Message);
+            return null;
+        }
     }
 
     private bool CourseLessonExists(int? id)

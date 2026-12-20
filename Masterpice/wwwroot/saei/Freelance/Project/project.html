@@ -3,6 +3,7 @@
   <head>
     <script src="../../assets/frontend-runtime.js"></script>
     <script src="../../assets/platform-data.js"></script>
+    <script src="../../assets/publishing.js"></script>
     <meta charset="UTF-8" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,6 +27,7 @@
     <link rel="stylesheet" href="../../assets/fonts.css" />
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css" />
   </head>
   <body data-section="freelance" data-kind="project">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
@@ -33,8 +35,7 @@
     <main id="mainContent" tabindex="-1" class="container-xl account-page">
       <a class="details-link mb-4" href="../freelance.html">→ العودة إلى العمل الحر</a>
       <p class="preview-note"
-        >محتوى توضيحي فقط. لا تُحفظ النماذج أو التعليقات أو تقدّم الدروس، ولا يجري تقديم طلبات أو
-        تسجيل أو دفع فعلي.</p
+        >اطّلع على تفاصيل المشروع وقدّم طلبك إلى ناشر المشروع.</p
       >
       <section id="notFound" class="account-panel" tabindex="-1" hidden>
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
@@ -75,7 +76,7 @@
               </section>
               <section id="projectConversation" class="account-panel" hidden>
                 <h2>حوار المشروع</h2
-                ><p class="demo-note">اطرح سؤالًا أو اعرض مهاراتك ضمن هذه المعاينة المؤقتة.</p>
+                ><p class="demo-note">اطرح سؤالًا أو شارك تعليقًا على المشروع.</p>
                 <div id="detailComments"></div>
                 <form
                   autocomplete="off"
@@ -152,10 +153,11 @@
                   </div>
                   <div class="field">
                     <label for="applicantCV"
-                      >السيرة الذاتية (CV) <span class="field-hint">— اختياري</span></label
+                      >السيرة الذاتية (CV) <span class="field-hint">— إلزامي</span></label
                     >
                     <input
                       id="applicantCV"
+                      required
                       name="cv"
                       class="form-control"
                       type="file"
@@ -163,7 +165,7 @@
                       aria-describedby="applicantCVHint"
                     />
                     <p id="applicantCVHint" class="field-hint"
-                      >اختر ملف PDF أو Word. الملف للمعاينة فقط؛ لا يُرفع أو يُحفظ.</p
+                      >اختر ملف PDF أو Word. يُحفظ الملف مع الطلب.</p
                     >
                   </div>
                   <button class="btn btn-orange w-100" type="submit">معاينة النموذج ←</button>

@@ -52,6 +52,7 @@
       ${hero ? '' : `<a class="shopping-cart-link" href="${url('Academy/Cart/cart.html')}" aria-label="سلة المشتريات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h2l2.4 12h11.2l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>السلة</span></a><a class="project-favorites-link" href="${url('Account/Favorites/favorites.html')}">♡ المفضلة</a>`}
       <button class="theme-toggle" type="button" aria-label="${theme === 'dark' ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}" ${hero ? 'disabled' : ''}>${theme === 'dark' ? '☀ الوضع النهاري' : '☾ الوضع الليلي'}</button>
       ${hero ? `<a class="navbar-login" data-auth="guest" href="${url('Auth/Login/login.html?next=../../hero/userHero.html')}">تسجيل الدخول</a><button class="navbar-logout" data-auth="member" data-logout type="button" hidden>تسجيل الخروج</button>` : ''}
+      <div data-saei-notifications hidden></div>
       <details class="account-menu"><summary>${accountIcon('profile')}الحساب</summary><div class="account-menu-links">
         <p class="account-dropdown-heading">حسابك على سعي<small>ملفك، نشاطك وتواصلك</small></p>
         <a data-auth="guest" href="${url('Auth/Login/login.html')}">${accountIcon('login')}تسجيل الدخول</a><a data-auth="guest" class="register-link" href="${url('Auth/Register/register.html')}">${accountIcon('register')}إنشاء حساب</a>
@@ -65,6 +66,11 @@
       : `<div class="container-xl header-inner">${brand}${navigation}${actions}</div>`;
   }
   script.replaceWith(header);
+  if (mode !== "auth") {
+    const notifications = document.createElement("script");
+    notifications.src = new URL("assets/notifications.js?v=1", root).href;
+    document.head.append(notifications);
+  }
   if (script.dataset.workspace !== undefined) {
     document.addEventListener('DOMContentLoaded', () => {
       const main = document.getElementById('mainContent');

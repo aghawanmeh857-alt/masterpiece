@@ -75,8 +75,6 @@
   const app = window.OfoqFrontend;
   const get = (id) => document.getElementById(id);
   const root = new URL('../../', location.href);
-  const catalog = app.courses || [];
-  const learning = app.learning || { enrolled: [], progress: {} };
   const buttons = [...document.querySelectorAll('[data-filter]')];
   const panel = get('activityTitle').closest('section');
   panel.querySelectorAll('[data-activity]').forEach((card) => card.remove());
@@ -93,23 +91,14 @@
         ' · ' +
         item.status
     })),
-    course: learning.enrolled
-      .map((id) => {
-        const course = catalog.find((item) => item.id === id);
-        return course
-          ? {
-              title: course.title,
-              description:
-                Math.round(((learning.progress[id]?.length || 0) / course.syllabus.length) * 100) +
-                '% مكتمل',
-              href: new URL('Academy/Course/course.html?id=' + id, root).href
-            }
-          : null;
-      })
-      .filter(Boolean),
+    course: app.enrollments.map((row) => ({
+      title: row.title,
+      description: (row.totalLessons ? Math.round(100 * row.completedLessons / row.totalLessons) : row.progress || 0) + '% مكتمل',
+      href: new URL('Academy/Course/course.html?id=' + row.courseId, root).href
+    })),
     event: app.registrations.map((item) => ({
       ...item,
-      description: 'تم تأكيد التسجيل خلال هذه الزيارة'
+      description: 'تم تأكيد التسجيل'
     }))
   };
   const eventButton = document.createElement('button');
@@ -128,12 +117,58 @@
   [rows.project.length, rows.application.length, rows.course.length, rows.event.length].forEach(
     (value, index) => {
       stats[index].querySelector('strong').textContent = value;
-      stats[index].querySelector('small').textContent = 'خلال هذه الزيارة';
+      stats[index].querySelector('small').hidden = true;
     }
   );
   stats[3].querySelector('span').textContent = 'الفعاليات';
   document.querySelector('.preview-note').textContent =
-    'نشاطك خلال هذه الزيارة. تحديث الصفحة يبدأ تجربة جديدة بدون حفظ بيانات.';
+    'تتبّع طلباتك وتسجيلاتك وتقدّمك في الدورات من حسابك.';
+  const ammanOffset = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Amman', timeZoneName: 'longOffset' });
+  const ammanDate = new Intl.DateTimeFormat('ar-JO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' });
+  function proposeInterview(item) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'interview-dialog';
+    dialog.setAttribute('aria-label', 'اقتراح موعد مع صاحب المشروع');
+    dialog.innerHTML = '<form><h2>اقتراح موعد مقابلة</h2><label>الموعد بتوقيت عمّان <input class="form-control" type="datetime-local" required></label><p class="profile-status" role="status"></p><div class="dialog-buttons"><button class="btn btn-orange" type="submit">إرسال الموعد</button><button class="btn btn-small-outline" type="button">إلغاء</button></div></form>';
+    const form = dialog.querySelector('form');
+    const dateField = form.querySelector('input');
+    const feedback = form.querySelector('[role=status]');
+    const submit = form.querySelector('[type=submit]');
+    form.querySelector('[type=button]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled || !form.reportValidity()) return;
+      const wallClock = new Date(dateField.value + ':00Z');
+      const offset = ammanOffset.formatToParts(wallClock).find(part => part.type === 'timeZoneName').value.slice(3) || '+00:00';
+      const date = new Date(dateField.value + ':00' + offset);
+      if (!Number.isFinite(date.getTime()) || date <= new Date()) {
+        feedback.textContent = 'اختر موعدًا في المستقبل.';
+        return;
+      }
+      submit.disabled = true;
+      try {
+        const endpoint = new URL('../checkout/project/' + encodeURIComponent(item.id) + '/interview-request', root);
+        const response = await fetch(endpoint, {
+          method: 'POST', redirect: 'error',
+          headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
+          body: JSON.stringify({ date: date.toISOString() })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result) throw new Error(result?.error || 'تعذّر إرسال الموعد.');
+        item.proposedInterviewAt = result.proposedInterviewAt;
+        const shared = app.applications.find(row => row.kind === 'project' && row.id === item.id);
+        if (shared) shared.proposedInterviewAt = result.proposedInterviewAt;
+        dialog.close();
+        showSection('application');
+      } catch (error) {
+        feedback.textContent = error.message || 'تعذّر إرسال الموعد.';
+        submit.disabled = false;
+      }
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   function showSection(filter) {
     if (!rows[filter]) filter = 'application';
     panel.querySelectorAll('[data-activity]').forEach((card) => card.remove());
@@ -171,6 +206,34 @@
       link.href = item.href;
       link.textContent = 'فتح التفاصيل ←';
       card.append(title, description, link);
+      if (filter === 'application' && item.interviewAt && item.interviewUrl) {
+        const date = document.createElement('p');
+        const provider = item.interviewProvider === 'zoom' ? 'Zoom' : 'Jitsi';
+        date.textContent = 'موعد المقابلة عبر ' + provider + ' · ' + new Intl.DateTimeFormat('ar-JO', {
+          dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman'
+        }).format(new Date(item.interviewAt));
+        const join = document.createElement('a');
+        join.href = item.interviewUrl;
+        join.textContent = 'الانضمام إلى مقابلة ' + provider + ' ↗';
+        if (provider === 'Zoom') {
+          join.target = '_blank';
+          join.rel = 'noopener noreferrer';
+        }
+        card.append(date, join);
+      }
+      if (filter === 'application' && item.kind === 'project' && item.status !== 'مرفوض') {
+        if (item.proposedInterviewAt) {
+          const proposed = document.createElement('p');
+          proposed.textContent = 'أُرسل الموعد المقترح لصاحب المشروع · ' + ammanDate.format(new Date(item.proposedInterviewAt));
+          card.append(proposed);
+        }
+        const request = document.createElement('button');
+        request.type = 'button';
+        request.className = 'text-button';
+        request.textContent = item.proposedInterviewAt ? 'تغيير الموعد المقترح' : 'اقترح موعد مقابلة';
+        request.addEventListener('click', () => proposeInterview(item));
+        card.append(request);
+      }
       if (filter === 'application' && rows[filter].length) {
         const cancel = document.createElement('button');
         cancel.type = 'button';
@@ -187,20 +250,7 @@
         });
         card.append(cancel);
       }
-      if (filter === 'event' && rows[filter].length) {
-        const cancel = document.createElement('button');
-        cancel.type = 'button';
-        cancel.className = 'text-button';
-        cancel.textContent = 'إلغاء التسجيل';
-        cancel.addEventListener('click', () => {
-          app.log?.('cancellation', 'إلغاء تسجيل: ' + item.title);
-          app.registrations = app.registrations.filter((row) => row.id !== item.id);
-          rows.event = rows.event.filter((row) => row !== item);
-          stats[3].querySelector('strong').textContent = app.registrations.length;
-          showSection(filter);
-        });
-        card.append(cancel);
-      }
+      if (filter === 'event' && rows.event.length) link.textContent = 'تفاصيل الفعالية ←';
       panel.append(card);
     }
   }

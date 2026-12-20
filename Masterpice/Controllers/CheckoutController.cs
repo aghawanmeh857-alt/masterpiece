@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Text.Json;
 using Masterpice.Data;
 using Masterpice.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +12,7 @@ namespace Masterpice.Controllers;
 [Authorize(Policy = "SaeiMember")]
 [Route("checkout")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class CheckoutController(ApplicationDbContext context) : Controller
+public sealed class CheckoutController(ApplicationDbContext context, ApplicationDocuments documents, LessonVideos videos, SaeiNotifications notifications) : Controller
 {
     // Keep access for orders already confirmed before switching payment providers.
     private const string LegacyTestMethod = "CliQ Sandbox";
@@ -30,10 +31,132 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
         var lessons = await context.CourseLessons.AsNoTracking()
             .Where(row => row.CourseId == id && row.Title != null)
             .OrderBy(row => row.SortOrder).ThenBy(row => row.Id)
-            .Select(row => new { row.Title, row.Content, row.VideoUrl, row.AttachmentUrl })
+            .Select(row => new { row.Id, row.Title, row.Content, row.VideoUrl, row.AttachmentUrl })
             .ToListAsync(cancellation);
         return Json(new { lessons, course.DetailsPdfUrl });
     }
+
+    [AllowAnonymous]
+    [HttpGet("lesson-video/{name}")]
+    public async Task<IActionResult> LessonVideo(string name, CancellationToken cancellation)
+    {
+        var video = videos.Locate(name);
+        if (video == null) return NotFound();
+        var url = $"{Request.PathBase}/checkout/lesson-video/{name}";
+        var lesson = await context.CourseLessons.AsNoTracking().Where(row => row.VideoUrl == url)
+            .Select(row => new { row.CourseId, row.Course.Price, row.Course.Status })
+            .FirstOrDefaultAsync(cancellation);
+        if (lesson == null) return NotFound();
+        if (!User.IsInRole("Admin"))
+        {
+            if (lesson.Status != "Published") return NotFound();
+            if (lesson.Price > 0 && !await ConfirmedItems().AnyAsync(row => row.CourseId == lesson.CourseId, cancellation))
+                return StatusCode(403);
+        }
+
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return PhysicalFile(video.Value.Path, video.Value.ContentType, enableRangeProcessing: true);
+    }
+
+
+    [HttpGet("course/{id:int}/progress")]
+    public async Task<IActionResult> CourseProgress(int id, CancellationToken cancellation)
+    {
+        var enrollment = await ProgressEnrollment(id, cancellation);
+        if (enrollment == null) return Forbid();
+        var progress = await context.LessonProgress.AsNoTracking()
+            .Where(row => row.EnrollmentId == enrollment.Id && row.Lesson.CourseId == id && row.Lesson.Title != null)
+            .Select(row => new { row.LessonId, row.IsCompleted, row.Notes, row.PlaybackSeconds, row.UpdatedAt }).ToListAsync(cancellation);
+        return Json(progress);
+    }
+
+    [HttpPost("course/{id:int}/progress/{lessonId:int}")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(24_576)]
+    public async Task<IActionResult> SaveCourseProgress(int id, int lessonId, [FromBody] ProgressInput? input,
+        CancellationToken cancellation)
+    {
+        if (input == null || input.Notes?.Length > 3000 || input.PlaybackSeconds is < 0 or > 604800 ||
+            (input.Notes == null && input.IsCompleted == null && input.PlaybackSeconds == null))
+            return BadRequest();
+
+        var enrollment = await ProgressEnrollment(id, cancellation);
+        if (enrollment == null) return Forbid();
+        if (!await context.CourseLessons.AnyAsync(row => row.Id == lessonId && row.CourseId == id && row.Title != null, cancellation))
+            return NotFound();
+
+        var entries = context.LessonProgress.Where(row => row.EnrollmentId == enrollment.Id && row.LessonId == lessonId);
+        var entry = await entries.SingleOrDefaultAsync(cancellation);
+        if (entry == null)
+        {
+            entry = new LessonProgress { EnrollmentId = enrollment.Id, LessonId = lessonId };
+            context.LessonProgress.Add(entry);
+        }
+
+        ApplyProgress(entry, input);
+        try
+        {
+            await context.SaveChangesAsync(cancellation);
+        }
+        catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            context.Entry(entry).State = EntityState.Detached;
+            var existing = await entries.SingleOrDefaultAsync(cancellation);
+            if (existing == null) throw;
+            ApplyProgress(existing, input);
+            await context.SaveChangesAsync(cancellation);
+        }
+        if (input.IsCompleted.HasValue)
+        {
+            var done = await AllLessonsDone(id, enrollment.Id, cancellation);
+            await context.CourseEnrollments.Where(x => x.Id == enrollment.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.CompletedAt,
+                    x => done ? (x.CompletedAt ?? DateTime.UtcNow) : (DateTime?)null), cancellation);
+        }
+        return NoContent();
+    }
+
+    private async Task<CourseEnrollment?> ProgressEnrollment(int id, CancellationToken cancellation)
+    {
+        var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var enrollment = await context.CourseEnrollments.AsNoTracking().Include(row => row.Course)
+            .SingleOrDefaultAsync(row => row.UserId == user && row.CourseId == id &&
+                row.Course.Status == "Published" && (row.Status == "Enrolled" || row.Status == "Completed"), cancellation);
+
+        if (enrollment?.Course.Price > 0 && !await ConfirmedItems().AnyAsync(row => row.CourseId == id, cancellation))
+            return null;
+        return enrollment;
+    }
+
+    private static void ApplyProgress(LessonProgress entry, ProgressInput input)
+    {
+        if (input.PlaybackSeconds.HasValue) entry.PlaybackSeconds = input.PlaybackSeconds;
+        if (input.Notes != null) entry.Notes = input.Notes;
+        if (input.IsCompleted.HasValue) entry.IsCompleted = input.IsCompleted;
+        entry.UpdatedAt = DateTime.UtcNow;
+    }
+
+    public sealed record ProgressInput(string? Notes, bool? IsCompleted, int? PlaybackSeconds);
+
+    private async Task<bool> AllLessonsDone(int courseId, int enrollmentId, CancellationToken ct)
+    {
+        var lessons = context.CourseLessons.Where(x => x.CourseId == courseId && x.Title != null);
+        return await lessons.AnyAsync(ct) && !await lessons.AnyAsync(lesson =>
+            !context.LessonProgress.Any(p => p.EnrollmentId == enrollmentId &&
+                p.LessonId == lesson.Id && p.IsCompleted == true), ct);
+    }
+
+    [HttpGet("course/{id:int}/certificate")]
+    public async Task<IActionResult> Certificate(int id, CancellationToken cancellation)
+    {
+        var enrollment = await ProgressEnrollment(id, cancellation);
+        if (enrollment == null || !await AllLessonsDone(id, enrollment.Id, cancellation))
+            return Forbid();
+
+        ViewBag.Student = User.FindFirstValue(SaeiPageAccess.DisplayNameClaim) ?? User.Identity?.Name;
+        return View("Certificate", enrollment);
+    }
+
 
     [HttpGet("access/{kind}/{id:int}")]
     public async Task<IActionResult> Access(string kind, int id, CancellationToken cancellation)
@@ -92,6 +215,9 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
             Status = "Pending",
             AppliedAt = DateTime.UtcNow
         });
+        var training = await context.Internships.Where(x => x.Id == id)
+            .Select(x => new { x.Company.OwnerUserId, x.Title }).SingleAsync(cancellation);
+        notifications.Add(training.OwnerUserId, "طلب تدريب جديد", $"وصل طلب على «{training.Title}».", SaeiNotifications.CompanyDashboardLink);
         try
         {
             await context.SaveChangesAsync(cancellation);
@@ -113,8 +239,28 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
 
     [HttpPost("participation")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Participate([FromBody] Participation input, CancellationToken cancellation)
+    [RequestSizeLimit(ApplicationDocuments.MaxRequestSize)]
+    public async Task<IActionResult> Participate(CancellationToken cancellation)
     {
+        Participation? input;
+        IFormFile? attachment = null;
+        try
+        {
+            if (Request.HasFormContentType)
+            {
+                var form = await Request.ReadFormAsync(cancellation);
+                input = JsonSerializer.Deserialize<Participation>(form["payload"].ToString(), JsonSerializerOptions.Web);
+                attachment = form.Files.GetFile("resume");
+            }
+            else input = await Request.ReadFromJsonAsync<Participation>(cancellation);
+        }
+        catch (Exception error) when (error is JsonException or InvalidDataException or InvalidOperationException)
+        {
+            return BadRequest(new { error = "راجع بيانات الطلب." });
+        }
+        if (input == null || (attachment != null && input.Kind is not ("job" or "project"))) return BadRequest();
+        if (attachment == null && input.Kind is ("job" or "project"))
+            return BadRequest(new { error = "أرفق سيرتك الذاتية لإرسال الطلب." });
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var now = DateTime.UtcNow;
         var id = input.Id;
@@ -123,24 +269,53 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
         if (id <= 0 || name?.Length > 200 || email?.Length > 256 || input.Message?.Length > 5000)
             return BadRequest();
 
+        PublishedCovers.CoverWrite? uploaded;
+        try { uploaded = await documents.Write(attachment, Request.PathBase, cancellation); }
+        catch (InvalidDataException)
+        {
+            return BadRequest(new { error = "اختر ملف سيرة PDF أو Word صحيحًا بحجم لا يتجاوز 5 ميغابايت." });
+        }
+        using var resume = uploaded;
         switch (input.Kind)
         {
             case "job":
-                if (!await context.Jobs.AnyAsync(x => x.Id == id && x.Status == "Published", cancellation)) return NotFound();
-                if (await context.JobApplications.AnyAsync(x => x.JobId == id && x.UserId == user, cancellation)) return NoContent();
+                var job = await context.Jobs.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
+                    .Select(x => new { x.Title, x.Company.OwnerUserId }).SingleOrDefaultAsync(cancellation);
+                if (job == null) return NotFound();
+                var previousJob = context.JobApplications.Where(row => row.JobId == id && row.UserId == user);
+                if (await previousJob.AnyAsync(cancellation))
+                {
+                    if (resume != null && await previousJob.Where(row => row.ResumeUrl == null || row.ResumeUrl == "")
+                        .ExecuteUpdateAsync(update => update.SetProperty(row => row.ResumeUrl, resume.Url), cancellation) == 1)
+                        resume.Commit();
+                    return NoContent();
+                }
                 context.JobApplications.Add(new JobApplication { JobId = id, UserId = user, FullName = name, Email = email,
                     Phone = input.Phone, Location = input.Location, ExperienceYears = decimal.TryParse(input.Experience, out var years) ? years : null,
-                    CoverLetter = input.Message, PortfolioUrl = input.PortfolioUrl, Status = "Pending", AppliedAt = now });
+                    CoverLetter = input.Message, PortfolioUrl = input.PortfolioUrl, ResumeUrl = resume?.Url, Status = "Pending", AppliedAt = now });
+                notifications.Add(job.OwnerUserId, "طلب وظيفة جديد", $"وصل طلب على «{job.Title}».", SaeiNotifications.CompanyDashboardLink);
                 break;
             case "project":
-                if (!await context.Projects.AnyAsync(x => x.Id == id && x.Status == "Published" && x.OwnerUserId != user, cancellation)) return NotFound();
-                if (await context.ProjectApplications.AnyAsync(x => x.ProjectId == id && x.UserId == user, cancellation)) return NoContent();
+                var project = await context.Projects.AsNoTracking()
+                    .Where(x => x.Id == id && x.Status == "Published" && x.OwnerUserId != user)
+                    .Select(x => new { x.Title, x.OwnerUserId }).SingleOrDefaultAsync(cancellation);
+                if (project == null) return NotFound();
+                var previousProject = context.ProjectApplications.Where(row => row.ProjectId == id && row.UserId == user);
+                if (await previousProject.AnyAsync(cancellation))
+                {
+                    if (resume != null && await previousProject.Where(row => row.ResumeUrl == null || row.ResumeUrl == "")
+                        .ExecuteUpdateAsync(update => update.SetProperty(row => row.ResumeUrl, resume.Url), cancellation) == 1)
+                        resume.Commit();
+                    return NoContent();
+                }
                 context.ProjectApplications.Add(new ProjectApplication { ProjectId = id, UserId = user, FullName = name, Email = email,
-                    Experience = input.Experience, CoverLetter = input.Message, PortfolioUrl = input.PortfolioUrl, Status = "Pending", AppliedAt = now });
+                    Experience = input.Experience, CoverLetter = input.Message, PortfolioUrl = input.PortfolioUrl, ResumeUrl = resume?.Url, Status = "Pending", AppliedAt = now });
+                notifications.Add(project.OwnerUserId, "متقدّم جديد على مشروعك", $"وصل طلب على «{project.Title}».", SaeiNotifications.ProjectOwnerLink(id));
                 break;
             case "internship":
             {
-                var item = await context.Internships.Where(x => x.Id == id && x.Status == "Published").Select(x => new { x.Price }).SingleOrDefaultAsync(cancellation);
+                var item = await context.Internships.Where(x => x.Id == id && x.Status == "Published")
+                    .Select(x => new { x.Price, x.Title, x.Company.OwnerUserId }).SingleOrDefaultAsync(cancellation);
                 if (item == null) return NotFound();
                 int? orderItem = null;
                 if (item.Price > 0)
@@ -151,6 +326,7 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
                 if (await context.InternshipApplications.AnyAsync(x => x.InternshipId == id && x.UserId == user, cancellation)) return NoContent();
                 context.InternshipApplications.Add(new InternshipApplication { InternshipId = id, UserId = user, OrderItemId = orderItem, FullName = name, Email = email, CoverLetter = input.Message,
                     Status = "Pending", AppliedAt = now });
+                notifications.Add(item.OwnerUserId, "طلب تدريب جديد", $"وصل طلب على «{item.Title}».", SaeiNotifications.CompanyDashboardLink);
                 break;
             }
             case "event":
@@ -185,25 +361,148 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
             }
             default: return BadRequest();
         }
-        try { await context.SaveChangesAsync(cancellation); }
+        try
+        {
+            await context.SaveChangesAsync(cancellation);
+            resume?.Commit();
+        }
         catch (DbUpdateException e) when (e.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
         {
-            // A concurrent submission already created the unique user/item pair.
+            if (resume != null) return Conflict(new { error = "وصل طلب آخر بنفس الوقت. حاول إرفاق الملف مرة أخرى." });
         }
         return NoContent();
     }
+    [HttpGet("project/{projectId:int}/applicants")]
+    public async Task<IActionResult> ProjectApplicants(int projectId, CancellationToken cancellation)
+    {
+        var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!await context.Projects.AnyAsync(row => row.Id == projectId && row.OwnerUserId == user, cancellation))
+            return NotFound();
+
+        var applicants = await context.ProjectApplications.AsNoTracking()
+            .Where(row => row.ProjectId == projectId)
+            .OrderByDescending(row => row.AppliedAt).ThenByDescending(row => row.Id)
+            .Select(row => new
+            {
+                applicationId = row.Id, recipientId = row.UserId, name = row.FullName, row.Email, row.Experience,
+                message = row.CoverLetter, row.ProposedAmount, row.Status, row.PortfolioUrl, row.ResumeUrl,
+                row.InterviewAt, row.InterviewProvider, row.InterviewUrl, row.ProposedInterviewAt
+            }).ToListAsync(cancellation);
+        return Json(applicants);
+    }
+
+    [HttpPost("project/{projectId:int}/applicants/{applicationId:int}")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(2048)]
+    public async Task<IActionResult> ReviewProjectApplicant(int projectId, int applicationId, [FromBody] ReviewInput? input,
+        CancellationToken cancellation)
+    {
+        var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (input?.Status is not ("Pending" or "Shortlist" or "Accepted" or "Rejected")) return BadRequest();
+        var application = await context.ProjectApplications.SingleOrDefaultAsync(row =>
+            row.Id == applicationId && row.ProjectId == projectId && row.Project.OwnerUserId == user, cancellation);
+        if (application == null) return NotFound();
+
+        if (application.Status == input.Status) return NoContent();
+        application.Status = input.Status;
+        application.ReviewedByUserId = user;
+        application.ReviewedAt = DateTime.UtcNow;
+        var statusMessage = input.Status switch
+        {
+            "Accepted" => "تم قبول طلبك على المشروع.",
+            "Shortlist" => "أضاف صاحب المشروع طلبك إلى القائمة المختصرة.",
+            "Rejected" => "حدّث صاحب المشروع حالة طلبك إلى مرفوض.",
+            _ => "أعاد صاحب المشروع طلبك إلى المراجعة."
+        };
+        notifications.Add(application.UserId, "تحديث حالة طلب المشروع", statusMessage, SaeiNotifications.MyApplicationsLink);
+        try
+        {
+            await context.SaveChangesAsync(cancellation);
+        }
+        catch (DbUpdateException error) when (input.Status == "Accepted" &&
+            error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } sql &&
+            sql.Message.Contains("IX_ProjectApplications_SingleAccepted", StringComparison.Ordinal))
+        {
+            return Conflict(new { error = "تم قبول متقدّم لهذا المشروع. ألغِ القبول السابق قبل قبول متقدّم آخر." });
+        }
+        return NoContent();
+    }
+
+    [HttpPost("project/{projectId:int}/applicants/{applicationId:int}/interview")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(4096)]
+    public async Task<IActionResult> SaveProjectInterview(int projectId, int applicationId,
+        [FromBody] InterviewInput? input, CancellationToken cancellation)
+    {
+        var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var application = await context.ProjectApplications.SingleOrDefaultAsync(row =>
+            row.Id == applicationId && row.ProjectId == projectId && row.Project.OwnerUserId == user, cancellation);
+        if (application == null) return NotFound();
+        if (application.Status == "Rejected") return Conflict(new { error = "أعد الطلب إلى المراجعة قبل تحديد مقابلة." });
+        if (input == null || input.Date <= DateTimeOffset.UtcNow)
+            return BadRequest(new { error = "اختر موعدًا في المستقبل." });
+
+        string interviewUrl;
+        if (input.Provider == "zoom")
+        {
+            if (input.Url is not { Length: <= 1500 } || !Uri.TryCreate(input.Url.Trim(), UriKind.Absolute, out var zoom) ||
+                zoom.Scheme != Uri.UriSchemeHttps || zoom.UserInfo.Length > 0 || !zoom.IsDefaultPort ||
+                !(zoom.Host.Equals("zoom.us", StringComparison.OrdinalIgnoreCase) ||
+                  zoom.Host.EndsWith(".zoom.us", StringComparison.OrdinalIgnoreCase)))
+                return BadRequest(new { error = "أدخل رابط HTTPS صالحًا من Zoom." });
+            interviewUrl = zoom.AbsoluteUri;
+        }
+        else if (input.Provider == "jitsi")
+        {
+            interviewUrl = application.InterviewProvider == "jitsi" && application.InterviewUrl != null
+                ? application.InterviewUrl
+                : $"{Request.PathBase}/saei/Meeting/meeting.html?room=OfoqInterview-{Guid.NewGuid():N}";
+        }
+        else return BadRequest();
+
+        var previousDate = application.InterviewAt;
+        var scheduledAt = input.Date.ToUniversalTime();
+        if (previousDate == scheduledAt && application.InterviewProvider == input.Provider &&
+            application.InterviewUrl == interviewUrl && application.ProposedInterviewAt == null)
+            return Json(new { application.InterviewAt, application.InterviewProvider, application.InterviewUrl, application.ProposedInterviewAt });
+
+        application.InterviewAt = scheduledAt;
+        application.ProposedInterviewAt = null;
+        application.InterviewProvider = input.Provider;
+        application.InterviewUrl = interviewUrl;
+        var title = await context.Projects.Where(row => row.Id == projectId).Select(row => row.Title).SingleAsync(cancellation);
+        notifications.Add(application.UserId, previousDate == null ? "تم تحديد مقابلة" : "تم تعديل موعد المقابلة",
+            $"موعد مقابلتك لمشروع «{title}».", SaeiNotifications.MyApplicationsLink, scheduledAt);
+        await context.SaveChangesAsync(cancellation);
+
+        return Json(new { application.InterviewAt, application.InterviewProvider, application.InterviewUrl, application.ProposedInterviewAt });
+    }
+
+    public sealed record InterviewInput(string Provider, DateTimeOffset Date, string? Url);
+
+
+    public sealed record ReviewInput(string Status);
+
+
     [HttpGet("mine")]
     public async Task<IActionResult> Mine(CancellationToken cancellation)
     {
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var job = await context.JobApplications.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "job", id = x.JobId, x.Job.Title, x.Status, date = x.AppliedAt }).ToListAsync(cancellation);
+            .Select(x => new { kind = "job", id = x.JobId, x.Job.Title, x.Status, date = x.AppliedAt, x.ResumeUrl }).ToListAsync(cancellation);
         var internship = await context.InternshipApplications.AsNoTracking().Where(x => x.UserId == user)
             .Select(x => new { kind = "internship", id = x.InternshipId, x.Internship.Title, x.Status, date = x.AppliedAt }).ToListAsync(cancellation);
         var project = await context.ProjectApplications.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "project", id = x.ProjectId, x.Project.Title, x.Status, date = x.AppliedAt }).ToListAsync(cancellation);
+            .Select(x => new { kind = "project", id = x.ProjectId, x.Project.Title, x.Status, date = x.AppliedAt, x.ResumeUrl,
+                interviewAt = x.Status == "Rejected" ? null : x.InterviewAt,
+                interviewProvider = x.Status == "Rejected" ? null : x.InterviewProvider,
+                interviewUrl = x.Status == "Rejected" ? null : x.InterviewUrl,
+                proposedInterviewAt = x.Status == "Rejected" ? null : x.ProposedInterviewAt }).ToListAsync(cancellation);
         var course = await context.CourseEnrollments.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "course", id = x.CourseId, x.Course.Title, x.Status, date = x.EnrolledAt }).ToListAsync(cancellation);
+            .Select(x => new { kind = "course", id = x.CourseId, x.Course.Title, x.Status, date = x.EnrolledAt,
+                totalLessons = x.Course.Lessons.Count(lesson => lesson.Title != null),
+                completedLessons = x.ProgressEntries.Count(entry => entry.IsCompleted == true &&
+                    entry.Lesson.CourseId == x.CourseId && entry.Lesson.Title != null) }).ToListAsync(cancellation);
         var @event = await context.EventRegistrations.AsNoTracking().Where(x => x.UserId == user)
             .Select(x => new { kind = "event", id = x.EventId, x.Event.Title, x.Status, date = x.RegisteredAt }).ToListAsync(cancellation);
         return Json(new { job, internship, project, course, @event });
@@ -218,6 +517,7 @@ public sealed class CheckoutController(ApplicationDbContext context) : Controlle
         return context.OrderItems.AsNoTracking().Where(row => row.Order.UserId == userId && row.Price > 0 &&
             row.Order.Payments.Any(payment =>
                 (payment.PaymentMethod == LegacyTestMethod && payment.Status == LegacyTestConfirmed) ||
-                (payment.PaymentMethod == StripeSandbox.Method && payment.Status == StripeSandbox.Paid)));
+                (payment.PaymentMethod == StripeSandbox.Method && payment.Status == StripeSandbox.Paid) ||
+                (payment.PaymentMethod == PayPalSandbox.Method && payment.Status == PayPalSandbox.Paid)));
     }
 }

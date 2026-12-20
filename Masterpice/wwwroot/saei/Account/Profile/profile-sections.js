@@ -34,7 +34,7 @@
   info.before(fields);
   fields.append(info, document.getElementById('profilePublicDocuments'));
   personalInfo();
-  document.getElementById('profileForm').addEventListener('submit', personalInfo);
+  addEventListener('saei:profile-updated', personalInfo);
   const edit = document.getElementById('editProfile');
   const personalHeader = document.createElement('div');
   personalHeader.className = 'profile-panel-heading';
@@ -61,7 +61,8 @@
     ['internships', 'طلبات التدريب'],
     ['applications', 'طلبات المشاريع'],
     ['events', 'فعالياتي'],
-    ['posts', 'مشاريعي المنشورة']
+    ['posts', 'مشاريعي المنشورة'],
+    ['cv', 'السيرة الذاتية']
   ];
   const nav = document.createElement('div');
   nav.className = 'profile-section-nav';

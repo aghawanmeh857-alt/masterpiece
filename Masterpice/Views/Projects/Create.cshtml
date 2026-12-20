@@ -10,7 +10,7 @@
 <hr />
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="mb-3">
                 <label asp-for="OwnerUserId" class="form-label"></label>
@@ -33,9 +33,18 @@
                 <span asp-validation-for="Requirements" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="ImageUrl" class="form-label"></label>
+                <label asp-for="PublisherDetails" class="form-label">التفاصيل الكاملة</label>
+                <textarea asp-for="PublisherDetails" class="form-control" rows="5" maxlength="10000"></textarea>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ImageUrl" class="form-label">رابط صورة الغلاف (اختياري)</label>
                 <input asp-for="ImageUrl" class="form-control" />
                 <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                <label for="coverImage" class="form-label mt-2">أو ارفع صورة الغلاف</label>
+                <input id="coverImage" name="coverImage" type="file" class="form-control"
+                       accept="image/jpeg,image/png,image/webp" />
+                <small class="form-text">JPG أو PNG أو WebP حتى 10 ميغابايت.</small>
+                @Html.ValidationMessage("coverImage", new { @class = "text-danger" })
             </div>
             <div class="mb-3">
                 <label asp-for="DetailsPdfUrl" class="form-label"></label>

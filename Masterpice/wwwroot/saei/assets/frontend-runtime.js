@@ -10,8 +10,13 @@
     }
     return page;
   }
-  function showAccessDenied() {
-    window.top.location.replace(new URL('Identity/Account/AccessDenied', appRoot).href);
+  function showLoginForDifferentRole(next) {
+    const login = new URL('Identity/Account/Login', appRoot);
+    const target = allowed(next);
+    if (target) {
+      login.searchParams.set('returnUrl', target.pathname + target.search + target.hash);
+    }
+    window.top.location.replace(login.href);
   }
   const makeSession = () => {
     const values = new Map(),
@@ -27,7 +32,7 @@
       requireLogin(next = location.href) {
         if (this.user.signedIn) {
           if (this.user.role === 'member') return true;
-          showAccessDenied();
+          showLoginForDifferentRole(next);
           return false;
         }
         window.top.location.assign(identityPage('Login', next).href);
@@ -90,7 +95,7 @@
           message: read('[name="coverLetter"],#applicantExperience,#previewMessage,textarea'),
           portfolioUrl:
             read('[name="portfolio"],#applicantPortfolio') || this.profile.portfolioUrl || '',
-          resume: file ? this.addDocument(file) : this.cvFile || null
+          resumeFile: file || null
         };
       },
       listing(kind, id) {
@@ -216,15 +221,23 @@
       async persistParticipation(kind, id, details = {}) {
         if (!this.requireLogin()) return false;
         try {
-          const response = await fetch(new URL('checkout/participation', appRoot), {
-            method: 'POST', redirect: 'error',
-            headers: { 'Content-Type': 'application/json', RequestVerificationToken: this.user.requestToken },
-            body: JSON.stringify({ ...details, kind, id: Number(id), name: details.name || this.profile.name, email: details.email || this.profile.email })
-          });
-          if (!response.ok) throw new Error();
+          const { resumeFile, ...input } = details;
+          const payload = JSON.stringify({ ...input, kind, id: Number(id), name: input.name || this.profile.name, email: input.email || this.profile.email });
+          const headers = { RequestVerificationToken: this.user.requestToken };
+          let body = payload;
+          if (resumeFile) {
+            body = new FormData();
+            body.set('payload', payload);
+            body.set('resume', resumeFile);
+          } else headers['Content-Type'] = 'application/json';
+          const response = await fetch(new URL('checkout/participation', appRoot), { method:'POST', redirect:'error', headers, body });
+          if (!response.ok) {
+            const failure = await response.json().catch(() => ({}));
+            throw new Error(failure.error || 'تعذّر حفظ الطلب. حاول مجددًا.');
+          }
           return true;
-        } catch {
-          window.alert('تعذّر حفظ الطلب. حاول مجددًا.');
+        } catch (error) {
+          window.alert(error.message || 'تعذّر حفظ الطلب. حاول مجددًا.');
           return false;
         }
       },
@@ -313,7 +326,7 @@
         return null;
       }
       if (role && session.user.role !== role) {
-        showAccessDenied();
+        showLoginForDifferentRole(url.href);
         return null;
       }
 
@@ -324,8 +337,24 @@
     session.catalogData = {};
     session.catalogErrors = new Set();
     session.catalogRow = catalog.row;
-    session.saveCatalog = (action, values) => catalog.post(appRoot, action, values, session.user.requestToken);
+    session.saveCatalog = (action, values, files) => catalog.post(appRoot, action, values, session.user.requestToken, files);
     session.readCompanyOpportunities = (kind) => catalog.read(appRoot, kind, true);
+    const reviewLabels = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Rejected: 'مرفوض' };
+    session.companyReviewLabels = reviewLabels;
+    session.saveCompanyReview = async (kind, id, status) => {
+      const endpoint = new URL('CompanyData/Review', appRoot);
+      endpoint.search = new URLSearchParams({ kind, id });
+      const reply = await fetch(endpoint, {
+        method: 'POST', redirect: 'error',
+        headers: { 'Content-Type': 'application/json', RequestVerificationToken: session.user.requestToken },
+        body: JSON.stringify({ status })
+      });
+      if (!reply.ok) {
+        const result = await reply.json().catch(() => null);
+        throw new Error(result?.error || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
+      }
+      session.reviewApplication(kind + '-' + id, reviewLabels[status], 'company');
+    };
     session.storeProject = (project) => {
       const items = session.catalogData.projects ||= [];
       const index = items.findIndex((item) => item.id === project.id);
@@ -401,12 +430,42 @@
           const saved = { ...session.person(), ...row, id, href: new URL(paths[row.kind] + '.html?id=' + id, root).href };
           if (row.kind === 'course') enrollments.push({ ...saved, courseId: id });
           else if (row.kind === 'event') registrations.push(saved);
-          else applications.push({ ...saved, applicationId: row.kind + '-' + id, status: row.status === 'Pending' ? 'قيد المراجعة' : row.status });
+          else {
+            const labels = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Rejected: 'مرفوض' };
+            applications.push({ ...saved, applicationId: row.kind + '-' + id, status: labels[row.status] || row.status });
+          }
         }
         session.applications = applications;
         session.registrations = registrations;
         session.enrollments = enrollments;
         session.learning = { ...session.learning, enrolled: enrollments.map(row => row.courseId), progress: session.learning?.progress || {} };
+      } catch {}
+    }
+
+    session.memberProfileRequest = async (action, values) => {
+      const form = Object.prototype.toString.call(values) === '[object FormData]';
+      const headers = { RequestVerificationToken: session.user.requestToken };
+      if (values && !form) headers['Content-Type'] = 'application/json';
+      const response = await fetch(new URL('member-profile' + (action ? '/' + action : ''), appRoot), {
+        cache: 'no-store', redirect: 'error', headers,
+        method: values ? 'POST' : 'GET',
+        body: values && !form ? JSON.stringify(values) : values
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error || 'تعذّر حفظ بيانات الحساب. حاول مجددًا.');
+      return result;
+    };
+
+    async function loadMemberProfile() {
+      try {
+        const result = await session.memberProfileRequest('');
+        const { name, ...profile } = result.profile;
+        Object.assign(session.profile, profile);
+        if (name) session.profile.name = name;
+        Object.assign(session.settings, result.settings);
+        session.cv = { experience: result.experience };
+        session.cvFile = result.resume;
+        session.cvEducationFiles = result.certificates;
       } catch {}
     }
 
@@ -427,14 +486,15 @@
             session.profile.email = account.email || '';
             session.profile.name = account.displayName || account.email?.split('@')[0] || 'حسابي';
             if (account.role === 'member') {
-              await loadParticipation();
+              Object.assign(session.profile, { role:'', location:'', bio:'', skills:'' });
+              await Promise.all([loadParticipation(), loadMemberProfile()]);
             } else if (account.role === 'company') {
               const response = await fetch(new URL('CompanyData/Index', appRoot), {cache:'no-store'});
               if (response.ok) {
                 const data = await response.json();
                 for (const [kind, rows] of [['job', data.jobApplications], ['internship', data.internshipApplications]]) {
                   for (const row of rows) session.applications.push({ ...row, kind, name:row.fullName, id:String(row.postId),
-                    applicationId:kind+'-'+row.applicationId, ownedByCompany:true, date:row.appliedAt, status:row.status === 'Pending' ? 'قيد المراجعة' : row.status });
+                    applicationId:kind+'-'+row.applicationId, ownedByCompany:true, date:row.appliedAt, status:reviewLabels[row.status] || row.status });
                 }
               }
             }

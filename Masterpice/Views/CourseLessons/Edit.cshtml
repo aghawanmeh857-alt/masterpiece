@@ -9,51 +9,56 @@
 <h4>CourseLesson</h4>
 <hr />
 <div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div class="col-12">
+        <form class="publication-editor" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
             <div class="mb-3">
-                <label asp-for="CourseId" class="form-label"></label>
+                <label asp-for="CourseId" class="form-label">رقم الدورة</label>
                 <input asp-for="CourseId" class="form-control" />
                 <span asp-validation-for="CourseId" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Title" class="form-label"></label>
-                <input asp-for="Title" class="form-control" />
+                <label asp-for="Title" class="form-label">العنوان</label>
+                <input asp-for="Title" required class="form-control" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Content" class="form-label"></label>
+                <label asp-for="Content" class="form-label">محتوى الدرس</label>
                 <textarea asp-for="Content" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Content" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="VideoUrl" class="form-label"></label>
-                <input asp-for="VideoUrl" class="form-control" />
-                <span asp-validation-for="VideoUrl" class="text-danger"></span>
+                <label for="video" class="form-label">فيديو الدرس</label>
+                <input id="video" name="video" type="file" class="form-control" accept=".mp4,.webm,video/mp4,video/webm" aria-describedby="videoHelp" />
+                <div id="videoHelp" class="form-text">اختر فيديو MP4 أو WebM حتى 200 ميغابايت.</div>
+                @Html.ValidationMessage("video", null, new { @class = "text-danger" })
+                @if (!string.IsNullOrEmpty(Model.VideoUrl))
+                {
+                    <p class="form-text">الفيديو الحالي محفوظ. اختر ملفًا لتحديثه.</p>
+                }
             </div>
             <div class="mb-3">
-                <label asp-for="AttachmentUrl" class="form-label"></label>
+                <label asp-for="AttachmentUrl" class="form-label">رابط المرفق</label>
                 <input asp-for="AttachmentUrl" class="form-control" />
                 <span asp-validation-for="AttachmentUrl" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="SortOrder" class="form-label"></label>
+                <label asp-for="SortOrder" class="form-label">ترتيب الدرس</label>
                 <input asp-for="SortOrder" class="form-control" />
                 <span asp-validation-for="SortOrder" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="DurationMinutes" class="form-label"></label>
+                <label asp-for="DurationMinutes" class="form-label">المدة بالدقائق</label>
                 <input asp-for="DurationMinutes" class="form-control" />
                 <span asp-validation-for="DurationMinutes" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
         </form>
     </div>
 </div>
 <div class="mt-3">
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index">العودة للقائمة</a>
 </div>
 
 @section Scripts {

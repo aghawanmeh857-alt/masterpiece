@@ -3,6 +3,7 @@
   <head>
     <script src="../../assets/frontend-runtime.js"></script>
     <script src="../../assets/platform-data.js"></script>
+    <script src="../../assets/publishing.js"></script>
     <meta charset="UTF-8" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,16 +27,14 @@
     <link rel="stylesheet" href="../../assets/fonts.css" />
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css" />
   </head>
   <body data-section="jobs" data-kind="job">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
     <script src="../../assets/shared-navbar.js?v=account-dropdown-6" data-mode="site"></script>
     <main id="mainContent" tabindex="-1" class="container-xl account-page">
       <a class="details-link mb-4" href="../jobs.html">→ العودة إلى الوظائف</a>
-      <p class="preview-note"
-        >تجربة تفاعلية خلال هذه الزيارة. الطلبات والتسجيلات تظهر في لوحة حسابك دون إرسال خارجي أو
-        دفع فعلي.</p
-      >
+      
       <section id="notFound" class="account-panel" tabindex="-1" hidden>
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
       </section>
@@ -79,7 +78,7 @@
             </section>
             <section id="projectConversation" class="account-panel" hidden>
               <h2>حوار المشروع</h2
-              ><p class="demo-note">اطرح سؤالًا أو اعرض مهاراتك ضمن هذه المعاينة المؤقتة.</p>
+              ><p class="demo-note">شارك سؤالك مع الناشر.</p>
               <div id="detailComments"></div>
               <form
                 autocomplete="off"
@@ -207,16 +206,17 @@
           /></div>
         </div>
         <div class="field"
-          ><label for="visitorResume">السيرة الذاتية (اختياري)</label
+          ><label for="visitorResume">السيرة الذاتية (إلزامية)</label
           ><input
             id="visitorResume"
+            required
             name="resume"
             class="form-control"
             type="file"
             accept=".pdf,.doc,.docx"
             aria-describedby="resumeNote"
           /><small id="resumeNote" class="demo-note"
-            >ملف PDF أو Word. لن يُرفع الملف المحدد أو يُحفظ.</small
+            >ملف PDF أو Word حتى 5 ميغابايت. يُحفظ مع الطلب ويظهر للشركة الناشرة.</small
           ></div
         >
         <div class="field"
@@ -232,7 +232,7 @@
           ></textarea>
         </div>
         <p class="demo-note"
-          >هذا النموذج للمعاينة فقط. لا تُحفظ أو تُرسل معلوماتك أو سيرتك الذاتية.</p
+          >بيانات التقديم تُحفظ وتظهر للشركة الناشرة.</p
         >
         <button class="btn btn-orange" type="submit">تأكيد التقديم</button>
       </form>

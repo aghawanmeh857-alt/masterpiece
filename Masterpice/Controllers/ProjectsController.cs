@@ -9,10 +9,12 @@ using Masterpice.Data;
 public class ProjectsController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly Masterpice.PublishedCovers _covers;
 
-    public ProjectsController(ApplicationDbContext context)
+    public ProjectsController(ApplicationDbContext context, Masterpice.PublishedCovers covers)
     {
         _context = context;
+        _covers = covers;
     }
 
     // GET: Projects
@@ -50,7 +52,8 @@ public class ProjectsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("OwnerUserId,Title,Description,Requirements,ImageUrl,DetailsPdfUrl,Category,ProjectType,Skills,Budget,DurationDays,Deadline,Status,CreatedAt")] Project project)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Create([Bind("OwnerUserId,Title,Description,Requirements,PublisherDetails,ImageUrl,DetailsPdfUrl,Category,ProjectType,Skills,Budget,DurationDays,Deadline,Status,CreatedAt")] Project project, IFormFile? coverImage)
     {
         ModelState.Remove(nameof(Project.OwnerUser));
         ModelState.Remove(nameof(Project.Applications));
@@ -62,9 +65,17 @@ public class ProjectsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) project.ImageUrl = uploaded.Url;
                 _context.Add(project);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
                 return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(project);
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
@@ -95,7 +106,8 @@ public class ProjectsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,OwnerUserId,Title,Description,Requirements,ImageUrl,DetailsPdfUrl,Category,ProjectType,Skills,Budget,DurationDays,Deadline,Status,CreatedAt")] Project project)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,OwnerUserId,Title,Description,Requirements,PublisherDetails,ImageUrl,DetailsPdfUrl,Category,ProjectType,Skills,Budget,DurationDays,Deadline,Status,CreatedAt")] Project project, IFormFile? coverImage)
     {
         if (id != project.Id)
         {
@@ -112,8 +124,16 @@ public class ProjectsController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) project.ImageUrl = uploaded.Url;
                 _context.Update(project);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(project);
             }
             catch (DbUpdateConcurrencyException)
             {

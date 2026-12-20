@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="../assets/fonts.css" />
     <link rel="stylesheet" href="../assets/popup-ui.css" />
     <link rel="stylesheet" href="../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../assets/saei-polish.css" />
   </head>
   <body data-section="jobs" class="opportunity-page">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
@@ -255,9 +256,10 @@
                   /></div>
                 </div>
                 <div class="field"
-                  ><label for="visitorResume">السيرة الذاتية (اختياري)</label
+                  ><label for="visitorResume">السيرة الذاتية (إلزامية)</label
                   ><input
                     id="visitorResume"
+                    required
                     name="resume"
                     class="form-control"
                     type="file"
@@ -280,15 +282,15 @@
                   ></textarea>
                 </div>
                 <p class="demo-note"
-                  >هذا النموذج للمعاينة فقط. لا تُحفظ أو تُرسل معلوماتك أو سيرتك الذاتية.</p
+                  >تراجع الشركة الناشرة طلبك والسيرة الذاتية المرفقة.</p
                 >
                 <button class="btn btn-orange" type="submit">تأكيد التقديم</button>
               </form>
             </div>
             <div id="previewSuccess" class="application-success" role="status" hidden>
               <span aria-hidden="true">✓</span>
-              <h3>اكتملت معاينة الطلب.</h3>
-              <p>هذه الشاشة لا تُرسل طلبات فعلية. مُسحت معلوماتك والملف المحدد دون حفظ أو إرسال.</p>
+              <h3>تم تقديم الطلب.</h3>
+              <p>يمكنك متابعة حالة الطلب من سجل نشاطك.</p>
               <button class="btn btn-orange" type="button" data-bs-dismiss="modal"
                 >متابعة الاستكشاف</button
               >

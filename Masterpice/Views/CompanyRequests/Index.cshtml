@@ -1,0 +1,33 @@
+@model IEnumerable<Masterpice.Controllers.CompanyRequestRow>
+<div class="page-heading"><h1>طلبات تسجيل الشركات</h1></div>
+<section class="panel table-panel" aria-label="طلبات الشركات">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h2>ما في طلبات تسجيل شركات</h2></div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>الشركة</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>@request.Name</td><td><bdi>@request.Email</bdi></td>
+                        <td>@(request.ApprovedAt.HasValue ? "تمت الموافقة" : "بانتظار الموافقة")</td>
+                        <td>
+                        @if (!request.ApprovedAt.HasValue)
+                        {
+                            <form asp-action="Approve" asp-route-id="@request.Id" method="post">
+                                <button type="submit" class="primary">موافقة وإنشاء الحساب</button>
+                            </form>
+                        }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

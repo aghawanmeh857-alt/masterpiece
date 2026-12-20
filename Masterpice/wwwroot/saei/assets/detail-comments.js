@@ -1,37 +1,91 @@
 (() => {
-  const get = (id) => document.getElementById(id);
+  const root = new URL('../../', document.currentScript.src);
+  const get = id => document.getElementById(id);
+
+  function mount({ kind, id, form, list, status, name, message, count, disclosure }) {
+    if (!form || !/^\d+$/.test(id || '')) return;
+    const app = window.OfoqFrontend;
+    const endpoint = new URL('publication-comments/' + kind + '/' + id, root);
+    const submit = form.querySelector('button[type="submit"]');
+    name.readOnly = true;
+    name.value = app.user.signedIn ? app.profile.name : '';
+    name.placeholder = 'اسم حسابك في سعي';
+    message.maxLength = 1000;
+    let loaded = false;
+    let loading;
+    let comments = [];
+
+    function render() {
+      list.replaceChildren();
+      for (const comment of comments) {
+        const row = document.createElement('p');
+        const author = document.createElement('strong');
+        row.className = 'detail-comment';
+        author.textContent = comment.name + ': ';
+        row.append(author, document.createTextNode(comment.text));
+        list.append(row);
+      }
+      if (count) count.textContent = comments.length ? comments.length + ' تعليقات' : 'لا توجد تعليقات بعد';
+    }
+
+    function load() {
+      if (loading || loaded) return loading;
+      loading = (async () => {
+        try {
+          const response = await fetch(endpoint, { cache: 'no-store' });
+          if (!response.ok) throw new Error();
+          comments = await response.json();
+          loaded = true;
+          render();
+        } catch {
+          status.textContent = 'تعذّر تحميل التعليقات.';
+        }
+      })().finally(() => { loading = null; });
+      return loading;
+    }
+
+    form.addEventListener('input', () => message.setCustomValidity(''));
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!app.requireLogin() || submit.disabled) return;
+      const text = message.value.trim();
+      message.setCustomValidity(text ? '' : 'اكتب تعليقًا.');
+      if (!form.reportValidity()) return;
+      submit.disabled = true;
+      try {
+        await load();
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          redirect: 'error',
+          headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
+          body: JSON.stringify({ text })
+        });
+        if (!response.ok) throw new Error();
+        comments.unshift(await response.json());
+        comments = comments.slice(0, 50);
+        message.value = '';
+        render();
+        status.textContent = 'تم نشر تعليقك.';
+      } catch {
+        status.textContent = 'تعذّر حفظ التعليق. حاول مجددًا.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+    if (disclosure) disclosure.addEventListener('toggle', () => { if (disclosure.open) load(); });
+    else load();
+  }
+
+  window.OfoqComments = { mount };
   const form = get('detailCommentForm');
   if (!form) return;
-  const app = window.OfoqFrontend;
-  const key = location.pathname + '?id=' + new URLSearchParams(location.search).get('id');
-  const comments = ((app.comments ||= {})[key] ||= []);
-  get('commentName').value = app.profile.name;
-  function render() {
-    get('detailComments').replaceChildren(
-      ...comments.map((comment) => {
-        const row = document.createElement('p'),
-          name = document.createElement('strong');
-        row.className = 'detail-comment';
-        name.textContent = comment.name + ': ';
-        row.append(name, document.createTextNode(comment.text));
-        return row;
-      })
-    );
-  }
-  form.addEventListener('input', (event) => event.target.setCustomValidity(''));
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const name = get('commentName'),
-      message = get('commentText');
-    name.value = name.value.trim();
-    message.value = message.value.trim();
-    name.setCustomValidity(name.value.length >= 2 ? '' : 'اكتب اسمًا من حرفين على الأقل.');
-    message.setCustomValidity(message.value ? '' : 'اكتب تعليقًا.');
-    if (!form.reportValidity()) return;
-    comments.push({ name: name.value, text: message.value });
-    message.value = '';
-    render();
-    get('commentStatus').textContent = 'أُضيف تعليقك خلال هذه الزيارة.';
+  const section = location.pathname.toLowerCase();
+  const kind = section.includes('/freelance/') ? 'projects'
+    : section.includes('/internships/') ? 'internships'
+    : section.includes('/events/') ? 'events' : 'jobs';
+  mount({
+    kind, id: new URLSearchParams(location.search).get('id'), form,
+    list: get('detailComments'), status: get('commentStatus'),
+    name: get('commentName'), message: get('commentText')
   });
-  render();
 })();

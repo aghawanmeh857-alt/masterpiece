@@ -26,6 +26,12 @@
 <div class="page-heading">
     <div><h1>نظرة عامة</h1><p>تابع المحتوى والنشاط في سعي.</p></div>
 </div>
+<section class="saei-metrics" aria-label="الدفع والتسجيل">
+    <div><span>إجمالي المدفوعات التجريبية</span><strong dir="ltr">@ViewBag.SandboxTotal.ToString("N2", CultureInfo.InvariantCulture) USD</strong><small>@ViewBag.PaidCount دفعات مؤكدة · Sandbox</small></div>
+    <a href="@Url.Action("Index", "CourseEnrollments")">تسجيلات الدورات<strong>@ViewBag.Enrollments</strong></a>
+    <a href="@Url.Action("Index", "EventRegistrations")">تسجيلات الفعاليات<strong>@ViewBag.Registrations</strong></a>
+    <div>طلبات التدريب<strong>@ViewBag.TrainingCount</strong></div>
+</section>
 <section class="stats-grid" aria-label="إحصاءات سعي">
     @foreach (var stat in stats)
     {
@@ -101,4 +107,3 @@
     <a asp-controller="Courses" asp-action="Create">+ دورة تعليمية</a>
     <a asp-controller="Events" asp-action="Create">+ فعالية</a>
 </nav>
-

@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
     <link rel="stylesheet" href="../../assets/payment.css" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css" />
   </head>
   <body data-section="academy" data-kind="course">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
@@ -36,8 +37,7 @@
       <a class="details-link mb-4" href="../academy.html">→ العودة إلى الأكاديمية</a>
       <a class="details-link cart-shortcut" href="../Cart/cart.html">سلة المشتريات ←</a>
       <p class="learning-demo"
-        >الدفع التجريبي متاح عبر Stripe. المحتوى دروس تفاعلية قصيرة، ويستمر تقدّمك خلال التنقّل حتى تحديث
-        الصفحة.</p
+        >الدفع متاح عبر PayPal. احفظ تقدّمك في حسابك أثناء التعلّم.</p
       >
       <p id="storageNotice" class="learning-demo" role="status" hidden></p>
       <section id="notFound" class="account-panel" tabindex="-1" hidden
@@ -58,7 +58,7 @@
             ><button id="addCart" type="button" class="learn-secondary">أضف إلى السلة</button
             ><button id="wishCourse" type="button" class="learn-text" aria-pressed="false"
               >♡ أضف للمفضلة</button
-            ><p id="contentAccess" role="status"></p><p>دروس تفاعلية · مشروع تطبيقي · تقدّم خلال الزيارة</p></aside
+            ><p id="contentAccess" role="status"></p><p>دروس تفاعلية · مشروع تطبيقي · تقدّم محفوظ في حسابك</p></aside
           ></section
         >
         <section class="outcomes"
@@ -68,7 +68,9 @@
           <div class="lecture-main"
             ><div class="lesson-content"
               ><p id="lessonIndex" class="lesson-index"></p><h2 id="lessonTitle"></h2
-              ><p id="lessonBody" dir="auto" hidden></p><div id="lessonResources"></div></div
+              ><video id="lessonVideo" class="lesson-video" controls playsinline preload="metadata" hidden></video>
+              <p id="lessonVideoError" role="status" hidden>تعذّر تشغيل الفيديو. أعد تحميل الصفحة وحاول مجددًا.</p>
+              <p id="lessonBody" dir="auto" hidden></p><div id="lessonResources"></div></div
             ><div class="lecture-info"
               ><p id="previewAccess" class="learning-demo"></p>
               ><div class="lesson-actions"
@@ -90,7 +92,7 @@
           <aside class="curriculum"
             ><h2>محتوى الدورة</h2
             ><div class="progress-heading"
-              ><strong id="progressPercent">0%</strong><span id="progressSummary"></span></div
+              ><strong id="progressPercent">0%</strong><span id="progressSummary"></span><a id="courseCertificate" class="btn btn-orange" target="_blank" rel="noopener" hidden>عرض شهادة الإتمام</a></div
             ><progress
               id="courseProgress"
               max="100"

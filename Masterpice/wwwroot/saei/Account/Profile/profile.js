@@ -1,5 +1,5 @@
 (function () {
-  // Simple front-end previews. Updates stay on the current page only.
+  // Profile editor and activity filters.
   window.componentsReady
     .then(() => {
       document.getElementById('year').textContent = new Date().getFullYear();
@@ -10,6 +10,7 @@
 
   // This part runs only on the Profile page.
   if (profileForm) {
+    const app = window.OfoqFrontend;
     const editButton = document.getElementById('editProfile');
     const cancelButton = document.getElementById('cancelEdit');
     const status = document.getElementById('profileStatus');
@@ -209,7 +210,7 @@
     });
 
     cancelButton.addEventListener('click', closeEditor);
-    profileForm.addEventListener('submit', (event) => {
+    profileForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       profileForm
         .querySelectorAll('[required]')
@@ -235,7 +236,7 @@
           return;
         }
       }
-      profile.portfolioUrl = portfolioUrl;
+      const update = { portfolioUrl };
       for (const [key, id] of Object.entries({
         name: 'editName',
         role: 'editRole',
@@ -243,13 +244,16 @@
         bio: 'editBio',
         skills: 'editSkills'
       }))
-        profile[key] = document.getElementById(id).value.trim();
-      Object.assign(window.OfoqFrontend.profile, profile);
+        update[key] = document.getElementById(id).value.trim();
+      try { await app.memberProfileRequest('identity', update); }
+      catch (error) { status.textContent = error.message; return; }
+      Object.assign(profile, update);
+      Object.assign(app.profile, update);
       window.OfoqFrontend.log?.('profile', 'تحديث المعلومات الشخصية');
       showProfile();
       closeEditor();
       window.dispatchEvent(new Event('saei:profile-updated'));
-      status.textContent = 'تم تحديث ملفك خلال هذه الزيارة.';
+      status.textContent = 'تم حفظ بيانات ملفك الشخصي.';
     });
     profileForm.addEventListener('input', (event) => {
       event.target.setCustomValidity('');

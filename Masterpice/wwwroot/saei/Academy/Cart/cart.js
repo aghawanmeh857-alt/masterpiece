@@ -155,9 +155,9 @@
         cover.setAttribute('aria-label', 'تفاصيل ' + item.title);
         const image = node('img');
         image.src =
-          item.kind === 'courses'
+          item.coverImage?.url || (item.kind === 'courses'
             ? OfoqLearning.cover(item.id)
-            : '../../assets/project-covers/dashboard.svg';
+            : '../../assets/project-covers/dashboard.svg');
         image.alt = '';
         image.width = 800;
         image.height = 450;
@@ -230,11 +230,11 @@
     const chosen = items().filter((row) => selected.has(row.key));
     if (!chosen.length || paying) return;
     const amount = chosen.reduce((sum, row) => sum + row.price, 0);
-    const complete = async () => {
+    const complete = async (paid = false) => {
       const courseIds = chosen.filter((row) => row.kind === 'courses').map((row) => row.id);
       if (!await store.enroll(courseIds)) return;
       for (const item of chosen) {
-        if (item.kind === 'internships' && !await app.apply('internship', item.id, item.title, item.href)) return;
+        if (!paid && item.kind === 'internships' && !await app.apply('internship', item.id, item.title, item.href)) return;
         if (item.kind === 'events' && !await app.register(item.id, item.title, item.href)) return;
         if (item.kind !== 'courses') remove(item);
       }
@@ -254,7 +254,7 @@
       paying = false;
       render();
       get('cartStatus').textContent =
-        'اكتمل طلب ' + chosen.length + ' عناصر تجريبيًا دون خصم مبلغ.';
+        'اكتمل طلب ' + chosen.length + ' عناصر.';
       get('purchaseSuccess').focus();
     };
     if (amount === 0) {
@@ -269,13 +269,7 @@
       title: chosen.map((row) => row.title).join('، '),
       kind: 'عناصر سلتك المختارة',
       items: chosen.map((row) => ({ kind: row.kind, id: row.id })),
-      onConfirmed: () => {
-        for (const item of chosen) {
-          if (items().some((row) => row.key === item.key)) remove(item);
-        }
-        render();
-        get('cartStatus').textContent = 'تم تأكيد الدفع التجريبي عبر Stripe.';
-      }
+      onConfirmed: () => complete(true)
     });
   });
   function setTheme(theme) {

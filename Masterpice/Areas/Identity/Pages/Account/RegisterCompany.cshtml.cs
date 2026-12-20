@@ -19,16 +19,14 @@ public class RegisterCompanyModel : PageModel
     private const string CompanyRole = "Company";
     private readonly ApplicationDbContext _context;
     private readonly UserManager<IdentityUser> _users;
-    private readonly RoleManager<IdentityRole> _roles;
-    private readonly IEmailSender<IdentityUser> _emailSender;
+    private readonly IWebHostEnvironment _environment;
 
     public RegisterCompanyModel(ApplicationDbContext context, UserManager<IdentityUser> users,
-        RoleManager<IdentityRole> roles, IEmailSender<IdentityUser> emailSender)
+        IWebHostEnvironment environment)
     {
         _context = context;
         _users = users;
-        _roles = roles;
-        _emailSender = emailSender;
+        _environment = environment;
     }
 
     [BindProperty]
@@ -78,102 +76,41 @@ public class RegisterCompanyModel : PageModel
             return Page();
         }
 
-        if (!await EnsureCompanyRoleAsync())
+        var email = Input.Email.Trim();
+        var existing = await _users.FindByNameAsync(email);
+        if (existing != null)
         {
-            ModelState.AddModelError(string.Empty, "تعذّر تجهيز حساب الشركة حاليًا. حاول مرة ثانية.");
+            if (_environment.IsDevelopment() && !existing.EmailConfirmed &&
+                await _users.IsInRoleAsync(existing, "Company") &&
+                await _users.CheckPasswordAsync(existing, Input.Password))
+                return RedirectToPage("./RegisterConfirmation", new { email, returnUrl = Url.Content("~/saei/company/dashboard.html") });
+
+            ModelState.AddModelError("Input.Email", "هذا البريد مستخدم في حساب موجود.");
             return Page();
         }
 
-        var email = Input.Email.Trim();
-        var user = new IdentityUser { UserName = email, Email = email };
-        await using (var transaction = await _context.Database.BeginTransactionAsync())
+        var key = _users.NormalizeEmail(email)!;
+        if (!await _context.CompanyRegistrationRequests.AnyAsync(request => request.NormalizedEmail == key))
         {
-            IdentityResult created;
-            try
+            var candidate = new IdentityUser { Email = email, UserName = email };
+            foreach (var validator in _users.PasswordValidators)
             {
-                created = await _users.CreateAsync(user, Input.Password);
+                var result = await validator.ValidateAsync(_users, candidate, Input.Password);
+                foreach (var error in result.Errors) ModelState.AddModelError("Input.Password", error.Description);
             }
-            catch (DbUpdateException exception) when (IsDuplicateKey(exception))
+            if (!ModelState.IsValid) return Page();
+            _context.CompanyRegistrationRequests.Add(new CompanyRegistrationRequest
             {
-                ModelState.AddModelError("Input.Email", "هذا البريد مستخدم في حساب موجود.");
-                return Page();
-            }
-
-            if (!created.Succeeded)
-            {
-                foreach (var error in created.Errors)
-                {
-                    if (error.Code is "DuplicateUserName" or "DuplicateEmail")
-                    {
-                        ModelState.AddModelError("Input.Email", "هذا البريد مستخدم في حساب موجود.");
-                    }
-                    else if (error.Code.StartsWith("Password", StringComparison.Ordinal))
-                    {
-                        ModelState.AddModelError("Input.Password", error.Description);
-                    }
-                    else
-                    {
-                        ModelState.AddModelError(string.Empty, error.Description);
-                    }
-                }
-                return Page();
-            }
-
-            var assigned = await _users.AddToRoleAsync(user, CompanyRole);
-            if (!assigned.Succeeded)
-            {
-                ModelState.AddModelError(string.Empty, "تعذّر تجهيز حساب الشركة حاليًا. حاول مرة ثانية.");
-                return Page();
-            }
-
-            _context.Companies.Add(new Company
-            {
-                Name = Input.CompanyName.Trim(),
                 Email = email,
-                OwnerUserId = user.Id
+                NormalizedEmail = key,
+                CompanyName = Input.CompanyName.Trim(),
+                PasswordHash = _users.PasswordHasher.HashPassword(candidate, Input.Password),
+                RequestedAt = DateTime.UtcNow
             });
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+            try { await _context.SaveChangesAsync(); }
+            catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 2601 or 2627 }) { }
         }
-
-        var dashboard = Url.Content("~/saei/company/dashboard.html");
-        var theme = Request.Query["theme"].ToString();
-        if (theme is "light" or "dark")
-        {
-            dashboard = QueryHelpers.AddQueryString(dashboard, "theme", theme);
-        }
-
-        var returnUrl = Url.Action("Start", "SaeiAccess", new { area = "", next = dashboard });
-        var token = await _users.GenerateEmailConfirmationTokenAsync(user);
-        var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-        var confirmationLink = Url.Page("./ConfirmEmail", null, new { userId = user.Id, code, returnUrl }, Request.Scheme)!;
-        await _emailSender.SendConfirmationLinkAsync(user, email, HtmlEncoder.Default.Encode(confirmationLink));
-
-        return RedirectToPage("./RegisterConfirmation", new { email, returnUrl });
-    }
-
-    private async Task<bool> EnsureCompanyRoleAsync()
-    {
-        if (await _roles.RoleExistsAsync(CompanyRole))
-        {
-            return true;
-        }
-
-        var role = new IdentityRole(CompanyRole);
-        try
-        {
-            var added = await _roles.CreateAsync(role);
-            return added.Succeeded || await _roles.RoleExistsAsync(CompanyRole);
-        }
-        catch (DbUpdateException exception) when (IsDuplicateKey(exception))
-        {
-            _context.Entry(role).State = EntityState.Detached;
-            return await _roles.RoleExistsAsync(CompanyRole);
-        }
-    }
-
-    private static bool IsDuplicateKey(DbUpdateException exception)
-    {
-        return exception.InnerException is SqlException { Number: 2601 or 2627 };
+        TempData["CompanyRequestSent"] = true;
+        return RedirectToPage();
     }
 }

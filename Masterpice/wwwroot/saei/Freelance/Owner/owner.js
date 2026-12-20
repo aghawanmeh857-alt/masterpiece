@@ -6,9 +6,6 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
     accepted: 'مقبول',
     rejected: 'مرفوض'
   };
-  function createApplicants() {
-    return { records: [] };
-  }
   function localDateTime(value) {
     const date = new Date(value);
     if (!Number.isFinite(date.getTime())) return '';
@@ -41,9 +38,43 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
   $('projectApplicantsPanel').hidden = !project;
   $('year').textContent = new Date().getFullYear();
   if (project) {
-    const model = ((window.OfoqFrontend.ownerWorkspaces ||= {})[project.id] ||=
-      createApplicants(project));
+    const model = { records: [] };
     let selected = null;
+    const applicantsUrl = new URL('../../../checkout/project/' + encodeURIComponent(project.id) + '/applicants', location.href);
+    let applicants = [];
+    const rankingForm = $('rankApplicantsForm');
+    const rankingCount = $('rankApplicantCount');
+    const rankingButton = $('rankApplicantsButton');
+    const rankingStatus = $('applicantRankingStatus');
+    const applicantSearch = $('applicantSearch');
+    const applicantFilter = $('applicantFilter');
+    const applicantsToolbar = applicantSearch.closest('.applicants-toolbar');
+    let showAllApplicants = $('showAllApplicants');
+    if (!showAllApplicants) {
+      showAllApplicants = el('button', 'عرض كل المتقدّمين', 'btn btn-small-outline');
+      showAllApplicants.id = 'showAllApplicants';
+      showAllApplicants.type = 'button';
+      rankingForm.append(showAllApplicants);
+    }
+    let rankedApplicants = null;
+    const reviewStates = { pending: 'Pending', shortlist: 'Shortlist', accepted: 'Accepted', rejected: 'Rejected' };
+    async function fetchApplicants() {
+      const response = await fetch(applicantsUrl, { cache: 'no-store', redirect: 'error' });
+      if (!response.ok) throw new Error('تعذّر تحميل طلبات المشروع. حدّث الصفحة وحاول مجددًا.');
+      return response.json();
+    }
+    async function loadApplicants() {
+      try {
+        applicants = await fetchApplicants();
+        rankingCount.max = applicants.length;
+        rankingCount.disabled = applicants.length === 0;
+        rankingButton.disabled = applicants.length === 0;
+        if (applicants.length) rankingCount.value = Math.min(Number(rankingCount.value), applicants.length);
+        render();
+      } catch {
+        notice('تعذّر تحميل طلبات المشروع. حدّث الصفحة وحاول مجددًا.');
+      }
+    }
     function notice(text) {
       $('applicantStatus').textContent = text;
     }
@@ -55,21 +86,11 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       return b;
     }
     function render() {
-      const app = window.OfoqFrontend;
-      const statusKeys = {
-        'قيد المراجعة': 'pending',
-        'قائمة مختصرة': 'shortlist',
-        مقبول: 'accepted',
-        مرفوض: 'rejected'
-      };
-      const prior = new Map(model.records.map((row) => [row.id, row]));
-      model.records = app.applications
-        .filter((row) => row.kind === 'project' && String(row.id) === String(project.id))
-        .map((row) => ({
-          ...prior.get(row.applicationId),
-          id: row.applicationId,
+      const statusKeys = { Pending: "pending", Shortlist: "shortlist", Accepted: "accepted", Rejected: "rejected" };
+      model.records = applicants.map(row => ({
+          id: String(row.applicationId),
           application: row,
-          name: row.name,
+          name: row.name || "متقدم للمشروع",
           specialty: row.role || 'متقدم للمشروع',
           experience: row.experience || '',
           message: row.message || 'لم يرفق رسالة.',
@@ -80,19 +101,31 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
             .split(',')
             .filter(Boolean),
           status: statusKeys[row.status] || 'pending',
-          meeting: prior.get(row.applicationId)?.meeting || null,
-          messages: prior.get(row.applicationId)?.messages || []
+          proposedMeeting: row.proposedInterviewAt,
+          meeting: row.interviewAt && row.interviewUrl && row.status !== "Rejected" ? {
+            provider: row.interviewProvider, date: row.interviewAt,
+            url: row.interviewUrl, page: row.interviewUrl
+          } : null
         }));
-      const query = $('applicantSearch').value.trim().toLowerCase(),
-        status = $('applicantFilter').value;
-      const records = model.records.filter(
-        (r) =>
-          (!status || r.status === status) &&
-          (r.name + ' ' + r.specialty + ' ' + r.skills.join(' ')).toLowerCase().includes(query)
-      );
+      const query = applicantSearch.value.trim().toLowerCase();
+      const status = applicantFilter.value;
+      const recordsById = new Map(model.records.map((record) => [record.id, record]));
+      const visible = rankedApplicants
+        ? rankedApplicants.map((result, index) => ({
+            record: recordsById.get(String(result.applicationId)), result, position: index + 1
+          })).filter(({ record }) => record)
+        : model.records.filter((record) =>
+            (!status || record.status === status) &&
+            (record.name + ' ' + record.specialty + ' ' + record.skills.join(' ')).toLowerCase().includes(query)
+          ).map((record) => ({ record }));
+      const hasRanking = rankedApplicants !== null;
+      applicantsToolbar.hidden = hasRanking;
+      applicantsToolbar.style.display = hasRanking ? 'none' : '';
+      showAllApplicants.hidden = !hasRanking;
+      showAllApplicants.style.display = hasRanking ? '' : 'none';
       $('applicantCount').textContent = model.records.length + ' متقدمين';
       $('applicantList').replaceChildren(
-        ...records.map((r) => {
+        ...visible.map(({ record: r, result, position }) => {
           const card = el('article', undefined, 'applicant-card'),
             heading = el('div', undefined, 'applicant-heading'),
             info = el('div'),
@@ -106,10 +139,29 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
             info,
             el('span', statuses[r.status], 'candidate-state ' + r.status)
           );
-          card.append(heading, el('p', r.message, 'candidate-message'));
+          card.append(heading);
+          if (result) {
+            const assessment = el('div', undefined, 'applicant-ranking-result');
+            const title = el('div', undefined, 'applicant-ranking-result-title');
+            title.append(el('strong', 'الترتيب ' + position), el('span', result.score + ' / 100', 'candidate-state'));
+            assessment.append(title, el('p', result.reason));
+            if (result.evidence) {
+              const excerpt = el('blockquote', result.evidence);
+              excerpt.dir = 'auto';
+              assessment.append(excerpt);
+            }
+            card.append(assessment);
+          }
+          card.append(el('p', r.message, 'candidate-message'));
           const tags = el('div', undefined, 'candidate-skills');
           r.skills.forEach((skill) => tags.append(el('span', skill)));
           card.append(tags, el('p', '$' + r.price + ' · ' + r.weeks + ' أسبوع', 'candidate-offer'));
+          if (r.proposedMeeting && r.status !== "rejected") {
+            const preferred = new Intl.DateTimeFormat('ar-JO', {
+              dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman'
+            }).format(new Date(r.proposedMeeting));
+            card.append(el('p', 'موعد اقترحه المتقدّم · ' + preferred, 'meeting-card'));
+          }
           if (r.meeting) {
             const meeting = el('div', undefined, 'meeting-card');
             meeting.append(
@@ -125,7 +177,11 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
               )
             );
             const join = el('a', 'فتح المقابلة ↗', 'details-link');
-            join.href = window.siteThemeUrl(r.meeting.page);
+            join.href = r.meeting.provider === 'zoom' ? r.meeting.page : window.siteThemeUrl(r.meeting.page);
+            if (r.meeting.provider === 'zoom') {
+              join.target = '_blank';
+              join.rel = 'noopener noreferrer';
+            }
             meeting.append(join, button('نسخ رابط المقابلة', 'copy', r));
             card.append(meeting);
           }
@@ -144,22 +200,103 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
             b.disabled = r.status === value;
             actions.append(b);
           }
-          if (r.status === 'rejected') actions.append(button('إعادة للمراجعة', 'pending', r));
+          if (r.status === 'rejected' || r.status === 'accepted')
+            actions.append(button('إعادة للمراجعة', 'pending', r));
           if (r.status === 'rejected')
             actions.querySelector('[data-action="meeting"]').disabled = true;
           card.append(actions);
           return card;
         })
       );
-      if (!records.length) $('applicantList').append(el('p', 'لا توجد طلبات مطابقة.', 'demo-note'));
+      if (!visible.length) {
+        const message = rankedApplicants ? 'لا توجد سير قابلة للترتيب.' : 'لا توجد طلبات مطابقة.';
+        $('applicantList').append(el('p', message, 'demo-note'));
+      }
     }
-    $('applicantSearch').addEventListener('input', render);
-    $('applicantFilter').addEventListener('change', render);
-    function renderMessages() {
-      const r = model.records.find((item) => item.id === selected);
-      $('candidateMessages').replaceChildren(
-        ...r.messages.map((text) => el('p', text, 'detail-comment'))
-      );
+    async function showRanking(data, count) {
+      const results = data.applicants.slice(0, count);
+      const currentIds = new Set(applicants.map((record) => record.applicationId));
+      if (data.total !== applicants.length || results.some((result) => !currentIds.has(result.applicationId))) {
+        const latest = await fetchApplicants();
+        const latestIds = new Set(latest.map((record) => record.applicationId));
+        if (results.some((result) => !latestIds.has(result.applicationId)))
+          throw new Error('تغيّرت طلبات المشروع أثناء التحليل. أعد الترتيب لعرض النتائج الحالية.');
+        applicants = latest;
+        rankingCount.max = latest.length;
+      }
+      rankedApplicants = results;
+      render();
+      const outside = data.analyzed - results.length;
+      const summary = ['تم عرض ' + results.length + ' من أصل ' + data.total + ' طلبًا.'];
+      if (outside > 0) summary.push('تم إخفاء ' + outside + ' طلبات خارج العدد المطلوب.');
+      if (data.unreadable.length) summary.push('تعذّرت قراءة ' + data.unreadable.length + ' سير ذاتية.');
+      rankingStatus.textContent = summary.join(' ');
+      rankingCount.value = Math.min(count, applicants.length);
+    }
+    rankingForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (rankingButton.disabled || !rankingForm.reportValidity()) return;
+      const count = Number(rankingCount.value);
+      rankingButton.disabled = true;
+      rankingCount.disabled = true;
+      showAllApplicants.disabled = true;
+      rankingForm.setAttribute('aria-busy', 'true');
+      rankingStatus.textContent = 'جاري قراءة السير ومقارنتها بمتطلبات المشروع…';
+      try {
+        const response = await fetch(applicantsUrl.href + '/rank', {
+          method: 'POST', redirect: 'error',
+          headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
+          body: JSON.stringify({ count })
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data) throw new Error(data?.error || 'تعذّر تحليل السير. حاول مجددًا.');
+        await showRanking(data, count);
+      } catch (error) {
+        rankingStatus.textContent = error.message || 'تعذّر تحليل السير. حاول مجددًا.';
+      } finally {
+        rankingForm.removeAttribute('aria-busy');
+        rankingCount.disabled = false;
+        rankingButton.disabled = false;
+        showAllApplicants.disabled = false;
+      }
+    });
+    showAllApplicants.addEventListener('click', () => {
+      rankedApplicants = null;
+      rankingStatus.textContent = '';
+      applicantSearch.value = '';
+      applicantFilter.value = '';
+      render();
+      applicantSearch.focus();
+    });
+    applicantSearch.addEventListener('input', render);
+    applicantFilter.addEventListener('change', render);
+    async function reviewApplicant(record, status) {
+      const response = await fetch(applicantsUrl.href + '/' + record.id, {
+        method: 'POST', redirect: 'error',
+        headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
+        body: JSON.stringify({ status: reviewStates[status] })
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
+      }
+      record.application.status = reviewStates[status];
+      render();
+      notice('تم تحديث حالة الطلب: ' + statuses[status]);
+    }
+    function openInterview(record) {
+      selected = record.id;
+      const form = $('meetingForm');
+      form.reset();
+      $('meetingError').textContent = '';
+      $('meetingCandidate').textContent = 'مقابلة ' + record.name;
+      form.elements.namedItem('date').value = record.proposedMeeting
+        ? localDateTime(record.proposedMeeting)
+        : record.meeting ? localDateTime(record.meeting.date) : '';
+      form.elements.namedItem('provider').value = record.meeting?.provider || 'jitsi';
+      form.elements.namedItem('url').value = record.meeting?.provider === 'zoom' ? record.meeting.url : '';
+      providerFields();
+      $('meetingDialog').showModal();
     }
     document.addEventListener('click', async (event) => {
       const b = event.target.closest('button');
@@ -167,17 +304,16 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       if (b.dataset.close) $(b.dataset.close).close();
       if (!b.dataset.applicant) return;
       const r = model.records.find((item) => item.id === b.dataset.applicant);
+      if (!r) return;
       selected = r.id;
       if (statuses[b.dataset.action]) {
-        window.OfoqFrontend.reviewApplication(
-          r.application.applicationId,
-          b.dataset.action === 'pending' ? 'قيد المراجعة' : statuses[b.dataset.action],
-          'project',
-          project.id
-        );
-        r.status = b.dataset.action;
-        render();
-        notice('تم تحديث حالة الطلب: ' + statuses[r.status]);
+        b.disabled = true;
+        try {
+          await reviewApplicant(r, b.dataset.action);
+        } catch (error) {
+          notice(error.message || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
+          b.disabled = false;
+        }
       }
       if (b.dataset.action === 'copy' && r.meeting) {
         try {
@@ -193,7 +329,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
           r.specialty + ' · ' + r.experience + ' · ' + r.skills.join('، ');
         $('candidatePortfolio').replaceChildren();
         for (const [title, url] of [
-          ['السيرة الذاتية', r.application.resume?.url],
+          ['السيرة الذاتية', (/^[/]application-documents[/][a-f0-9]{32}[.](pdf|docx?)$/.test(r.application.resumeUrl || '') ? r.application.resumeUrl : '')],
           ['معرض الأعمال', r.application.portfolioUrl]
         ]) {
           if (!url) continue;
@@ -211,24 +347,11 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
         $('candidateProfile').showModal();
       }
       if (b.dataset.action === 'message') {
-        $('messageRecipient').textContent = 'مراسلة ' + r.name;
-        $('privateMessageForm').reset();
-        $('privateMessageStatus').textContent = '';
-        renderMessages();
-        $('privateMessageDialog').showModal();
+        const messages = new URL('../../Account/Messages/messages.html', location.href);
+        messages.searchParams.set('recipient', r.application.recipientId);
+        app.navigate(messages.href);
       }
-      if (b.dataset.action === 'meeting') {
-        const form = $('meetingForm');
-        form.reset();
-        $('meetingError').textContent = '';
-        $('meetingCandidate').textContent = 'مقابلة ' + r.name;
-        for (const key of ['provider', 'date', 'url'])
-          form.elements.namedItem(key).value =
-            (key === 'date' && r.meeting ? localDateTime(r.meeting.date) : r.meeting?.[key]) ||
-            (key === 'provider' ? 'jitsi' : '');
-        providerFields();
-        $('meetingDialog').showModal();
-      }
+      if (b.dataset.action === 'meeting') openInterview(r);
     });
     function providerFields() {
       const zoom = $('meetingForm').elements.provider.value === 'zoom';
@@ -237,21 +360,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
     }
     $('meetingForm').elements.provider.addEventListener('change', providerFields);
     $('meetingForm').addEventListener('input', () => ($('meetingError').textContent = ''));
-    $('privateMessageForm').addEventListener('submit', (event) => {
-      event.preventDefault();
-      const field = $('privateMessageText');
-      field.value = field.value.trim();
-      field.setCustomValidity(field.value ? '' : 'اكتب رسالة أولًا.');
-      if (!event.currentTarget.reportValidity()) return;
-      model.records.find((item) => item.id === selected).messages.push(field.value);
-      field.value = '';
-      renderMessages();
-      $('privateMessageStatus').textContent = 'أُضيفت الرسالة خلال هذه الزيارة.';
-    });
-    $('privateMessageText').addEventListener('input', (event) =>
-      event.target.setCustomValidity('')
-    );
-    $('meetingForm').addEventListener('submit', (event) => {
+    $('meetingForm').addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       if (!form.reportValidity()) return;
@@ -260,26 +369,43 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
         $('meetingError').textContent = 'اختر موعدًا في المستقبل.';
         return;
       }
-      const record = model.records.find((item) => item.id === selected),
-        provider = form.elements.provider.value;
-      const target = new URL('../../Meeting/meeting.html', location.href);
-      target.searchParams.set('room', 'OfoqInterview-' + crypto.randomUUID().replaceAll('-', ''));
-      let page = target.href;
-      if (provider === 'zoom') {
-        try {
-          const url = new URL(form.elements.url.value);
-          if (url.protocol !== 'https:' || !/(^|\.)zoom\.us$/.test(url.hostname)) throw Error();
-          page = url.href;
-        } catch {
-          $('meetingError').textContent = 'أدخل رابط HTTPS صالحًا من Zoom.';
-          return;
-        }
+      const record = model.records.find(item => item.id === selected);
+      const submit = form.querySelector('button[type=submit]');
+      if (!record || submit.disabled) return;
+      submit.disabled = true;
+      try {
+        const response = await fetch(applicantsUrl.href + '/' + record.id + '/interview', {
+          method: 'POST', redirect: 'error',
+          headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
+          body: JSON.stringify({
+            provider: form.elements.provider.value, date: when.toISOString(), url: form.elements.url.value
+          })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(result?.error || 'تعذّر حفظ موعد المقابلة.');
+        Object.assign(record.application, result);
+        $('meetingDialog').close();
+        render();
+        notice('تم حفظ المقابلة وظهر الموعد في طلبات المتقدّم.');
+      } catch (error) {
+        $('meetingError').textContent = error.message || 'تعذّر حفظ موعد المقابلة.';
+      } finally {
+        submit.disabled = false;
       }
-      record.meeting = { provider, date: when.toISOString(), url: form.elements.url.value, page };
-      $('meetingDialog').close();
-      render();
-      notice('تم تحديد موعد المقابلة خلال هذه الزيارة.');
     });
+    import(new URL('owner-assistant.js?v=voice-1', location.href).href).then(({ mountOwnerAssistant }) => {
+      function findRecord(id) {
+        const record = model.records.find((item) => item.id === String(id));
+        if (!record) throw new Error('طلب التقديم غير ظاهر. حدّث الصفحة وحاول مجددًا.');
+        return record;
+      }
+      mountOwnerAssistant({ app, project, actions: {
+        rank: showRanking,
+        shortlist: (id) => reviewApplicant(findRecord(id), 'shortlist'),
+        schedule: (id) => openInterview(findRecord(id))
+      } });
+    }).catch(() => {});
     render();
+    loadApplicants();
   }
 })();

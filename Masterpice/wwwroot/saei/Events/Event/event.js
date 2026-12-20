@@ -80,6 +80,7 @@ const pageData = {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
     get('detailDescription').textContent = record.description;
+    window.OfoqPublishing.appendCover(get('detailDescription'), record);
     get('detailDescription').insertAdjacentHTML(
       'afterend',
       window.OfoqPublishers.card(window.OfoqPublishers.forRecord(kind, record))
@@ -164,10 +165,34 @@ const pageData = {
         addFact('الوقت', record.eventTime);
         addFact('المكان', record.venue);
         get('tasksTitle').textContent = 'برنامج الفعالية';
-        get('previewFormTitle').textContent = 'معاينة التسجيل بالفعالية';
+        get('previewFormTitle').textContent = 'التسجيل في الفعالية';
         get('messageField').hidden = true;
         get('previewMessage').required = false;
       }
+    }
+  }
+
+  function showEventLinks(ticket) {
+    for (const [value, title] of [[ticket.meetingUrl, 'افتح رابط الفعالية'], [ticket.detailsPdfUrl, 'ملف الفعالية']]) {
+      if (!value) continue;
+      const url = new URL(value, location.origin);
+      if (!['http:', 'https:'].includes(url.protocol)) continue;
+      const link = document.createElement('a');
+      link.className = 'btn btn-orange';
+      link.href = url.href;
+      link.textContent = title;
+      get('previewForm').after(link);
+    }
+  }
+
+  async function showFreeTicket() {
+    get('previewForm').hidden = true;
+    get('previewSuccess').hidden = false;
+    try {
+      const ticket = await OfoqPayment.access('events', record.id);
+      if (ticket.granted) showEventLinks(ticket);
+    } catch {
+      get('previewSuccess').querySelector('p').textContent = 'تم التسجيل. حدّث الصفحة لتحميل تفاصيل اللقاء.';
     }
   }
 
@@ -192,17 +217,8 @@ const pageData = {
         const ticket = await OfoqPayment.access('events', record.id);
         if (!ticket.granted || button.hidden) return;
         button.hidden = true;
-        get('previewFormTitle').textContent = 'تذكرتك التجريبية مؤكدة';
-        for (const [value, title] of [[ticket.meetingUrl, 'افتح رابط الفعالية'], [ticket.detailsPdfUrl, 'ملف الفعالية']]) {
-          if (!value) continue;
-          const url = new URL(value, location.origin);
-          if (!['http:', 'https:'].includes(url.protocol)) continue;
-          const link = document.createElement('a');
-          link.className = 'btn btn-orange';
-          link.href = url.href;
-          link.textContent = title;
-          form.after(link);
-        }
+        get('previewFormTitle').textContent = 'تم تأكيد تذكرتك';
+        showEventLinks(ticket);
         removeEventListener('saei:checkout-confirmed', refreshTicket);
       } catch {}
     }
@@ -211,6 +227,8 @@ const pageData = {
     addEventListener('saei:checkout-confirmed', refreshTicket);
   }
 
+  const saved = window.OfoqFrontend.registrations.some(row => String(row.id) === String(record?.id));
+  if (saved && !record.reward) showFreeTicket();
   get('previewForm').addEventListener('input', (event) => event.target.setCustomValidity(''));
   get('previewForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -221,19 +239,9 @@ const pageData = {
     if (!record || record.reward > 0 || !form.reportValidity()) return;
     if (!await window.OfoqFrontend.register(record.id, record.title, location.href)) return;
     form.reset();
-    form.hidden = true;
-    get('previewSuccess').querySelector('h3') &&
-      (get('previewSuccess').querySelector('h3').textContent = 'تم التسجيل');
-    get('previewSuccess').querySelector('p') &&
-      (get('previewSuccess').querySelector('p').textContent =
-        'يمكنك متابعة نشاطك من لوحة المتابعة خلال هذه الزيارة.');
-    get('previewSuccess').hidden = false;
+    await showFreeTicket();
     get('previewSuccess').focus();
   });
 
-  get('previewAgain').addEventListener('click', () => {
-    get('previewSuccess').hidden = true;
-    get('previewForm').hidden = false;
-    get('previewName').focus();
-  });
+
 })();

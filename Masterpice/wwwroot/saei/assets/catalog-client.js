@@ -19,7 +19,7 @@
     const common = {
       id: String(item.id), persisted: true, title: item.title || '', description: item.description || '',
       category: categories[item.category] || item.category || 'career', company: item.company || '',
-      date: date(item.createdAt), deadline: date(item.deadline), details: [],
+      date: date(item.createdAt), deadline: date(item.deadline), details: split(item.publisherDetails, /\r?\n/),
       requirements: split(item.requirements, /\r?\n/), skills: split(item.skills, /[,،\n]/),
       coverImage: link(item.imageUrl), pdf: link(item.detailsPdfUrl),
       status: (item.status || 'Published').toLowerCase(), symbol: '↗'
@@ -38,7 +38,7 @@
       return {
         ...common, budget: item.budget || 0, rawCategory: item.category,
         weeks: item.durationDays ? Math.ceil(item.durationDays / 7) : 0,
-        publisherName: item.ownerName || 'صاحب المشروع', isOwner: item.isOwner,
+        publisherName: item.ownerName || 'صاحب المشروع', isOwner: item.isOwner, isFollowed: item.isFollowed === true,
         type: item.projectType || 'fixed', icon: 'code', color: 'orange'
       };
     }
@@ -73,7 +73,16 @@
       const result = await request(root, mine ? 'Mine' : 'Index', { signal: AbortSignal.timeout(6000) }, kind);
       return result.map((item) => row(kind, item));
     },
-    post(root, action, payload, token) {
+    post(root, action, payload, token, files) {
+      if (files && (files.coverImage || files.removeCover || files.publicationPdf || files.removePdf)) {
+        const form = new FormData();
+        form.set('payload', JSON.stringify(payload));
+        if (files.coverImage) form.set('coverImage', files.coverImage);
+        if (files.removeCover) form.set('removeCover', 'true');
+        if (files.publicationPdf) form.set('publicationPdf', files.publicationPdf);
+        if (files.removePdf) form.set('removePdf', 'true');
+        return request(root, action, { method: 'POST', headers: { RequestVerificationToken: token || '' }, body: form });
+      }
       return request(root, action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', RequestVerificationToken: token || '' },

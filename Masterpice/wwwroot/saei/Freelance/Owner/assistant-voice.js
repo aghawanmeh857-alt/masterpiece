@@ -1,0 +1,137 @@
+export function addAssistantVoice({ form, input, submit, dialog }) {
+  const status = document.createElement('p');
+  status.className = 'saei-dialog-status saei-voice-status';
+  status.setAttribute('role', 'status');
+  form.append(status);
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'saei-quiet-button saei-voice-button';
+  button.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-3 0h6"/></svg>';
+  button.title = 'احكِ مع مُرشد. قد يستخدم المتصفح خدمة خارجية لتحويل كلامك إلى نص.';
+  function setListening(active) {
+    button.setAttribute('aria-label', active ? 'إيقاف الاستماع' : 'احكِ مع مُرشد');
+    button.setAttribute('aria-pressed', String(active));
+  }
+  setListening(false);
+  form.insertBefore(button, submit);
+
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const synthesis = window.speechSynthesis;
+  let listening = null;
+  let utterance = null;
+
+  function stopSpeaking() {
+    if (utterance) synthesis.cancel();
+    utterance = null;
+  }
+
+  function speak(text) {
+    if (!text || !dialog.open || !synthesis || !window.SpeechSynthesisUtterance) return;
+    stopSpeaking();
+    const reply = new window.SpeechSynthesisUtterance(text);
+    reply.lang = 'ar-JO';
+    const arabic = synthesis.getVoices().filter(voice => /^ar\b/i.test(voice.lang));
+    const voice = arabic.find(item => item.localService && item.lang.toLowerCase() === 'ar-jo') ||
+      arabic.find(item => item.localService) || arabic[0];
+    if (voice) {
+      reply.voice = voice;
+      reply.lang = voice.lang;
+    }
+    reply.rate = 0.95;
+    reply.onend = () => {
+      if (utterance === reply) utterance = null;
+    };
+    reply.onerror = (event) => {
+      if (utterance !== reply) return;
+      utterance = null;
+      if (event.error !== 'canceled' && event.error !== 'interrupted')
+        status.textContent = 'الصوت غير متاح الآن. بتقدر تقرأ الرد بالمحادثة.';
+    };
+    utterance = reply;
+    synthesis.speak(reply);
+  }
+
+  button.addEventListener('click', () => {
+    if (!Recognition) {
+      status.textContent = 'الإملاء الصوتي غير متاح في هذا المتصفح. اكتب سؤالك بالمحادثة.';
+      return;
+    }
+    if (listening) {
+      listening.stop();
+      return;
+    }
+    if (submit.disabled) return;
+    stopSpeaking();
+    const recognition = new Recognition();
+    recognition.lang = 'ar-JO';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      if (!dialog.open || listening !== recognition || submit.disabled) return;
+      const text = event.results[event.resultIndex]?.[0]?.transcript?.trim();
+      if (!text) return;
+      input.value = [...text].slice(0, 400).join('');
+      status.textContent = '';
+      form.requestSubmit();
+    };
+    recognition.onerror = (event) => {
+      if (listening !== recognition || event.error === 'aborted') return;
+      status.textContent = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+        ? 'الميكروفون غير متاح. اسمح باستخدامه من المتصفح أو اكتب سؤالك.'
+        : 'تعذّر تحويل الصوت إلى نص. جرّب مرة ثانية أو اكتب سؤالك.';
+    };
+    recognition.onend = () => {
+      if (listening !== recognition) return;
+      listening = null;
+      setListening(false);
+      if (status.dataset.listening === 'true') {
+        if (status.textContent === 'عم بسمعك…') status.textContent = '';
+        delete status.dataset.listening;
+      }
+    };
+    try {
+      listening = recognition;
+      recognition.start();
+      setListening(true);
+      status.dataset.listening = 'true';
+      status.textContent = 'عم بسمعك…';
+    } catch {
+      listening = null;
+      status.textContent = 'تعذّر تشغيل الميكروفون. اكتب سؤالك بالمحادثة.';
+    }
+  });
+
+  dialog.addEventListener('close', () => {
+    if (listening) {
+      const current = listening;
+      listening = null;
+      current.abort();
+    }
+    setListening(false);
+    status.textContent = '';
+    delete status.dataset.listening;
+    stopSpeaking();
+  });
+
+  return {
+    prepareRequest() {
+      if (listening) listening.abort();
+      status.textContent = '';
+      stopSpeaking();
+    },
+    renderReply(entry, text) {
+      if (!synthesis || !window.SpeechSynthesisUtterance || !text) return;
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'saei-quiet-button saei-play-reply';
+      const label = document.createElement('span');
+      label.textContent = 'اسمع الرد';
+      play.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
+      play.append(label);
+      play.addEventListener('click', () => speak(text));
+      entry.append(play);
+      speak(text);
+    }
+  };
+}

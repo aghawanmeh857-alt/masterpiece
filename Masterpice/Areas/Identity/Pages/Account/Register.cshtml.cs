@@ -39,6 +39,9 @@ public class RegisterModel : PageModel
         [StringLength(120, ErrorMessage = "الاسم لازم يكون 120 حرف أو أقل.")]
         public string FullName { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "أدخل اسم المستخدم.")]
+        public string Username { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "أدخل البريد الإلكتروني.")]
         [EmailAddress(ErrorMessage = "أدخل بريدًا إلكترونيًا صالحًا.")]
         [StringLength(256, ErrorMessage = "البريد الإلكتروني طويل جدًا.")]
@@ -67,6 +70,13 @@ public class RegisterModel : PageModel
             return Page();
         }
 
+        var username = MemberHandles.Normalize(Input.Username);
+        if (!MemberHandles.IsValid(username))
+        {
+            ModelState.AddModelError("Input.Username", MemberHandles.InvalidMessage);
+            return Page();
+        }
+
         var destination = Url.IsLocalUrl(returnUrl)
             ? returnUrl!
             : Url.Action("Start", "SaeiAccess", new { area = "" })!;
@@ -75,6 +85,19 @@ public class RegisterModel : PageModel
 
         await using (var transaction = await _context.Database.BeginTransactionAsync())
         {
+            var cancellation = HttpContext.RequestAborted;
+            if (!await MemberHandles.TryLock(_context, cancellation))
+            {
+                ModelState.AddModelError(string.Empty, "التسجيل مشغول حاليًا. حاول مرة ثانية.");
+                return Page();
+            }
+
+            if (await MemberHandles.IsTaken(_context, username, null, cancellation))
+            {
+                ModelState.AddModelError("Input.Username", MemberHandles.TakenMessage);
+                return Page();
+            }
+
             IdentityResult created;
             try
             {
@@ -108,7 +131,7 @@ public class RegisterModel : PageModel
             }
 
             var name = new Claim(SaeiPageAccess.DisplayNameClaim, Input.FullName.Trim());
-            var nameSaved = await _users.AddClaimAsync(user, name);
+            var nameSaved = await _users.AddClaimsAsync(user, [name, new Claim(MemberHandles.ClaimType, username)]);
             if (!nameSaved.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, "تعذّر حفظ الحساب حاليًا. حاول مرة ثانية.");

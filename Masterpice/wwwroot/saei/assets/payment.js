@@ -7,25 +7,25 @@
   dialog.setAttribute('aria-describedby', 'paymentNotice');
   dialog.innerHTML = `
     <div class="payment-heading">
-      <h2 id="paymentTitle">إتمام الدفع التجريبي عبر Stripe</h2>
+      <h2 id="paymentTitle">إتمام الدفع عبر PayPal</h2>
       <button class="payment-close" type="button" aria-label="إغلاق نافذة الدفع">×</button>
     </div>
     <div class="payment-summary">
       <div><span id="paymentKind"></span><h3 id="paymentItem"></h3></div>
       <div class="payment-total"><span>إجمالي الطلب</span><strong id="paymentAmount">—</strong></div>
     </div>
-    <p id="paymentNotice" class="payment-notice">بتفتح صفحة Stripe في تبويب منفصل. استخدم بطاقة الاختبار بدون خصم أي مبلغ.</p>
+    <p id="paymentNotice" class="payment-notice">الدفع عبر PayPal Sandbox تجريبي. لن يُخصم مبلغ حقيقي.</p>
     <p id="paymentStatus" class="payment-status" role="status" hidden></p>
     <div class="payment-actions">
-      <a class="payment-continue" id="stripeCheckoutLink" target="_blank" rel="noopener noreferrer" hidden>افتح Stripe</a>
-      <button class="payment-continue" type="button" disabled>جهّز صفحة Stripe</button>
+      <a class="payment-continue" id="paypalCheckoutLink" target="_blank" rel="noopener noreferrer" hidden>افتح PayPal</a>
+      <button class="payment-continue" type="button" disabled>PayPal</button>
       <button class="payment-cancel" type="button">إغلاق</button>
     </div>`;
   document.body.append(dialog);
 
   const get = (id) => dialog.querySelector('#' + id);
   const submit = dialog.querySelector('button.payment-continue');
-  const stripeLink = get('stripeCheckoutLink');
+  const paypalLink = get('paypalCheckoutLink');
   let active;
 
   function showStatus(message) {
@@ -43,8 +43,8 @@
     }).format(value);
   }
 
-  async function request(action, body) {
-    const options = { cache: 'no-store', headers: { Accept: 'application/json' } };
+  async function request(action, body, keepalive = false) {
+    const options = { cache: 'no-store', keepalive, headers: { Accept: 'application/json' } };
     if (body) {
       options.method = 'POST';
       options.headers['Content-Type'] = 'application/json';
@@ -64,14 +64,14 @@
     current.totals = null;
     current.submitted = false;
     current.orderId = null;
-    stripeLink.hidden = true;
-    stripeLink.removeAttribute('href');
+    paypalLink.hidden = true;
+    paypalLink.removeAttribute('href');
     get('paymentAmount').textContent = '—';
-    submit.textContent = 'جهّز صفحة Stripe';
+    submit.textContent = 'PayPal';
     submit.disabled = true;
     showStatus('جارٍ التأكد من السعر…');
     try {
-      const totals = await request('stripe/quote', { items: current.items });
+      const totals = await request('paypal/quote', { items: current.items });
       if (active !== current || !dialog.open) return;
       current.totals = totals;
       showTotals(totals);
@@ -92,47 +92,96 @@
     await quote(current);
   }
 
+
   window.OfoqPayment = {
     open,
     courseContent: (id) => request("course/" + encodeURIComponent(id)),
+    courseProgress: id => request("course/" + encodeURIComponent(id) + "/progress"),
+    saveCourseProgress: (id, lessonId, change) =>
+      request("course/" + encodeURIComponent(id) + "/progress/" + encodeURIComponent(lessonId), change, true),
     access: (kind, id) => request("access/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id)),
     applyForTraining: (id, details) => request("training/" + encodeURIComponent(id) + "/apply", details)
   };
 
+  // A browser returning from PayPal only triggers a check. The server verifies the capture.
+  function checkOnReturn() {
+    if (active?.submitted && dialog.open && !document.hidden && !submit.disabled) submit.click();
+  }
+  window.addEventListener('focus', checkOnReturn);
+  document.addEventListener('visibilitychange', checkOnReturn);
+
+  function scheduleCheck(current) {
+    clearTimeout(current.timer);
+    if (Date.now() >= current.deadline) return;
+    current.timer = setTimeout(() => {
+      if (active === current && dialog.open && !submit.disabled) submit.click();
+    }, current.delay);
+    current.delay = Math.min(current.delay * 1.5, 30000);
+  }
+
   submit.addEventListener('click', async () => {
     const current = active;
     if (!current?.totals || submit.disabled) return;
+    clearTimeout(current.timer);
+    const checkoutTab = current.submitted ? null : window.open('about:blank', '_blank');
+    if (checkoutTab) checkoutTab.opener = null;
     submit.disabled = true;
     showStatus(current.submitted ? 'جارٍ الاستعلام…' : 'جارٍ إرسال الطلب…');
 
     try {
       const result = current.submitted
-        ? await request('stripe/verify/' + current.orderId, {})
-        : await request('stripe/start', { items: current.items, ...current.totals });
-      if (active !== current || !dialog.open) return;
+        ? await request('paypal/verify/' + current.orderId, {})
+        : await request('paypal/start', { items: current.items, ...current.totals });
+      if (active !== current || !dialog.open) {
+        checkoutTab?.close();
+        return;
+      }
+      if (!current.submitted) {
+        current.deadline = Date.now() + 15 * 60 * 1000;
+        current.delay = 4000;
+      }
       current.orderId = result.orderId;
       current.submitted = true;
       if (result.checkoutUrl) {
-        stripeLink.href = result.checkoutUrl;
-        stripeLink.hidden = false;
+        paypalLink.href = result.checkoutUrl;
+        paypalLink.hidden = false;
+        if (checkoutTab && !checkoutTab.closed) checkoutTab.location.replace(result.checkoutUrl);
+      } else {
+        checkoutTab?.close();
       }
       if (result.confirmed) {
-        showStatus('تم تأكيد الطلب التجريبي رقم ' + result.orderId + '.');
-        submit.textContent = 'تم تأكيد الدفع التجريبي';
-        stripeLink.hidden = true;
-        console.info('Stripe sandbox confirmed. Order:', result.orderId);
-        window.dispatchEvent(new Event('saei:checkout-confirmed'));
-        current.onConfirmed?.();
+        showStatus('تم تأكيد الطلب رقم ' + result.orderId + '.');
+        submit.textContent = 'تم تأكيد الدفع';
+        paypalLink.hidden = true;
+        console.info('PayPal Sandbox confirmed. Order:', result.orderId);
+        current.submitted = false;
+        dialog.close();
+        window.dispatchEvent(new CustomEvent('saei:checkout-confirmed', { detail: current.items }));
+        current.onConfirmed?.('PayPal');
+        if (!current.onConfirmed && current.items.length === 1) {
+          const { kind, id } = current.items[0];
+          const routes = {
+            courses: 'Academy/Course/course.html',
+            events: 'Events/Event/event.html',
+            internships: 'Internships/Internship/internship.html'
+          };
+          const target = new URL('../saei/' + routes[kind], checkoutUrl);
+          target.searchParams.set('id', id);
+          if (location.pathname !== target.pathname || new URLSearchParams(location.search).get('id') !== String(id))
+            location.assign(target.href);
+        }
         return;
       }
-      showStatus('الطلب رقم ' + result.orderId + ' بانتظار التأكيد. بعد الدفع ارجع واضغط التحقق.');
+      showStatus('الطلب رقم ' + result.orderId + ' بانتظار التأكيد. سيفتح المحتوى تلقائيًا بعد تأكيد الدفع.');
     } catch (error) {
+      checkoutTab?.close();
       if (active !== current || !dialog.open) return;
       showStatus(error.message + (current.orderId ? ' رقم الطلب ' + current.orderId + '.' : ''));
     }
 
     submit.textContent = current.submitted ? 'التحقق من الدفع' : 'إعادة المحاولة';
     submit.disabled = false;
+    if (current.submitted) scheduleCheck(current);
   });
 
   document.addEventListener('click', (event) => {
@@ -159,6 +208,7 @@
     button.addEventListener('click', () => dialog.close());
   }
   dialog.addEventListener('close', () => {
+    clearTimeout(active?.timer);
     const opener = active?.opener;
     active = null;
     if (opener?.isConnected && opener.getClientRects().length) opener.focus();

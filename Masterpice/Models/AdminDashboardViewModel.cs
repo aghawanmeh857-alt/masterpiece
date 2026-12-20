@@ -14,7 +14,7 @@ public static class AdminNavigation
     [
         ("الوظائف والمشاريع",
         [
-            ("الشركات", "Companies"), ("العمل الحر", "Projects"), ("طلبات المشاريع", "ProjectApplications"),
+            ("طلبات تسجيل الشركات", "CompanyRequests"), ("الشركات", "Companies"), ("العمل الحر", "Projects"), ("طلبات المشاريع", "ProjectApplications"),
             ("الوظائف", "Jobs"), ("طلبات الوظائف", "JobApplications"), ("التدريب", "Internships"),
             ("طلبات التدريب", "InternshipApplications")
         ]),

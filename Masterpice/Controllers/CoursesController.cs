@@ -9,10 +9,12 @@ using Masterpice.Data;
 public class CoursesController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly Masterpice.PublishedCovers _covers;
 
-    public CoursesController(ApplicationDbContext context)
+    public CoursesController(ApplicationDbContext context, Masterpice.PublishedCovers covers)
     {
         _context = context;
+        _covers = covers;
     }
 
     // GET: Courses
@@ -50,7 +52,8 @@ public class CoursesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Price,Category,Skills,InstructorName,Level,DurationMinutes,Capacity,Status,CreatedAt")] Course course)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Create([Bind("AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Price,Category,Skills,InstructorName,Level,DurationMinutes,Capacity,Status,CreatedAt")] Course course, IFormFile? coverImage)
     {
         ModelState.Remove(nameof(Course.Lessons));
         ModelState.Remove(nameof(Course.OrderItems));
@@ -63,9 +66,17 @@ public class CoursesController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) course.ImageUrl = uploaded.Url;
                 _context.Add(course);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
                 return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(course);
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
@@ -96,7 +107,8 @@ public class CoursesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Price,Category,Skills,InstructorName,Level,DurationMinutes,Capacity,Status,CreatedAt")] Course course)
+    [RequestSizeLimit(Masterpice.PublishedCovers.RequestLimit)]
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,AdminUserId,CompanyId,Title,Description,ImageUrl,DetailsPdfUrl,Price,Category,Skills,InstructorName,Level,DurationMinutes,Capacity,Status,CreatedAt")] Course course, IFormFile? coverImage)
     {
         if (id != course.Id)
         {
@@ -114,8 +126,16 @@ public class CoursesController : Controller
         {
             try
             {
+                using var uploaded = await _covers.Write(coverImage, Request.PathBase, HttpContext.RequestAborted);
+                if (uploaded != null) course.ImageUrl = uploaded.Url;
                 _context.Update(course);
                 await _context.SaveChangesAsync();
+                uploaded?.Commit();
+            }
+            catch (InvalidDataException error)
+            {
+                ModelState.AddModelError("coverImage", error.Message);
+                return View(course);
             }
             catch (DbUpdateConcurrencyException)
             {

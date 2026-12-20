@@ -21,6 +21,14 @@
         <span asp-validation-for="Input.FullName" class="auth-errors"></span>
     </div>
     <div class="field">
+        <label asp-for="Input.Username">اسم المستخدم</label>
+        <input asp-for="Input.Username" class="form-control" dir="ltr" autocomplete="off"
+               autocapitalize="none" spellcheck="false" placeholder="ahmad.dev"
+               minlength="3" maxlength="24" aria-describedby="usernameHint" required />
+        <small id="usernameHint">من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا. يمكنك استخدام نقطة أو شرطة سفلية. هذا الاسم بيظهر في البحث والرسائل.</small>
+        <span asp-validation-for="Input.Username" class="auth-errors"></span>
+    </div>
+    <div class="field">
         <label asp-for="Input.Email">البريد الإلكتروني</label>
         <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="you&#64;example.com" dir="ltr" required />
         <span asp-validation-for="Input.Email" class="auth-errors"></span>

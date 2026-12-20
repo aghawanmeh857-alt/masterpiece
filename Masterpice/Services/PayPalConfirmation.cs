@@ -34,10 +34,12 @@ public sealed class PayPalRecovery(IServiceScopeFactory scopes, IConfiguration c
 
         var cursor = 0;
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
-        while (await timer.WaitForNextTickAsync(stop))
+        while (!stop.IsCancellationRequested)
         {
             try
             {
+                if (!await timer.WaitForNextTickAsync(stop)) break;
+
                 using var batch = scopes.CreateScope();
                 var db = batch.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 var since = DateTime.UtcNow.AddDays(-3);
@@ -58,6 +60,10 @@ public sealed class PayPalRecovery(IServiceScopeFactory scopes, IConfiguration c
                         logger.LogWarning(ex, "PayPal reconciliation failed for order {OrderId}", payment.OrderId);
                     }
                 }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested)
+            {
+                break;
             }
             catch (Exception ex) when (!stop.IsCancellationRequested)
             {

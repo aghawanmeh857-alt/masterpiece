@@ -1,0 +1,40 @@
+@model Masterpice.Models.UserFollow
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>UserFollow</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="FollowerUserId" class="form-label"></label>
+                <input asp-for="FollowerUserId" class="form-control" />
+                <span asp-validation-for="FollowerUserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="FollowedUserId" class="form-label"></label>
+                <input asp-for="FollowedUserId" class="form-control" />
+                <span asp-validation-for="FollowedUserId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CreatedAt" class="form-label"></label>
+                <input asp-for="CreatedAt" class="form-control" />
+                <span asp-validation-for="CreatedAt" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+    </div>
+</div>
+<div class="mt-3">
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

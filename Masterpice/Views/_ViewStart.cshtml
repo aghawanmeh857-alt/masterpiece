@@ -1,0 +1,7 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var isAdminPage = User.IsInRole("Admin") && ((controller == "Home" && action == "Management")
+        || Masterpice.Models.AdminNavigation.TitleFor(controller) != null);
+    Layout = isAdminPage ? "_SaeiAdminLayout" : "_Layout";
+}

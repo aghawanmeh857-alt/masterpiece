@@ -1,0 +1,50 @@
+@model Masterpice.Models.Course
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Course</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.AdminUserId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.AdminUserId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CompanyId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CompanyId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Title)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Title)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Description)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ImageUrl)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ImageUrl)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DetailsPdfUrl)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.DetailsPdfUrl)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Price)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Price)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Category)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Category)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Skills)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Skills)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.InstructorName)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.InstructorName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Level)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Level)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DurationMinutes)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.DurationMinutes)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Capacity)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Capacity)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Status)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Status)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

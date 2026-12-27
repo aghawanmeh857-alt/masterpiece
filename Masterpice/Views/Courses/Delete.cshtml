@@ -1,0 +1,23 @@
+@model Masterpice.Models.Course
+@{
+    ViewData["Title"] = "حذف نهائي";
+    var removal = (Masterpice.RemovalPreview)ViewData["Removal"]!;
+    var status = Model.Status?.ToLowerInvariant() switch {
+        "published" => "منشور", "archived" => "مؤرشف", "paused" => "متوقف",
+        "draft" => "مسودة", "pending" => "بانتظار المراجعة", "closed" => "مغلق", _ => "غير محدد"
+    };
+}
+<h2 data-user-content dir="auto">@Model.Title</h2>
+<dl class="removal-fields">
+    <dt>الوصف</dt><dd data-user-content dir="auto">@Model.Description</dd>
+    <dt>التصنيف</dt><dd>@Masterpice.ContentRemoval.Label(Model.Category)</dd>
+    <dt>المهارات</dt><dd data-user-content dir="auto">@Model.Skills</dd>
+    <dt>اسم المدرّب</dt><dd data-user-content dir="auto">@Model.InstructorName</dd>
+    <dt>المستوى</dt><dd>@Masterpice.ContentRemoval.Label(Model.Level)</dd>
+    <dt>المدة بالدقائق</dt><dd>@Model.DurationMinutes</dd>
+    <dt>عدد المقاعد</dt><dd>@Model.Capacity</dd>
+    <dt>السعر</dt><dd>@Model.Price</dd>
+    <dt>تاريخ الإنشاء</dt><dd>@Model.CreatedAt?.ToString("yyyy-MM-dd HH:mm")</dd>
+    <dt>الحالة</dt><dd>@status</dd>
+</dl>
+<partial name="_ContentRemoval" model="removal" />

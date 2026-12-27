@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <script src="../../assets/frontend-runtime.js"></script>
+    <script src="../../assets/platform-data.js"></script>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1526" />
+    <title>الإعدادات — سعي</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.rtl.min.css"
+    />
+
+    <link rel="icon" type="image/png" href="../../assets/branding/saei-logo.svg" />
+
+    <link rel="stylesheet" href="../../assets/site-base.css" />
+    <link rel="stylesheet" href="settings.css?v=notification-rows" />
+    <link rel="stylesheet" href="../../assets/arabic-ui.css" />
+    <script defer src="../../assets/arabic-ui.js"></script>
+    <script defer src="../../assets/demo-auth.js"></script>
+    <link rel="stylesheet" href="../../assets/cards.css" />
+    <link rel="stylesheet" href="../../assets/fonts.css" />
+    <link rel="stylesheet" href="../../assets/popup-ui.css" />
+    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../../assets/workspace-theme.css" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls1" />
+    <link rel="stylesheet" href="../../assets/saei-design.css?v=amman1" />
+  </head>
+  <body data-section="lobby" data-page="settings">
+    <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
+    <script src="../../assets/shared-navbar.js?v=full-language" data-mode="site" data-workspace></script>
+    <main id="mainContent" tabindex="-1" class="container-xl account-page">
+      <div class="account-heading">
+        <div
+          ><p class="eyebrow mb-3">سعي / مساحتي</p><h1>مساحتك. <em>وتفضيلاتك.</em></h1></div
+        >
+        <a class="btn btn-orange" href="../Profile/profile.html">ملفي الشخصي ←</a>
+      </div>
+      <p class="preview-note"
+        >يمكنك تعديل لغة الواجهة وتفضيلات الإشعارات.</p
+      >
+      <section class="account-panel settings-shell" aria-label="إعدادات الحساب">
+        <form autocomplete="off" id="settingsForm" novalidate>
+          <fieldset class="settings-group">
+            <legend>تفضيلات الإشعارات</legend>
+            <p class="notification-pref-note">حدّد الإشعارات التي تريد ظهورها في جرس الإشعارات، ثم اضغط على تطبيق التغييرات.</p>
+            <label class="settings-option"
+              ><input type="checkbox" id="projectUpdates" role="switch" checked /><span
+                ><strong>تحديثات المشاريع</strong><small>طلبات التقديم وتغيّرات الحالة على المشاريع التي تديرها.</small></span
+              ></label
+            >
+            <label class="settings-option"
+              ><input type="checkbox" id="courseUpdates" role="switch" checked /><span
+                ><strong>تذكيرات التعلّم</strong><small>تذكيرات لمتابعة الدورات والدروس التي سجّلت فيها.</small></span
+              ></label
+            >
+            <label class="settings-option"
+              ><input type="checkbox" id="communityUpdates" role="switch" /><span
+                ><strong>أخبار المجتمع</strong><small>تنبيهات عند إضافة فعاليات أو فرص جديدة على سعي.</small></span
+              ></label
+            >
+          </fieldset>
+          <div class="form-actions"
+            ><button class="btn btn-orange" type="submit">تطبيق التغييرات</button
+            ></div
+          >
+          <p id="settingsStatus" class="profile-status" role="status"></p>
+        </form>
+      </section>
+      <section class="account-panel settings-shell" aria-labelledby="interfaceLanguageLabel">
+        <div class="field">
+          <label id="interfaceLanguageLabel" for="interfaceLanguage">لغة الواجهة</label>
+          <select class="form-select" id="interfaceLanguage">
+            <option value="ar" lang="ar">العربية</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+      </section>
+    </main>
+    <footer class="page-footer container-xl">
+      <span>© SAEI <span id="year"></span></span>
+      <a data-room-link href="../../hero/userHero.html#lobby"
+        >العودة إلى قسم <span data-room-name>الرئيسية</span> <span aria-hidden="true">↗</span></a
+      >
+    </footer>
+
+    <script src="../../assets/theme.js"></script>
+    <script src="settings.js?v=apply-only"></script>
+  </body>
+</html>

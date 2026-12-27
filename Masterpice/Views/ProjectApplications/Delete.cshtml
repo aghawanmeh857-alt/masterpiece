@@ -1,0 +1,54 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.ProjectApplication
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">المشروع</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("ProjectId", Model.ProjectId))</dd>
+        <dt class="col-sm-3">المستخدم</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.UserId))</dd>
+        <dt class="col-sm-3">الاسم الكامل</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.FullName)</dd>
+        <dt class="col-sm-3">البريد الإلكتروني</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Email)</dd>
+        <dt class="col-sm-3">الهاتف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Phone)</dd>
+        <dt class="col-sm-3">رسالة التقديم</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.CoverLetter)</dd>
+        <dt class="col-sm-3">الخبرة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Experience)</dd>
+        <dt class="col-sm-3">رابط معرض الأعمال</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.PortfolioUrl)</dd>
+        <dt class="col-sm-3">رابط السيرة الذاتية</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.ResumeUrl)</dd>
+        <dt class="col-sm-3">المبلغ المقترح</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.ProposedAmount)</dd>
+        <dt class="col-sm-3">الحالة</dt>
+        <dd class="col-sm-9 text-break">@Masterpice.ContentRemoval.Label(Model.Status)</dd>
+        <dt class="col-sm-3">المراجع</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.ReviewedByUserId))</dd>
+        <dt class="col-sm-3">تاريخ المراجعة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.ReviewedAt)</dd>
+        <dt class="col-sm-3">تاريخ التقديم</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.AppliedAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

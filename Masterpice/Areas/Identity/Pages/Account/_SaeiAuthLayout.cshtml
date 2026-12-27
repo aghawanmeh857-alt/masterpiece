@@ -1,0 +1,56 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = null;
+    var authPage = ViewData["AuthPage"] as string ?? "login";
+}
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — سعي</title>
+    <link rel="icon" href="~/saei/assets/branding/saei-logo.svg" type="image/svg+xml" />
+    <script src="~/saei/assets/identity-auth.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/saei/assets/site-base.css" />
+    <link rel="stylesheet" href="~/saei/assets/fonts.css" />
+    <link rel="stylesheet" href="~/saei/assets/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/auth-motion.css" />
+    <link rel="stylesheet" href="~/saei/assets/shared-navbar.css?v=account-dropdown-6" />
+    <script src="~/saei/assets/auth-motion.js"></script>
+    <link rel="stylesheet" href="~/saei/assets/saei-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/saei-design.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/murshid-auth.css" asp-append-version="true" />
+</head>
+<body class="identity-auth" data-section="lobby" data-auth-page="@authPage">
+    <a class="visually-hidden-focusable position-absolute top-0 end-0 z-3 p-2 bg-body" href="#mainContent">انتقل إلى المحتوى</a>
+    <script src="~/saei/assets/shared-navbar.js?v=account-dropdown-6" data-mode="auth"></script>
+    <main id="mainContent" tabindex="-1" class="container-xl auth-page">
+        <div class="auth-shell">
+            @if (authPage != "logout")
+            {
+                var message = ViewData["GuideMessage"] as string;
+                var result = !ViewData.ModelState.IsValid ? "no" : message != null ? "yes" : "";
+                <section class="auth-story login-guide" aria-label="مُرشد" data-result="@result" data-message="@message">
+                    <img class="guide-logo" src="~/saei/assets/branding/saei-inverse.svg" alt="سعي" />
+                    <div class="guide-stage" aria-hidden="true">
+                        <img src="~/saei/Freelance/Owner/murshid.webp" alt="" />
+                    </div>
+                    <strong class="guide-caption">@(result == "no" ? "راجع البيانات وحاول مرّة ثانية" : message ?? "أنا مُرشد، أهلًا فيك!")</strong>
+                </section>
+                <script type="module" src="~/saei/assets/murshid-auth.js" asp-append-version="true"></script>
+            }
+            <section class="auth-form-panel" aria-labelledby="formTitle">
+                @RenderBody()
+            </section>
+        </div>
+    </main>
+    <footer class="page-footer container-xl">
+        <span>© SAEI @DateTime.Now.Year</span>
+        <a href="~/saei/index.html">العودة للرئيسية ←</a>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+    <script defer src="@Url.Content("~/saei/assets/interface-language.js")"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.ChatMessage
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">المحادثة</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("ChatId", Model.ChatId))</dd>
+        <dt class="col-sm-3">المرسل</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.SenderUserId))</dd>
+        <dt class="col-sm-3">محتوى الرسالة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.MessageContent)</dd>
+        <dt class="col-sm-3">رابط الملف المرفق</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.AttachedFileUrl)</dd>
+        <dt class="col-sm-3">نوع الرسالة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.MessageType)</dd>
+        <dt class="col-sm-3">حالة المكالمة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.CallStatus)</dd>
+        <dt class="col-sm-3">رابط المكالمة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.CallRoomUrl)</dd>
+        <dt class="col-sm-3">مدة المكالمة بالثواني</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.CallTimeSeconds)</dd>
+        <dt class="col-sm-3">تاريخ الإرسال</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.SentAt)</dd>
+        <dt class="col-sm-3">تاريخ القراءة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.ReadAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

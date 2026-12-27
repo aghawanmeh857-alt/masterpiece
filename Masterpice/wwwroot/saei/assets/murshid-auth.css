@@ -1,0 +1,61 @@
+#mainContent .auth-shell:has(.login-guide) {
+  width:min(1100px,100%);grid-template-columns:1fr 1fr;border-radius:26px;
+}
+#mainContent .auth-shell:has(.login-guide)::before {background:#0a213d}
+#mainContent .auth-shell:has(.login-guide) .auth-form-panel {
+  background:var(--auth-panel-background);padding:clamp(24px,3vw,46px);
+}
+#mainContent .login-guide,.guide-toast {
+  --aura:#266da5;--caption:#bfeaff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;color:white;
+  background:radial-gradient(ellipse at center,var(--aura),#0a213d 73%);
+  padding:24px;min-width:0;
+}
+#mainContent .login-guide[data-pose=yes],.guide-toast[data-pose=yes]{--aura:#008865;--caption:#97ffdc}
+#mainContent .login-guide[data-pose=no]{--aura:#d32741;--caption:#ffbbc2}
+.login-guide .guide-logo{width:100px;align-self:flex-start;height:auto}
+.guide-stage{width:100%;position:relative;flex:1;min-height:370px;mask-image:linear-gradient(black 83%,transparent)}
+.guide-stage canvas,.guide-stage img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+.guide-caption{color:var(--caption);font:700 20px/1.5 "Segoe UI",Tahoma,sans-serif;text-align:center}
+.guide-toast{position:fixed;inset:auto auto 22px 22px;z-index:10000;pointer-events:none;box-shadow:0 14px 42px #00132635;border-radius:20px;width:min(250px,70vw);padding:12px;direction:rtl}
+.guide-toast .guide-stage{min-height:180px}
+.guide-toast .guide-caption{font-size:16px}
+@media(max-width:800px){
+ #mainContent .auth-shell:has(.login-guide){grid-template:'story' auto 'form' auto / minmax(0,1fr)}
+ #mainContent .login-guide{padding:12px;position:relative;gap:2px}
+ .login-guide .guide-logo{width:68px;position:absolute;top:16px;right:18px}
+ .login-guide .guide-stage{min-height:172px;height:24svh;flex:none}
+ .guide-caption{font-size:16px}
+ #mainContent .auth-shell:has(.login-guide) .auth-form-panel{padding:22px 18px}
+}
+
+#mainContent .auth-shell:has(.login-guide)::before {
+  content: none;
+}
+#mainContent .auth-shell:has(.login-guide) .auth-form-panel {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.auth-success-content {
+  display: grid;
+  gap: 12px;
+}
+.auth-success-content p {
+  margin: 0;
+  color: var(--text-muted);
+}
+.auth-success-content a {
+  justify-self: start;
+  margin-top: 6px;
+}
+#mainContent .auth-shell.auth-shell-success:has(.login-guide) {
+  display:grid!important; grid-template-columns:1fr!important; margin:auto;
+  width:min(94vw,480px); border:0; box-shadow:none; background:transparent;
+}
+#mainContent .auth-shell-success:has(.login-guide)::before,
+#mainContent .auth-shell-success:has(.login-guide) :is(.auth-form-panel,.guide-logo) {display:none!important}
+#mainContent .auth-shell-success .login-guide {display:flex!important; width:100%; grid-column:1; background:#10263f; border-radius:24px; padding:20px; min-height:0;}
+#mainContent .auth-shell-success .guide-stage {height:min(55svh,420px); min-height:0; flex:none;}
+#mainContent .auth-shell-success .guide-caption {color:white}

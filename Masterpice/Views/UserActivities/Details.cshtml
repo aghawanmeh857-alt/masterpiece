@@ -1,0 +1,66 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.UserActivity
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>UserActivity</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">المستخدم</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.UserId))</dd>
+        <dt class="col-sm-3">منفّذ الإجراء</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.ActorUserId))</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ActivityType)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ActivityType)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Title)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Title)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Description)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.PreviousStatus)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.PreviousStatus)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.NewStatus)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.NewStatus)</dd>
+        <dt class="col-sm-3">المشروع</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("ProjectId", Model.ProjectId))</dd>
+        <dt class="col-sm-3">الوظيفة</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("JobId", Model.JobId))</dd>
+        <dt class="col-sm-3">التدريب</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("InternshipId", Model.InternshipId))</dd>
+        <dt class="col-sm-3">الدورة</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("CourseId", Model.CourseId))</dd>
+        <dt class="col-sm-3">الفعالية</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("EventId", Model.EventId))</dd>
+        <dt class="col-sm-3">الدرس</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("LessonId", Model.LessonId))</dd>
+        <dt class="col-sm-3">طلب المشروع</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("ProjectApplicationId", Model.ProjectApplicationId))</dd>
+        <dt class="col-sm-3">طلب الوظيفة</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("JobApplicationId", Model.JobApplicationId))</dd>
+        <dt class="col-sm-3">طلب التدريب</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("InternshipApplicationId", Model.InternshipApplicationId))</dd>
+        <dt class="col-sm-3">التسجيل</dt>
+        <dd class="col-sm-9 text-break">@(Model.EnrollmentId is int enrollment ? names.Student(enrollment) + " · " + names.Title("EnrollmentId", enrollment) : null)</dd>
+        <dt class="col-sm-3">تسجيل الفعالية</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("EventRegistrationId", Model.EventRegistrationId))</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderId)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.OrderId)</dd>
+        <dt class="col-sm-3">المحادثة</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("ChatId", Model.ChatId))</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

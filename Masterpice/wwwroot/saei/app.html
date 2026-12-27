@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-app-shell="true">
+  <head>
+    <script>
+      try {
+        if (localStorage.getItem('saei.interfaceLanguage') === 'en') {
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
+          document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('appPage').title = 'Saei platform';
+          });
+        }
+      } catch {}
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>سعي</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f3f6fb;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+      }
+    </style>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <link rel="stylesheet" href="assets/saei-polish.css?v=controls1" />
+    <link rel="stylesheet" href="assets/saei-design.css?v=amman1" />
+  </head>
+  <body>
+    <iframe
+      id="appPage"
+      title="منصة سعي"
+      allow="camera; microphone; clipboard-write; fullscreen"
+    ></iframe>
+    <script src="assets/catalog-client.js?v=publication-time"></script>
+    <script src="assets/member-lists.js?v=covers1"></script>
+    <script src="assets/frontend-runtime.js?v=lists1"></script>
+  </body>
+</html>

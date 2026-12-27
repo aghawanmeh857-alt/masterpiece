@@ -1,0 +1,34 @@
+@model Masterpice.Models.Payment
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">رقم الطلب</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.OrderId)</dd>
+        <dt class="col-sm-3">المبلغ</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Amount)</dd>
+        <dt class="col-sm-3">طريقة الدفع</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.PaymentMethod)</dd>
+        <dt class="col-sm-3">مرجع المعاملة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.TransactionReference)</dd>
+        <dt class="col-sm-3">الحالة</dt>
+        <dd class="col-sm-9 text-break">@Masterpice.ContentRemoval.Label(Model.Status)</dd>
+        <dt class="col-sm-3">تاريخ الدفع</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.PaidAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

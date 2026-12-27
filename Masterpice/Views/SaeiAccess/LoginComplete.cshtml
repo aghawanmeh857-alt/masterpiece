@@ -1,0 +1,10 @@
+@model string
+@{
+    Layout = "/Areas/Identity/Pages/Account/_SaeiAuthLayout.cshtml";
+    ViewData["Title"] = "تسجيل الدخول";
+    ViewData["AuthPage"] = "login";
+    ViewData["GuideMessage"] = "تمّ تسجيل الدخول بنجاح";
+}
+<h2 id="formTitle">تمّ تسجيل الدخول بنجاح</h2>
+<p class="auth-subtitle" role="status">جارٍ الانتقال إلى حسابك…</p>
+<a class="btn btn-orange" id="loginContinue" href="@Model">متابعة</a>

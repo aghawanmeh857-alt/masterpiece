@@ -1,0 +1,32 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.UserFollow
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">المتابِع</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.FollowerUserId))</dd>
+        <dt class="col-sm-3">الحساب المتابَع</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.FollowedUserId))</dd>
+        <dt class="col-sm-3">تاريخ الإنشاء</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.CreatedAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

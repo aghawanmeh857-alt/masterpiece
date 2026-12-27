@@ -1,0 +1,84 @@
+@page
+@model Masterpice.Areas.Identity.Pages.Account.RegisterCompanyModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_SaeiAuthLayout";
+    ViewData["Title"] = "إنشاء حساب شركة";
+    ViewData["AuthPage"] = "register";
+    ViewData["CompanyAccount"] = true;
+    var theme = Request.Query["theme"].ToString();
+    var requestedReturn = Request.Query["returnUrl"].ToString();
+    var returnTo = Url.IsLocalUrl(requestedReturn) ? requestedReturn : null;
+}
+
+<h2 id="formTitle">إنشاء حساب شركة</h2>
+@if (TempData["CompanyRequestSent"] != null)
+{
+    ViewData["GuideMessage"] = "وصل الطلب وبانتظار موافقة الإدارة";
+    <p class="auth-subtitle" role="status">وصل طلب شركتك. بننشئ الحساب بعد موافقة الأدمن.</p>
+}
+<p class="auth-subtitle">طلب التسجيل يمر بمراجعة الأدمن قبل إنشاء حساب الشركة.</p>
+<partial name="_SaeiAccountType" />
+<form id="registerForm" method="post" asp-page="./RegisterCompany" asp-route-returnUrl="@returnTo" asp-route-theme="@theme">
+    <div asp-validation-summary="All" class="auth-errors" role="alert"></div>
+    <div class="field">
+        <label asp-for="Input.CompanyName">اسم الشركة</label>
+        <input asp-for="Input.CompanyName" class="form-control" autocomplete="organization" required />
+        <span asp-validation-for="Input.CompanyName" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Email">البريد الإلكتروني للشركة</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="you&#64;example.com" dir="ltr" required />
+        <span asp-validation-for="Input.Email" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Industry">مجال الشركة</label>
+        <input asp-for="Input.Industry" class="form-control" maxlength="80" required />
+        <span asp-validation-for="Input.Industry" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Address">موقع الشركة</label>
+        <input asp-for="Input.Address" class="form-control" maxlength="100" required />
+        <span asp-validation-for="Input.Address" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Phone">هاتف الشركة</label>
+        <input asp-for="Input.Phone" class="form-control" maxlength="30" required type="tel" dir="ltr" />
+        <span asp-validation-for="Input.Phone" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.WebsiteUrl">الموقع الإلكتروني (اختياري)</label>
+        <input asp-for="Input.WebsiteUrl" class="form-control" maxlength="240" type="url" dir="ltr" />
+        <span asp-validation-for="Input.WebsiteUrl" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.ContactPerson">مسؤول التواصل</label>
+        <input asp-for="Input.ContactPerson" class="form-control" maxlength="120" required />
+        <span asp-validation-for="Input.ContactPerson" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Description">نبذة عن الشركة</label>
+        <textarea asp-for="Input.Description" class="form-control" maxlength="1200" required rows="3"></textarea>
+        <span asp-validation-for="Input.Description" class="auth-errors"></span>
+    </div>
+    <div class="auth-field-pair">
+        <div class="field">
+            <label asp-for="Input.Password">كلمة المرور</label>
+            <div class="password-field">
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" required />
+                <button class="password-toggle" data-toggle-password="Input_Password" type="button" aria-pressed="false" aria-controls="Input_Password">إظهار</button>
+            </div>
+            <span asp-validation-for="Input.Password" class="auth-errors"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.ConfirmPassword">تأكيد كلمة المرور</label>
+            <div class="password-field">
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" required />
+                <button class="password-toggle" data-toggle-password="Input_ConfirmPassword" type="button" aria-pressed="false" aria-controls="Input_ConfirmPassword">إظهار</button>
+            </div>
+            <span asp-validation-for="Input.ConfirmPassword" class="auth-errors"></span>
+        </div>
+    </div>
+    <button id="registerSubmit" class="btn btn-orange w-100" type="submit">إنشاء حساب الشركة</button>
+    <p class="auth-switch">عندك حساب شركة؟ <a data-auth-switch asp-page="./Login" asp-route-company="true" asp-route-returnUrl="@returnTo">تسجيل الدخول</a></p>
+</form>

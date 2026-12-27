@@ -1,0 +1,42 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.Company
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">صاحب الحساب</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.OwnerUserId))</dd>
+        <dt class="col-sm-3">الاسم</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Name)</dd>
+        <dt class="col-sm-3">الوصف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Description)</dd>
+        <dt class="col-sm-3">رابط الشعار</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.LogoUrl)</dd>
+        <dt class="col-sm-3">البريد الإلكتروني</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Email)</dd>
+        <dt class="col-sm-3">الهاتف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Phone)</dd>
+        <dt class="col-sm-3">رابط الموقع الإلكتروني</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.WebsiteUrl)</dd>
+        <dt class="col-sm-3">العنوان</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Address)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

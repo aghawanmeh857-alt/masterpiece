@@ -1,0 +1,35 @@
+@model PayPalReceiptViewModel
+@{
+    Layout = null;
+    var title = Model.Confirmed ? "تم تأكيد الدفع"
+        : Model.Cancelled ? "أُلغي الدفع" : "الدفع بانتظار التأكيد";
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title — سعي</title>
+    <link rel="stylesheet" href="~/saei/assets/fonts.css" />
+    <style>
+        body { margin: 0; background: #edf2f6; color: #14283a; font: 1rem/1.7 system-ui, sans-serif; }
+        main { width: min(100% - 2rem, 32rem); margin: 12vh auto; padding: 2rem; box-sizing: border-box;
+               background: #fff; border: 1px solid #ccd7e1; border-radius: 1rem; }
+        h1 { margin: 0 0 0.5rem; font-size: clamp(1.3rem, 4vw, 1.85rem); }
+        .purchase { display:block; background:#123e49; color:white; padding:12px 16px; border-radius:12px; margin-bottom:14px; text-decoration:none; }
+        a { color: #10454c; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>@title</h1>
+        <p>الطلب رقم <bdi>@Model.OrderId</bdi></p>
+        @if (!Model.Cancelled)
+        {
+            <p>يمكنك مراجعة حالة الدفع دون تكرار الشراء.</p>
+            <a class="purchase" href="@Url.Action("Receipt", new { orderId = Model.OrderId })">تحقّق من الدفع</a>
+        }
+        <a href="~/saei/Account/Profile/profile.html?section=purchases#purchases">مشترياتي</a>
+    </main>
+</body>
+</html>

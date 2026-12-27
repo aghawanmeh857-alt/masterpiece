@@ -1,0 +1,38 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.LessonProgress
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">التسجيل</dt>
+        <dd class="col-sm-9 text-break">@(Model.EnrollmentId is int enrollment ? names.Student(enrollment) + " · " + names.Title("EnrollmentId", enrollment) : null)</dd>
+        <dt class="col-sm-3">الدرس</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("LessonId", Model.LessonId))</dd>
+        <dt class="col-sm-3">مكتمل</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.IsCompleted)</dd>
+        <dt class="col-sm-3">ثواني المشاهدة</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.PlaybackSeconds)</dd>
+        <dt class="col-sm-3">ملاحظات</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Notes)</dd>
+        <dt class="col-sm-3">تاريخ التحديث</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.UpdatedAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

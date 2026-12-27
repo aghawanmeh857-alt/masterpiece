@@ -1,0 +1,27 @@
+@model Masterpice.RemovalPreview
+@{ var theme = Context.Request.Query["theme"].ToString(); }
+<div asp-validation-summary="All" role="alert" class="text-danger"></div>
+<section class="removal-impact">
+    <h2>ما الذي سيُحذف؟</h2>
+    <p>سيُحذف هذا المحتوى نهائيًا مع السجلات التالية. لا يمكن التراجع عن الحذف.</p>
+    @if (Model.Kind == "courses") {
+        <p>ستتوقف إمكانية الوصول إلى الدروس والشهادات المرتبطة بهذه التسجيلات.</p>
+    }
+    <ul>
+    @foreach (var row in Model.Details) {
+        <li><span>@row.Label</span> <strong>@row.Count</strong></li>
+    }
+    </ul>
+    <p>ستبقى حسابات المستخدمين والشركات والمحادثات والسجلات المالية محفوظة.</p>
+    <p><span>بنود الطلبات المحفوظة</span> <strong>@Model.FinancialLines</strong></p>
+    @if (Model.Conversations > 0) { <p><span>المحادثات المحفوظة</span> <strong>@Model.Conversations</strong></p> }
+</section>
+<form asp-action="Delete" asp-route-id="@Model.Id" asp-route-theme="@theme" method="post"
+      onsubmit="this.querySelector('button').disabled=true;this.setAttribute('aria-busy','true')">
+    <input type="hidden" name="stamp" value="@Model.Stamp" />
+    <label><input type="checkbox" name="confirmRemoval" value="true" required /> <span>أفهم أثر الحذف وأؤكد المتابعة.</span></label>
+    <div class="heading-actions">
+        <button type="submit" class="primary" style="background:#ac2433;color:white">حذف نهائي</button>
+        <a asp-action="Index" asp-route-theme="@theme" class="secondary">إلغاء والعودة للقائمة</a>
+    </div>
+</form>

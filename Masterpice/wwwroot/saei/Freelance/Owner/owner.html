@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <script src="../../assets/frontend-runtime.js"></script>
+    <script src="../../assets/platform-data.js"></script>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1526" />
+    <title>المتقدمون على منشوراتي — سعي</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.rtl.min.css"
+    />
+
+    <link rel="icon" type="image/png" href="../../assets/branding/saei-logo.svg" />
+
+    <link rel="stylesheet" href="../../assets/site-base.css" />
+    <link rel="stylesheet" href="../../assets/project-page.css?v=candidate-contrast" />
+    <link rel="stylesheet" href="../../assets/arabic-ui.css" />
+    <script defer src="../../assets/arabic-ui.js"></script>
+    <script defer src="../../assets/demo-auth.js"></script>
+    <link rel="stylesheet" href="../../assets/cards.css" />
+    <link rel="stylesheet" href="../../assets/fonts.css" />
+    <link rel="stylesheet" href="../../assets/popup-ui.css" />
+    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../../assets/workspace-theme.css" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls1" />
+    <link rel="stylesheet" href="../../assets/saei-design.css?v=amman1" />
+  </head>
+  <body data-section="freelance" data-kind="project">
+    <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
+    <script src="../../assets/shared-navbar.js?v=full-language" data-mode="site" data-workspace></script>
+    <main id="mainContent" tabindex="-1" class="container-xl account-page owner-project-page">
+      <a class="details-link" href="../../Account/Dashboard/dashboard.html">← منشوراتي</a>
+      <header class="owner-requests-header">
+        <div class="owner-requests-title">
+          <h1>طلبات التقديم على المشروع</h1>
+          <p id="ownerProjectTitle" data-user-content dir="auto"></p>
+        </div>
+        <div class="field owner-project-picker">
+          <label for="ownerProject">اختر منشورك</label>
+          <select id="ownerProject" class="form-select"></select>
+        </div>
+      </header>
+      <section id="projectApplicantsPanel" class="applicants-panel" aria-labelledby="ownerRequestsTitle">
+        <h2 id="ownerRequestsTitle" class="visually-hidden">المتقدمون على منشورك</h2>
+        <div id="applicantsToolbar" class="applicants-toolbar"
+          ><input
+            class="form-control"
+            id="applicantSearch"
+            type="search"
+            aria-label="ابحث عن مستقل"
+            placeholder="ابحث بالاسم أو المهارة…" /><select
+            class="form-select"
+            id="applicantFilter"
+            aria-label="حالة الطلب"
+            ><option value="">كل الطلبات</option
+            ><option value="pending">جديد</option
+            ><option value="shortlist">قائمة مختصرة</option
+            ><option value="accepted">مقبول</option
+            ><option value="rejected">مرفوض</option></select
+          ><span id="applicantCount" class="demo-note"></span></div
+        ><section class="applicant-card applicant-ranking" aria-labelledby="rankApplicantsTitle">
+          <h3 id="rankApplicantsTitle">ترتيب المتقدّمين حسب متطلبات المشروع</h3>
+          <p class="demo-note">يعرض التحليل أدلة من السير الذاتية لمساعدتك في المراجعة.</p>
+          <form id="rankApplicantsForm" class="applicant-ranking-controls">
+            <div class="field mb-0">
+              <label for="rankApplicantCount">عدد النتائج</label>
+              <input id="rankApplicantCount" class="form-control" type="number" min="1" step="1" value="5" required disabled />
+            </div>
+            <button id="rankApplicantsButton" class="btn btn-orange" type="submit" disabled>اعرض الأفضل</button>
+            <button id="showAllApplicants" class="btn btn-small-outline" type="button" hidden>عرض كل المتقدّمين</button>
+          </form>
+          <p id="applicantRankingStatus" class="profile-status" role="status"></p>
+          <ol id="applicantRankingList" class="applicant-ranking-list" aria-label="ترتيب المتقدّمين" hidden></ol>
+        </section><p id="applicantStatus" class="profile-status" role="status"></p
+        ><div id="applicantList" class="applicant-list"></div
+      ></section>
+    </main>
+    <footer class="page-footer container-xl">
+      <span>© SAEI <span id="year"></span></span>
+      <a data-room-link href="../../hero/userHero.html#freelance"
+        >العودة إلى قسم <span data-room-name>العمل الحر</span> <span aria-hidden="true">↗</span></a
+      >
+    </footer>
+
+    <dialog id="candidateProfile" class="interview-dialog" aria-labelledby="candidateProfileName">
+      <div class="dialog-top">
+        <div class="candidate-dialog-identity">
+          <span id="candidateProfileInitial" aria-hidden="true"></span>
+          <div>
+            <h2 id="candidateProfileName" dir="auto" data-user-content></h2>
+            <p id="candidateProfileBio" dir="auto" data-user-content></p>
+          </div>
+        </div>
+        <button class="dialog-close" type="button" data-close="candidateProfile" aria-label="إغلاق">×</button>
+      </div>
+      <div id="candidateProfileSkills" class="candidate-dialog-skills" aria-label="المهارات"></div>
+      <p class="dialog-hint">المرفقات والروابط التي شاركها المتقدّم مع طلبه.</p>
+      <div id="candidatePortfolio"></div>
+    </dialog>
+    <dialog id="meetingDialog" class="interview-dialog"
+      ><form autocomplete="off" id="meetingForm"
+        ><div class="dialog-top"
+          ><h2 id="meetingCandidate">تحديد مقابلة</h2
+          ><button class="dialog-close" type="button" data-close="meetingDialog" aria-label="إغلاق"
+            >×</button
+          ></div
+        ><label for="meetingProvider">منصة الاجتماع</label
+        ><select id="meetingProvider" name="provider" class="form-select"
+          ><option value="jitsi">Jitsi — داخل الموقع</option
+          ><option value="zoom">Zoom — رابط جاهز</option></select
+        ><label for="meetingDate">موعد المقابلة · بتوقيت جهازك</label
+        ><input
+          id="meetingDate"
+          class="form-control"
+          name="date"
+          type="datetime-local"
+          required
+        /><div id="zoomField" hidden
+          ><label for="zoomUrl">رابط اجتماع Zoom</label
+          ><input
+            id="zoomUrl"
+            name="url"
+            type="url"
+            dir="ltr"
+            class="form-control"
+            placeholder="https://zoom.us/j/123456789" /></div
+        ><p class="dialog-hint">يظهر الموعد ورابط الانضمام في طلبات المتقدّم بعد الحفظ.</p
+        ><p id="meetingError" role="alert" class="dialog-error"></p
+        ><div class="dialog-buttons"
+          ><button class="btn btn-small-outline" type="button" data-close="meetingDialog"
+            >إلغاء</button
+          ><button class="btn btn-orange" type="submit">حفظ موعد المقابلة</button></div
+        ></form
+      ></dialog
+    >
+    <dialog id="shareDialog" class="interview-dialog"
+      ><div class="dialog-top"
+        ><h2>رابط المقابلة</h2
+        ><button class="dialog-close" data-close="shareDialog" aria-label="إغلاق">×</button></div
+      ><label for="shareLink">انسخ هذا الرابط</label
+      ><input id="shareLink" class="form-control" dir="ltr" readonly
+    /></dialog>
+
+    <script defer src="../../assets/theme.js"></script>
+    <script type="module" src="owner.js?v=candidate-profile-3"></script>
+  </body>
+</html>

@@ -1,0 +1,291 @@
+/* Saei | Amman */
+:root {
+  --amman-shadow: 0 6px 22px #1738590d, 0 1px 3px #17385909;
+  --amman-line: #dce7f1;
+  --amman-ink: #10263f;
+  --amman-muted: #536681;
+  --amman-paper: #fff;
+  --amman-bg: #f0f6fc;
+  --amman-teal: #006760;
+  --amman-banner: linear-gradient(115deg,#10263f 15%,#204665 100%);
+}
+html[data-theme=dark] {
+  --amman-line: #304356;
+  --amman-ink: #f2f7ff;
+  --amman-muted: #b6c7db;
+  --amman-paper: #14263a;
+  --amman-bg: #0b1727;
+  --amman-teal: #71e0d3;
+}
+html body:is([data-dashboard=admin],[data-section=company],.opportunity-page,.identity-auth),
+html body:has(> .member-workspace, > #mainContent.page-content) {
+  background: var(--amman-bg);
+  color: var(--amman-ink);
+}
+html body :is(.workspace .topbar,.site-header.shared-navbar:not(.hero-header)) {
+  border-bottom: 1px solid var(--amman-line);
+  box-shadow: var(--amman-shadow);
+}
+html body .workspace .topbar { z-index:35; background: var(--amman-paper); padding-inline: clamp(16px,2vw,32px); }
+html body .workspace .breadcrumbs { font-size: 15px; color: var(--amman-muted); }
+html body .workspace .breadcrumbs strong { color:var(--amman-ink); }
+html body .workspace .workspace-account .admin-avatar { background:linear-gradient(145deg,#528ee2,#3471bb); }
+html body .workspace-account { border:0; padding:0; }
+html body .workspace-account summary { padding-inline:6px 10px; border:1px solid var(--amman-line); box-shadow:var(--amman-shadow); }
+html body .workspace .top-actions .theme-toggle { margin-inline-end:5px; }
+html body .workspace .top-actions .saei-guide-trigger { background:#0a2c47; }
+html body .workspace #main { padding:clamp(16px,2.3vw,36px) clamp(14px,2vw,30px); }
+html body .workspace #main :is(.panel,.stat,.page-heading,.saei-metrics>*),
+html body #mainContent :is(.account-panel,.cart-empty,.shopping-item,.order-summary,.applicants-panel,.candidate-card,.panel:not(.featured-path),.filter-panel,.activity-card,.cart-heading,.account-heading) {
+  border:1px solid var(--amman-line);
+  border-radius:18px;
+  box-shadow:var(--amman-shadow);
+  background-color:var(--amman-paper);
+}
+html body #mainContent :is(.account-heading,.cart-heading):not(.profile-organized *) { padding:clamp(16px,2vw,28px); }
+html body :is(.card-details-dialog,.company-opportunity-dialog,.auth-shell,.interview-dialog) { border-radius:22px; }
+html body :is(.workspace,.member-workspace,.auth-form-panel,.opportunity-page) :is(input:not([type=checkbox],[type=radio]),select,textarea) { border-radius:12px; }
+html body :is(.workspace,.member-workspace) .primary:not([hidden]),html body .auth-form-panel .btn-orange {
+  background:#ff823d; border-color:#ff823d; color:#102438; border-radius:12px; font-weight:800;
+}
+html body .workspace #main .page-heading h1 { font-size:clamp(24px,2.1vw,33px); }
+html body .workspace #main .page-heading p { font-size:15px; }
+html body .workspace #main .table-scroll .row-actions { min-width:max-content; flex-wrap:nowrap; }
+html body .workspace #main .table-scroll .row-actions a { padding-inline:12px; white-space:nowrap; }
+html body .workspace #main .table-scroll th { background:var(--amman-bg); color:var(--amman-muted); }
+html body .workspace #main .table-scroll tbody tr:hover { background:color-mix(in srgb,var(--amman-bg) 55%,transparent); }
+
+/* Management and account rails */
+html body:is([data-section=company],[data-dashboard=admin]) #sidebar.sidebar,
+html body .member-workspace .workspace-rail {
+  background:linear-gradient(160deg,#10263f,#0b1b30);
+  color:white; border:0;
+}
+html body #sidebar.sidebar { padding:18px 14px; }
+html body #sidebar .brand { justify-content:center; padding:0; margin:0; flex:none; }
+html body #sidebar .brand .logo-frame {
+  flex:0 0 138px; min-width:138px; max-width:none; width:138px; height:58px; border:none; box-shadow:none;
+  background: url("branding/saei-inverse.svg") center/contain no-repeat;
+}
+html body #sidebar .brand .logo-frame img,html body #sidebar .brand > span:nth-child(2) { display:none; }
+html body #sidebar .nav-label { margin:12px 12px 14px; font-size:14px; color:#c4d6e0; }
+html body #sidebar #navigation { gap:6px; padding-inline-end:2px; scrollbar-gutter:auto; }
+html body #sidebar #navigation :is(button,a) {
+  display:flex; align-items:center; gap:13px; flex:none;
+  padding:10px 14px; font-size:15px; min-height:46px; color:#edf6fa; font-weight:500;
+}
+html body #sidebar #navigation .nav-icon { width:21px; height:21px; color:inherit; flex:none; }
+html body #sidebar #navigation :is(button,a):hover { background:#ffffff10; }
+html body #sidebar #navigation :is(button,a)[aria-current=page],
+html body .member-workspace .workspace-rail a[aria-current=page] {
+  background:linear-gradient(90deg,#17576a,#156276);
+  box-shadow:inset -5px 0 #ff823d; color:white; font-weight:800;
+}
+html body #sidebar #navigation button[data-view=employees] { margin-top:14px; position:relative; }
+#sidebar button[data-view=employees]::before { content:""; position:absolute; inset:-10px 10px auto; border-top:1px solid #ffffff30; }
+html body #sidebar .sidebar-bottom { border-top:1px solid #ffffff30; padding-top:14px; margin-top:16px; }
+html body #sidebar .sidebar-bottom a { color:white; font-size:15px; }
+html body .workspace #main:has(> #overviewView:not([hidden])) > .page-heading { display:none; }
+html body.saei-admin .workspace #main > .page-heading:has(~ .saei-metrics),
+html body #mainContent :is(.community-banner,.opportunity-intro,.featured-path,.cart-intro),
+html body .workspace #overviewView .company-welcome {
+  background:var(--amman-banner);
+  color:white; border-radius:20px; border:0;
+  padding:clamp(22px,3vw,46px); box-shadow:var(--amman-shadow);
+}
+html body.saei-admin #main > .page-heading:has(~ .saei-metrics) :is(h1,p),
+html body #mainContent :is(.community-banner,.opportunity-intro,.featured-path,.cart-intro) :is(h2,p:not(.eyebrow)) {color:white;}
+html body #mainContent :is(.community-banner,.featured-path) .eyebrow { color:#ffb483; }
+html body #mainContent .opportunity-intro { display:block; }
+html body #mainContent .opportunity-intro-image { display:none; }
+html body #mainContent .opportunity-intro-copy { max-width:58%; }
+html body .workspace #overviewView .company-welcome {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  min-height:clamp(240px,19vw,310px); gap:14px; margin-bottom:26px;
+}
+.company-welcome::before,.company-welcome::after { display:none; }
+#overviewView .company-welcome h1 { font-size:clamp(30px,3.1vw,48px); line-height:1.3; font-weight:800; color:white; margin:0; overflow-wrap:anywhere; max-width:100%; }
+#overviewView .company-welcome p { color:#f4f8ff; max-width:100%; font-size:clamp(16px,1.35vw,21px); }
+#overviewView .welcome-actions { display:flex; gap:14px; margin-top:10px; }
+html body #overviewView .welcome-actions button { min-height:52px; border-radius:12px; padding:11px 24px; font-size:17px; font-weight:800; }
+html body #overviewView .welcome-actions .secondary { color:white; background:#0b2b47ae; border:2px solid white; }
+html body #overviewView .welcome-actions button:hover { filter:brightness(1.1); }
+#overviewView #stats { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:26px; }
+#overviewView #stats .stat {
+  display:grid; grid-template-columns:auto 1fr; align-content:center; align-items:center;
+  gap:6px 14px; padding:clamp(14px,1.5vw,24px); min-height:120px;
+}
+#stats .stat .stat-top { font-size:clamp(14px,1.12vw,18px); color:var(--amman-ink); font-weight:700; }
+#stats .stat strong { font-size:30px; line-height:1.2; margin:0; color:var(--amman-ink); }
+#overviewView .overview-icon { grid-row:span 2; width:clamp(42px,4.1vw,64px); aspect-ratio:1; display:grid; place-items:center; color:#1473d0; background:#e1f0ff; border-radius:15px; }
+.overview-icon svg { width:54%; height:54%; }
+#stats .stat:nth-child(2) .overview-icon { color:#8235c0; background:#f2e8ff; }
+#stats .stat:nth-child(3) .overview-icon { color:#009d96; background:#dcf8f6; }
+#stats .stat:nth-child(4) .overview-icon { color:#e46720; background:#ffecdd; }
+#overviewView .company-overview-grid { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:22px; }
+#overviewView .panel { padding:clamp(16px,1.7vw,26px); min-height:224px; }
+#overviewView .panel-heading { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--amman-line); margin:0 0 12px; padding-bottom:16px; }
+#overviewView .panel-heading h2 { font-size:clamp(19px,1.5vw,24px); margin:0; }
+#overviewView .overview-all { background:none; border:none; color:var(--accent-text); font-weight:700; font-size:15px; }
+#overviewView .company-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:12px; width:100%;
+  padding:16px 0; border:0; border-bottom:1px solid var(--amman-line); background:none;
+  text-align:start; font-size:16px; color:var(--amman-ink); cursor:pointer;
+}
+#overviewView .company-row::after { content:'‹'; font:24px sans-serif; direction:ltr; }
+#overviewView .company-row:hover strong { text-decoration:underline; }
+#overviewView .company-row strong { display:block; overflow-wrap:anywhere; }
+#overviewView .company-row small { color:var(--amman-muted); font-size:14px; }
+#overviewView .company-row .overview-icon { grid-row:auto; width:46px; }
+#pendingApplicants .company-row .overview-icon { border-radius:50%; }
+.overview-state { padding:5px 10px; border-radius:20px; color:#993e09; background:#ffead9; font-size:13px; }
+.overview-state.positive { color:#00613f; background:#dbf7ea; }
+
+html body #main #overviewView .welcome-actions button.primary,
+html body #main #newCompanyOpportunity {
+  background:#ff893e; border:1px solid #ff893e; color:#102338;
+  min-height:46px; padding-inline:20px; border-radius:12px; font-size:16px; font-weight:800;
+}
+html body #main #companyJobList {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:20px;
+}
+#main #companyJobList .company-opportunity-card {
+  position:relative; overflow:hidden; overflow-wrap:anywhere; border-radius:20px;
+  background:var(--amman-paper); box-shadow:var(--amman-shadow); border:1px solid var(--amman-line);
+}
+#companyJobList .company-opportunity-card > .published-cover {
+  margin:-18px -18px 6px; width:calc(100% + 36px) !important;
+  aspect-ratio:2/1; border-radius:0 !important;
+}
+#companyJobList .company-label { font-size:13px; font-weight:700; padding:5px 12px; }
+#main #companyJobList .company-opportunity-card :is(p,dl > div) {font-size:15px; line-height:1.65;}
+#companyJobList .company-opportunity-card .row-actions {margin-top:auto; flex-wrap:wrap;}
+#main #companyJobList .row-actions > button { padding-inline:6px; font-size:14px; min-height:44px; align-self:stretch; }
+#companyJobList .company-empty {grid-column:1/-1;}
+
+/* Catalog cards share the same cover, publisher, attributes and action baseline. */
+html body[data-section] #mainContent :is(#projectList.project-list,#itemList.listing-list,#courseList.course-grid,#overviewCourses.course-grid) {
+  display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(min(100%,282px),1fr));
+  align-items:stretch;
+}
+html body[data-section] #mainContent .card-preview {
+  position:relative; isolation:isolate; display:flex !important; flex-direction:column;
+  height:auto; min-height:0; max-height:none; border-radius:20px;
+  border:1px solid var(--amman-line); background:var(--amman-paper); box-shadow:var(--amman-shadow);
+  overflow:hidden; transition:box-shadow .2s,border-color .2s;
+}
+html body[data-section] #mainContent .card-preview:hover { box-shadow:0 9px 26px #1033611c; border-color:#90b4d3; }
+html body[data-section] #mainContent .card-preview > :is(.opportunity-media,.course-cover,.project-cover) {
+  width:100%; flex:none; max-height:none; min-height:0; margin:0; border-radius:0;
+}
+#mainContent .card-preview :is(.opportunity-cover,.course-cover,.project-cover) > img:not(.cover-avatar) { width:100%; height:100%; object-fit:cover; }
+html body[data-section] #mainContent .card-preview > :is(.listing-details,.project-details,.course-body) {
+  position:relative; display:flex; flex:1; flex-direction:column; padding:24px 18px 0 !important;
+  overflow:visible; height:auto; max-height:none; gap:4px;
+}
+html body[data-section] #mainContent .card-preview :is(.listing-details,.project-details,.course-body) > .publisher-mark {
+  position:absolute; inset-block-start:-24px; inset-inline-start:18px; z-index:2;
+  inline-size:46px; block-size:46px; box-sizing:border-box; overflow:hidden; border:3px solid var(--amman-paper); box-shadow:0 4px 12px #0e263e26;
+  display:grid !important; place-items:center; border-radius:50%; font-size:20px; font-weight:800;
+  color:#146abe; background:#e4f0ff;
+}
+#mainContent .card-preview .publisher-mark > img {
+  display:block; inline-size:100%; block-size:100%; min-inline-size:0; min-block-size:0; object-fit:cover; object-position:center;
+}
+#mainContent .card-preview:nth-child(3n+2) .publisher-mark { color:#a44b0b; background:#fff0df; }
+#mainContent .card-preview:nth-child(3n) .publisher-mark { color:#006b61; background:#d8f7f3; }
+html body[data-section] #mainContent .card-preview :is(.listing-details,.project-details,.course-body) > h2 {
+  min-block-size:0; font-size:clamp(18px,1.43vw,22px); font-weight:800;
+  line-height:1.5; text-align:start; margin:0; color:var(--amman-ink);
+}
+#mainContent .card-preview h2 a { font-size:inherit; color:inherit; }
+html body[data-section] #mainContent .card-preview .card-preview-summary {
+  display:flex; flex:1; gap:12px; padding:0; margin:0; background:none; border:none;
+}
+#mainContent .card-preview .card-publisher { margin:0; color:var(--amman-muted); font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+html body[data-section] #mainContent .card-preview-summary .card-tags { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:6px; margin:4px 0; }
+#mainContent .card-tags > :is(div,bdi) {
+  display:flex; align-items:center; gap:5px; padding:5px 10px; font-size:13px; font-weight:700;
+  line-height:1.5; background:#d8f6f1; color:#075e56; border-radius:20px; overflow-wrap:anywhere;
+}
+#mainContent .card-tags > :nth-child(2) { background:#eee7ff; color:#533689; }
+#mainContent .card-tags > :nth-child(3) { background:#edf3fb; color:#304e70; }
+html body[data-section] #mainContent .card-preview-summary .card-tags span { font:inherit; color:inherit; }
+#mainContent .card-tags small,body:not([data-section=internships]) #mainContent .card-price small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+html body[data-section] #mainContent .card-preview-summary .card-price {
+  margin-top:auto; padding-top:12px; border-top:1px solid var(--amman-line); justify-content:flex-start;
+}
+html body[data-section] #mainContent .card-price > div span { color:var(--amman-teal); font-weight:800; font-size:19px; text-align:start; }
+html body[data-section] #mainContent .card-preview > .card-preview-actions {
+  position:static; display:flex !important; align-items:center; gap:8px; border:0; background:none; padding:13px 14px 15px; min-height:0;
+}
+html body[data-section] #mainContent .card-preview-actions .card-preview-open {
+  flex:1; min-height:46px; color:#102138; border:0; background:#ff7a30;
+  border-radius:12px; font-size:16px; font-weight:800; padding:10px;
+}
+html body[data-section] #mainContent .card-preview-actions .card-preview-open:hover { background:#ffad63; }
+html body[data-section] #mainContent .card-preview-actions .shared-card-favorite {
+  position:absolute !important; inset:12px auto auto 12px !important; z-index:5; display:grid; place-items:center;
+  background:#fff; color:#142f4a; border-radius:50%; border:none; box-shadow:0 3px 9px #05294a2b;
+  width:42px; height:42px; min-height:42px; padding:0; font:26px/1 Arial;
+}
+html body[data-section] #mainContent .card-preview-actions .shared-card-favorite[aria-pressed=true] { color:#c53249; }
+html body[data-section] #mainContent .card-preview-actions .shared-card-cart { height:46px; border-radius:12px; flex:0 0 46px; }
+@media(max-width:1180px) {
+  #overviewView .company-overview-grid { grid-template-columns:1fr; }
+  #overviewView #stats .stat { padding:12px; gap:6px; }
+  #stats .stat .stat-top { font-size:13px; }
+  #overviewView .company-welcome { background-size:cover,70% auto,cover; }
+}
+@media(max-width:1050px) {
+  #overviewView #stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #overviewView #stats .stat { min-height:96px; gap:6px 12px; }
+  html body .workspace .topbar .breadcrumbs { font-size:13px; }
+}
+@media(max-width:800px) {
+  html body #mainContent .opportunity-intro-copy { max-width:none; }
+  html body #mainContent :is(.community-banner,.opportunity-intro,.featured-path,.cart-intro),
+  html body .workspace #overviewView .company-welcome,
+  html body.saei-admin .workspace #main > .page-heading:has(~ .saei-metrics) {
+    background:var(--amman-banner);
+  }
+  html body .workspace #main .table-scroll .row-actions { min-width:0; flex-wrap:wrap; }
+  html body #overviewView .welcome-actions button { font-size:14px; min-height:46px; padding:8px 12px; }
+  #overviewView .welcome-actions { width:100%; gap:8px; }
+  #overviewView .welcome-actions button { flex:1 1 135px; }
+}
+@media(max-width:520px) {
+  #overviewView #stats { gap:9px; }
+  #overviewView #stats .stat { grid-template-columns:1fr; min-height:120px; }
+  #overviewView #stats .stat .overview-icon { grid-row:auto; width:36px; }
+  #overviewView #stats .stat strong { font-size:23px; }
+  #overviewView .company-row { gap:8px; font-size:14px; grid-template-columns:auto 1fr auto; }
+  #overviewView .company-row::after { display:none; }
+  #overviewView .company-row .overview-icon { width:36px; }
+  #overviewView .company-row small { font-size:12px; }
+}
+
+html[dir=ltr] body:is([data-section=company],[data-dashboard=admin]) #sidebar.sidebar{left:0!important;right:auto!important}
+html body:is([data-section=company],[data-dashboard=admin]) #sidebar.sidebar{overflow-y:auto;z-index:42}
+html body #sidebar #navigation [hidden]{display:none!important}
+html body #sidebar #navigation :is(a,button)[aria-current=page]{background:#ff7a30;color:#10263f}
+html body #sidebar .management-nav-group summary{border-radius:10px}
+html body #sidebar .management-nav-group summary:hover{background:#ffffff18}
+html body.saei-admin .workspace #main .saei-metrics>div:first-child{background:#10263f;color:#fff}
+html body.saei-admin .workspace #main .saei-metrics>div:first-child :is(span,strong,small){color:#fff}
+html body.saei-admin .workspace #main .page-heading + a.primary{display:inline-flex;gap:12px;align-items:center;justify-content:center;padding:12px 18px;border-radius:12px;background:#ff7a30;color:#10263f;text-decoration:none}
+html body[data-section=jobs]{--amman-banner:linear-gradient(115deg,#10263f,#21475e)}
+html body[data-section=internships]{--amman-banner:linear-gradient(115deg,#10263f,#22585b)}
+html body[data-section=freelance]{--amman-banner:linear-gradient(115deg,#10263f,#303f60)}
+html body[data-section=events]{--amman-banner:linear-gradient(115deg,#10263f,#654036)}
+html body[data-section=academy]{--amman-banner:linear-gradient(115deg,#10263f,#245177)}
+html body .page-footer{position:relative;clear:both;margin-block-start:32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+html body .page-footer::before{content:'';display:block;flex:none;width:52px;height:58px;background:url('branding/saei-logo.svg') center/contain no-repeat}
+html[data-theme=dark] body .page-footer::before{background-image:url('branding/saei-inverse.svg')}
+@media(max-width:800px){
+ html[dir=ltr] body:is([data-section=company],[data-dashboard=admin]) #sidebar.sidebar:not(.open){transform:translateX(-105%)!important}
+ html body:is([data-section=company],[data-dashboard=admin]) #sidebar.sidebar.open{transform:translateX(0)!important}
+}
+@media(min-width:801px){
+ html body.identity-auth[data-auth-page=register] #mainContent .login-guide{align-self:start;position:sticky;top:12px;height:min(78vh,720px);min-height:440px}
+}

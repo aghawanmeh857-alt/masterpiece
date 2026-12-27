@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <script src="../assets/frontend-runtime.js"></script>
+    <script src="../assets/platform-data.js"></script>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1526" />
+    <title> الأكاديمية — سعي </title>
+    <link rel="icon" type="image/png" href="../assets/branding/saei-logo.svg" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.rtl.min.css"
+    />
+
+    <link rel="stylesheet" href="../assets/site-base.css" />
+    <link rel="stylesheet" href="academy.css" />
+    <link rel="stylesheet" href="../assets/arabic-ui.css" />
+    <script src="../assets/publishers.js"></script>
+    <script defer src="../assets/arabic-ui.js"></script>
+
+    <link rel="stylesheet" href="learning.css?v=nav3" />
+    <script defer src="../assets/demo-auth.js"></script>
+    <link rel="stylesheet" href="../assets/cards.css" />
+    <link rel="stylesheet" href="../assets/fonts.css" />
+    <link rel="stylesheet" href="../assets/popup-ui.css" />
+    <link rel="stylesheet" href="../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../assets/payment.css?v=paypal3" />
+    <link rel="stylesheet" href="../assets/saei-polish.css?v=controls1" />
+    <link rel="stylesheet" href="../assets/saei-design.css?v=amman1" />
+  </head>
+  <body data-section="academy">
+    <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
+    <script src="../assets/shared-navbar.js?v=full-language" data-mode="site"></script>
+    <main id="mainContent" tabindex="-1" class="container-xl page-content">
+      
+      <div class="catalog-heading">
+        <div><h1>الأكاديمية</h1>
+        </div>
+        <div class="academy-heading-actions"
+          ><nav aria-label="مسار التصفح">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a href="../hero/userHero.html"> الرئيسية </a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page"> الأكاديمية </li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+      <section class="featured-path panel" aria-labelledby="featuredTitle">
+        <div class="featured-copy">
+          <p class="eyebrow"> مسار تعلّم مميز </p>
+          <h2 id="featuredTitle">
+            موقعك الأول.
+            <br />
+            وفرصتك القادمة.
+          </h2>
+          <p> ابدأ بالأساسيات وابنِ موقعًا متجاوبًا تضيفه إلى معرض أعمالك. </p>
+          <div class="featured-meta">
+            <span> مناسب للمبتدئين </span>
+            
+            <span> معاينة مجانية </span>
+          </div>
+          <a class="btn btn-orange" href="#trainingCourses" id="featuredCourse">
+            استكشف الدورات التدريبية
+            <span aria-hidden="true"> ↓ </span>
+          </a>
+          <div class="featured-shortcuts" role="group" aria-label="المفضلة">
+            <button
+              hidden
+              id="featuredWishlist"
+              class="academy-favorite-button"
+              type="button"
+              aria-label="عرض الدورات المفضلة"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+                /></svg
+              ><span>المفضلة</span
+              ><span id="featuredWishCount" class="academy-wish-count">0</span></button
+            >
+          </div>
+        </div>
+        <div class="learning-art" aria-hidden="true">
+          <span class="art-label"> ابنِ وتعلّم وكرّر </span>
+          <div class="code-window">
+            <div class="window-dots">
+              <i> </i>
+              <i> </i>
+              <i> </i>
+              <span> your-next-chapter.html </span>
+            </div>
+            <pre>
+              <span>
+                &lt;your-future&gt;
+              </span>
+              فضول + ممارسة + خطوة صغيرة
+              <span>
+                &lt;/your-future&gt;
+              </span>
+            </pre>
+            <div class="art-progress">
+              <span> </span>
+              <span> </span>
+              <span> </span>
+              <span> </span>
+              <span> </span>
+            </div>
+          </div>
+          <span class="art-note"> من الأفكار إلى المهارات </span>
+        </div>
+      </section>
+      <div class="academy-stats" aria-label="نظرة عامة على الأكاديمية">
+        <div>
+          <strong id="catalogCount">…</strong>
+          <span> الدورات المتاحة </span>
+        </div>
+        <div>
+          <strong> تعلّم عملي </strong>
+          <span> مشاريع في كل مسار </span>
+        </div>
+        <div>
+          <strong> بإيقاعك الخاص </strong>
+          <span> خطوة نحو وظيفتك القادمة </span>
+        </div>
+      </div>
+      <nav class="learning-tabs" aria-label="مكتبة التعلم"
+        ><button type="button" data-library="overview" aria-pressed="false">مساحتي</button
+        ><button type="button" data-library="all" aria-pressed="true">اكتشف الدورات</button
+        ><button type="button" data-library="enrolled" aria-pressed="false"
+          >تعلّمي <span id="learningCount">0</span></button
+        ><button type="button" data-library="wishlist" aria-pressed="false"
+          >المفضلة <span id="wishCount">0</span></button
+        ></nav
+      ><p class="learning-demo"
+        >تابع دروسك من حيث توقّفت، وراجع تقدّمك من «دوراتي» في ملفك الشخصي.</p
+      ><p id="storageNotice" class="learning-demo" role="status" hidden></p>
+      <section id="academyOverview" class="academy-overview" aria-labelledby="overviewTitle" hidden
+        ><div class="overview-heading"
+          ><div
+            ><p class="eyebrow">سعي / مساحتك التعليمية</p
+            ><h2 id="overviewTitle">كل تعلّمك في مكان واحد.</h2
+            ><p>تابع من حيث توقّفت وراجع دوراتك المفضّلة.</p></div
+          ></div
+        ><div id="overviewMetrics" class="overview-metrics"></div
+        ><div class="overview-layout"
+          ><section class="overview-learning"
+            ><h3>واصل رحلتك</h3><div id="overviewCourses" class="course-grid"></div
+            ><div id="overviewEmpty" class="overview-empty" hidden
+              ><h3>مهارتك القادمة تبدأ بخطوة</h3
+              ><p>التحق بدورة لتظهر هنا نسبة إنجازك وآخر درس وصلت له.</p
+              ><button id="overviewDiscover" type="button" class="learn-primary"
+                >اكتشف الدورات ←</button
+              ></div
+            ></section
+          ><aside class="overview-sidebar"
+            ><section class="overview-box"
+              ><h3>المفضلة</h3><div id="overviewWishlist"></div
+              ><button id="overviewViewWishlist" type="button" class="learn-secondary"
+                >عرض المفضلة كاملة ←</button
+              ></section
+            ></aside
+          ></div
+        ></section
+      >
+      <div class="workspace" id="catalogWorkspace">
+        <aside class="filter-panel panel" aria-labelledby="filterTitle">
+          <div class="filter-heading">
+            <h2 id="filterTitle"> اكتشف مسارك </h2>
+            <button class="text-button" id="clearFilters" type="button"> مسح الكل </button>
+          </div>
+          <form autocomplete="off" id="filterForm">
+            <div class="field">
+              <label for="category"> المجال </label>
+              <select id="category" class="form-select">
+                <option value=""> كل المجالات </option>
+                <option value="development"> التطوير </option>
+                <option value="design"> التصميم </option>
+                <option value="marketing"> التسويق </option>
+                <option value="career"> مهارات مهنية </option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="level"> المستوى </label>
+              <select id="level" class="form-select">
+                <option value=""> كل المستويات </option>
+                <option value="beginner"> مبتدئ </option>
+                <option value="intermediate"> متوسط </option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="format"> طريقة التعلّم </label>
+              <select id="format" class="form-select">
+                <option value=""> كل الطرق </option>
+                <option value="path"> مسار تعلّم </option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="price"> السعر </label>
+              <select id="price" class="form-select">
+                <option value=""> كل الأسعار </option>
+                <option value="free"> مجاني </option>
+                <option value="paid"> مدفوع </option>
+              </select>
+            </div>
+          </form>
+          <p class="filter-footnote">
+            <span class="live-dot"> </span>
+            واصل التعلّم.
+          </p>
+        </aside>
+        <section
+          class="results"
+          id="trainingCourses"
+          tabindex="-1"
+          aria-labelledby="trainingCoursesTitle"
+        >
+          <h2 id="trainingCoursesTitle" class="training-courses-title">الدورات التدريبية</h2>
+          <form autocomplete="off" id="searchForm" class="search-toolbar panel">
+            <div class="search-field main-search">
+              <label class="visually-hidden" for="searchQuery"> البحث عن مسار أو مهارة </label>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+              <input
+                id="searchQuery"
+                class="form-control"
+                type="search"
+                placeholder="ابحث عن مسار أو مهارة…"
+              />
+            </div>
+            <div class="sort-field">
+              <label for="sortBy"> الترتيب حسب </label>
+              <select id="sortBy" class="form-select">
+                <option value="recommended"> موصى به </option>
+                <option value="duration"> الأقصر مدة </option>
+                <option value="price"> الأقل سعرًا </option>
+              </select>
+            </div>
+          </form>
+          <div class="results-meta">
+            <p id="resultCount" role="status" aria-live="polite"> </p>
+            <span> تعلّم شيئًا جديدًا </span>
+          </div>
+          <div id="courseList" class="course-grid"> </div>
+          <div id="emptyState" class="empty-state panel" hidden>
+            <h2> لا توجد مسارات مطابقة </h2>
+            <p> جرّب مهارة أخرى أو امسح الفلاتر. </p>
+            <button id="resetEmpty" class="btn btn-orange" type="button">
+              مسح البحث والفلاتر
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="page-footer container-xl">
+      <span>© SAEI <span id="year"></span></span>
+      <a data-room-link href="../hero/userHero.html#academy"
+        >العودة إلى قسم <span data-room-name>الأكاديمية</span> <span aria-hidden="true">↗</span></a
+      >
+    </footer>
+
+    <script src="../assets/payment.js?v=paypal4"></script>
+    <script src="catalog.js"></script>
+    <script src="learning.js"></script>
+    <script src="../assets/theme.js"></script>
+    <script src="academy.js?v=nav3"></script>
+    <script type="module" src="../assets/card-details.js?v=amman1"></script>
+  </body>
+</html>

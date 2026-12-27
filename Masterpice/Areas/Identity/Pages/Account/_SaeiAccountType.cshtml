@@ -1,0 +1,24 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var companyAccount = ViewData["CompanyAccount"] is true;
+    var isRegister = ViewData["AuthPage"] as string == "register";
+    var requestedReturn = Context.Request.Query["returnUrl"].ToString();
+    var returnTo = Url.IsLocalUrl(requestedReturn) ? requestedReturn : null;
+    var theme = Context.Request.Query["theme"].ToString();
+    var personalPage = isRegister ? "./Register" : "./Login";
+    var companyPage = isRegister ? "./RegisterCompany" : "./Login";
+}
+
+<nav class="auth-account-type" aria-label="نوع الحساب">
+    @if (companyAccount)
+    {
+        <a data-auth-switch asp-page="@personalPage" asp-route-returnUrl="@returnTo" asp-route-theme="@theme">حساب شخصي</a>
+        <span aria-current="page">حساب شركة</span>
+    }
+    else
+    {
+        <span aria-current="page">حساب شخصي</span>
+        <a data-auth-switch asp-page="@companyPage" asp-route-company="@(isRegister ? null : "true")"
+           asp-route-returnUrl="@returnTo" asp-route-theme="@theme">حساب شركة</a>
+    }
+</nav>

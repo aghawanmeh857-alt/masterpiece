@@ -1,0 +1,49 @@
+.auth-form-panel :is(.form-control, .form-select) {
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.auth-form-panel :is(.form-control, .form-select):focus {
+  border-color: var(--auth-orange);
+  box-shadow: 0 0 0 3px #ff793d29;
+}
+
+.auth-form-panel .btn-orange,
+.auth-switch a {
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.auth-switch a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-shell.is-auth-switching::before {
+    animation: auth-panel-cover .28s cubic-bezier(.55, .05, .72, .35) both;
+  }
+
+  .auth-shell.is-auth-switching :is(.auth-form-panel, .auth-story) {
+    animation: auth-content-out .22s ease-in both;
+  }
+
+  html[data-auth-arrival] .auth-shell:not(.is-auth-switching)::before {
+    animation: auth-panel-reveal .5s cubic-bezier(.18, .72, .25, 1) both;
+  }
+
+  html[data-auth-arrival] .auth-shell:not(.is-auth-switching) :is(.auth-form-panel, .auth-story) {
+    animation: auth-content-in .43s .07s both cubic-bezier(.2, .75, .28, 1);
+  }
+}
+
+@keyframes auth-panel-cover {
+  to { clip-path: var(--auth-cover); }
+}
+
+@keyframes auth-panel-reveal {
+  from { clip-path: var(--auth-cover); }
+}
+
+@keyframes auth-content-out {
+  to { opacity: 0; transform: perspective(1000px) translateY(6px) rotateX(-5deg); }
+}
+
+@keyframes auth-content-in {
+  from { opacity: 0; transform: perspective(1000px) translateY(9px) rotateX(6deg); }
+}

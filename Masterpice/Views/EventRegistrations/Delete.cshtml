@@ -1,0 +1,36 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.EventRegistration
+
+@{
+    ViewData["Title"] = "حذف";
+}
+
+<h1>حذف</h1>
+
+<h3>هل أنت متأكد من حذف هذا السجل؟</h3>
+<div>
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">المعرّف</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.Id)</dd>
+        <dt class="col-sm-3">المستخدم</dt>
+        <dd class="col-sm-9 text-break">@(names.User(Model.UserId))</dd>
+        <dt class="col-sm-3">الفعالية</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("EventId", Model.EventId))</dd>
+        <dt class="col-sm-3">عنصر الطلب</dt>
+        <dd class="col-sm-9 text-break">@(names.Title("OrderItemId", Model.OrderItemId))</dd>
+        <dt class="col-sm-3">الحالة</dt>
+        <dd class="col-sm-9 text-break">@Masterpice.ContentRemoval.Label(Model.Status)</dd>
+        <dt class="col-sm-3">تاريخ التسجيل</dt>
+        <dd class="col-sm-9 text-break" data-user-content dir="auto">@Html.DisplayFor(model => model.RegisteredAt)</dd>
+    </dl>
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <button type="submit" class="btn btn-danger">حذف</button>
+    <a asp-action="Index">العودة للقائمة</a>
+</form>

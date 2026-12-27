@@ -1,0 +1,41 @@
+@model IEnumerable<Masterpice.Controllers.CompanyRequestRow>
+<div class="page-heading"><h1>طلبات تسجيل الشركات</h1></div>
+<nav class="heading-actions">
+    <a asp-action="Index" class="primary">طلبات تسجيل الشركات</a>
+    <a asp-controller="Companies" asp-action="Index">الشركات المعتمدة</a>
+</nav>
+@if (TempData["Decision"] is string decision) { <p role="status">@decision</p> }
+<section class="panel table-panel" aria-label="طلبات الشركات">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h2>ما في طلبات تسجيل شركات</h2></div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>الشركة</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td data-user-content>@request.Name</td><td><bdi>@request.Email</bdi></td>
+                        <td>@(request.ApprovedAt.HasValue ? "تمت الموافقة" : request.Rejected ? "مرفوض" : "بانتظار الموافقة")</td>
+                        <td>
+                        @if (!request.ApprovedAt.HasValue && !request.Rejected)
+                        {
+                            <form asp-action="Approve" asp-route-id="@request.Id" method="post">
+                                <button type="submit" class="primary">موافقة وإنشاء الحساب</button>
+                            </form>
+                            <form asp-action="Reject" asp-route-id="@request.Id" method="post" onsubmit="return confirm(document.documentElement.lang==='en'?'Reject this request?':'رفض هذا الطلب؟')">
+                                <button type="submit" class="secondary">رفض</button>
+                            </form>
+                        }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

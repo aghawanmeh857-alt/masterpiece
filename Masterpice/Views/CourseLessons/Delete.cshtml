@@ -1,0 +1,9 @@
+@model Masterpice.Models.CourseLesson
+@{ var removal = (Masterpice.RemovalPreview)ViewData["Removal"]!; ViewData["Title"] = "حذف نهائي"; }
+<h2 data-user-content dir="auto">@Model.Title</h2>
+<dl class="removal-fields">
+    <dt>المحتوى</dt><dd data-user-content>@Model.Content</dd>
+    <dt>ترتيب العرض</dt><dd>@Model.SortOrder</dd>
+    <dt>المدة بالدقائق</dt><dd>@Model.DurationMinutes</dd>
+</dl>
+<partial name="_ContentRemoval" model="removal" />

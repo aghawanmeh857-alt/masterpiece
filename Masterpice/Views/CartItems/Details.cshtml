@@ -1,0 +1,49 @@
+@inject Masterpice.Data.ApplicationDbContext Db
+@{
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+}
+@model Masterpice.Models.CartItem
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>CartItem</h4>
+    <hr /><dl class="row">
+        <dt class = "col-sm-2">
+            المستخدم
+        </dt>
+        <dd class = "col-sm-10">
+            @(names.User(Model.UserId))
+        </dd>
+        <dt class = "col-sm-2">
+            الدورة
+        </dt>
+        <dd class = "col-sm-10">
+            @(names.Title("CourseId", Model.CourseId))
+        </dd>
+        <dt class = "col-sm-2">
+            الفعالية
+        </dt>
+        <dd class = "col-sm-10">
+            @(names.Title("EventId", Model.EventId))
+        </dd>
+        <dt class = "col-sm-2">
+            التدريب
+        </dt>
+        <dd class = "col-sm-10">
+            @(names.Title("InternshipId", Model.InternshipId))
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.AddedAt)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.AddedAt)
+        </dd></dl></div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

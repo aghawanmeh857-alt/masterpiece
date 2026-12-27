@@ -1,0 +1,7 @@
+@model IEnumerable<Masterpice.Models.Course>
+
+@if (TempData["CoursePublishNotice"] is string notice)
+{
+    <p class="panel" role="status">@notice</p>
+}
+<partial name="_SaeiAdminRecords" model="Model" />

@@ -33,7 +33,8 @@ public sealed class ProjectApplicantRankingController(
         var applicants = await context.ProjectApplications.AsNoTracking()
             .Where(row => row.ProjectId == projectId)
             .OrderBy(row => row.Id)
-            .Select(row => new ProjectApplicantRanking.Resume(row.Id, row.FullName, row.ResumeUrl))
+            .Select(row => new ProjectApplicantRanking.Resume(row.Id, row.FullName, row.ResumeUrl,
+                ApplicationCompleteness.Project(row.FullName, row.Email, row.Experience, row.CoverLetter, row.PortfolioUrl, row.ResumeUrl)))
             .ToListAsync(cancellation);
 
         if (input == null || input.Count < 1 || input.Count > applicants.Count)
@@ -46,7 +47,7 @@ public sealed class ProjectApplicantRankingController(
             {
                 total = applicants.Count,
                 analyzed = result.Results.Count,
-                unreadable = result.Unreadable,
+                unevaluated = result.Unevaluated,
                 applicants = result.Results.Take(input.Count)
             });
         }

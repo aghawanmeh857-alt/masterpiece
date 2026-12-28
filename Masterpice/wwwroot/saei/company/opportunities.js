@@ -11,6 +11,11 @@
   const all = () => [...sources.jobs, ...sources.internships];
   let current = 'jobs',
     saving = false;
+  let applicantKind = 'job';
+  const applicantFilters = {
+    job: { query: '', opportunity: '', status: '' },
+    internship: { query: '', opportunity: '', status: '' }
+  };
   const panel = node('section');
   panel.id = 'companyJobsPanel';
   panel.hidden = true;
@@ -218,6 +223,11 @@
       status.textContent = error.message;
     } finally {
       saving = false;
+  let applicantKind = 'job';
+  const applicantFilters = {
+    job: { query: '', opportunity: '', status: '' },
+    internship: { query: '', opportunity: '', status: '' }
+  };
       form.querySelector('[type=submit]').disabled = false;
     }
   });
@@ -277,25 +287,115 @@
     document.getElementById('newCompanyOpportunity').hidden = applicantView;
     document.getElementById('companyOpportunityTitle').textContent = labels[current];
     if (applicantView) {
-      const rows = app.companyApplications();
+      const allRequests = app.companyApplications();
+      const rows = allRequests.filter(row => row.kind === applicantKind);
+      const state = applicantFilters[applicantKind];
+      const tabs = node('div', undefined, 'applicant-kind-tabs');
+      tabs.setAttribute('role', 'group');
+      tabs.setAttribute('aria-label', 'نوع المتقدمين');
+      for (const [kind, title] of [['job', 'متقدمو الوظائف'], ['internship', 'متقدمو التدريب']]) {
+        const tab = node('button', undefined, 'secondary');
+        tab.type = 'button';
+        tab.append(node('span', title), node('span', ' (' + allRequests.filter(row => row.kind === kind).length + ')'));
+        tab.setAttribute('aria-pressed', String(kind === applicantKind));
+        tab.onclick = () => {
+          applicantKind = kind;
+          render();
+          requests.querySelector('[aria-pressed="true"]').focus();
+        };
+        tabs.append(tab);
+      }
+      const toolbar = node('div', undefined, 'table-toolbar applicant-filters');
+      const search = node('input');
+      search.type = 'search';
+      search.setAttribute('aria-label', 'ابحث عن متقدم');
+      search.placeholder = 'ابحث عن متقدم';
+      search.value = state.query;
+      const opportunity = node('select');
+      opportunity.setAttribute('aria-label', 'الفرصة');
+      opportunity.append(new Option('كل الفرص', ''));
+      const titles = new Map(rows.map(row => [String(row.id), row.title]));
+      for (const [id, title] of titles) opportunity.append(new Option(title, id));
+      opportunity.value = state.opportunity;
+      const statusFilter = node('select');
+      statusFilter.setAttribute('aria-label', 'حالة الطلب');
+      statusFilter.append(new Option('كل الحالات', ''));
+      for (const [key, title] of Object.entries(app.companyReviewLabels || {})) {
+        if ((key === 'Hired' && applicantKind === 'internship') || (key === 'Started' && applicantKind === 'job')) continue;
+        statusFilter.append(new Option(title, key));
+      }
+      statusFilter.value = state.status;
+      toolbar.append(search, opportunity, statusFilter);
+      const tableWrap = node('div', undefined, 'panel table-scroll');
+      const table = node('table', undefined, 'workspace-applicants');
+      const headingRow = table.createTHead().insertRow();
+      for (const title of ['الاسم', 'الفرصة', 'تاريخ التقديم', 'اكتمال الطلب', 'الحالة', 'الإجراءات']) {
+        const column = node('th', title);
+        column.scope = 'col';
+        headingRow.append(column);
+      }
+      const body = table.createTBody();
+      tableWrap.append(table);
+      const empty = node('p', 'لا توجد طلبات مطابقة.', 'company-empty');
+      const dialog = node('dialog', undefined, 'company-opportunity-dialog');
+      dialog.setAttribute('aria-label', 'تفاصيل الطلب');
+      const close = node('button', 'إغلاق', 'secondary');
+      close.type = 'button';
+      close.onclick = () => dialog.close();
+      const details = node('div');
+      dialog.append(close, details);
+      requests.append(tabs, toolbar, tableWrap, empty, dialog);
+      const listed = [];
+      function applyFilters() {
+        const query = state.query.trim().toLowerCase();
+        let count = 0;
+        for (const [request, row] of listed) {
+          row.hidden = Boolean(
+            (state.opportunity && String(request.id) !== state.opportunity) ||
+            (state.status && request.status !== app.companyReviewLabels[state.status]) ||
+            (query && ![request.name, request.title, request.email].filter(Boolean).join(' ').toLowerCase().includes(query))
+          );
+          if (!row.hidden) count++;
+        }
+        empty.hidden = count !== 0;
+        tableWrap.hidden = count === 0;
+      }
+      search.oninput = () => { state.query = search.value; applyFilters(); };
+      opportunity.onchange = () => { state.opportunity = opportunity.value; applyFilters(); };
+      statusFilter.onchange = () => { state.status = statusFilter.value; applyFilters(); };
       document.getElementById('companyOpportunitySummary').textContent =
         rows.length + ' طلبات على فرص شركتك';
-      if (!rows.length)
-        requests.append(node('p', 'لا توجد طلبات على فرص شركتك بعد.', 'company-empty'));
       for (const request of rows) {
         const card = node('article', undefined, 'panel company-applicant-card'),
           heading = node('div');
         heading.append(
           node('h3', request.name),
           node('p', request.title),
-          node(
-            'p',
-            [request.email, request.phone, request.experience, request.message]
-              .filter(Boolean)
-              .join(' · ')
-          ),
+          node('p', request.email || ''),
           node('span', request.status, 'company-label')
         );
+        const facts = node('dl', undefined, 'applicant-facts');
+        const years = request.experienceYears;
+        for (const [label, value] of [
+          ['اكتمال الطلب', Number.isFinite(request.completeness) ? request.completeness + '%' : ''],
+          ['رقم الهاتف', request.phone],
+          ['المدينة / الدولة', request.kind === 'job' && request.location],
+          ['سنوات الخبرة', years == null ? '' : years],
+          ['الخبرات', request.experience],
+          ['رسالة المتقدّم', request.coverLetter],
+          ['السيرة الذاتية', request.resumeUrl ? '' : 'لم تُرفق سيرة ذاتية']
+        ]) {
+          if (value === '' || value == null || value === false) continue;
+          const item = node('div');
+          const detail = node('dd');
+          const own = !['اكتمال الطلب', 'السيرة الذاتية'].includes(label);
+          const content = node(own ? 'bdi' : 'span', value);
+          if (own) content.dataset.userContent = '';
+          detail.append(content);
+          item.append(node('dt', label), detail);
+          facts.append(item);
+        }
+        heading.append(facts);
         const actions = node('div', undefined, 'row-actions');
         for (const decision of (['تم التعيين','بدأ التدريب'].includes(request.status) ? [] : ['مقبول', 'مرفوض', 'قيد المراجعة'])) {
           const button = node('button', decision, 'secondary');
@@ -333,8 +433,23 @@
           actions.append(portfolio);
         }
         card.append(heading, actions);
-        requests.append(card);
+        const row = body.insertRow();
+        for (const value of [request.name, request.title, request.date?.slice(0,10), Number.isFinite(request.completeness) ? request.completeness + '%' : '']) {
+          const cell = row.insertCell();
+          cell.append(node('bdi', value || '—'));
+        }
+        const stateCell = row.insertCell();
+        stateCell.append(node('span', request.status, 'workspace-status'));
+        const actionCell = row.insertCell();
+        const view = node('button', 'تفاصيل', 'secondary');
+        view.type = 'button';
+        view.onclick = () => { details.replaceChildren(card); dialog.showModal(); };
+        actionCell.append(view);
+        const cv = actions.querySelector('a[href^="/application-documents/"]');
+        if (cv) actionCell.append(cv.cloneNode(true));
+        listed.push([request, row]);
       }
+      applyFilters();
     } else {
       const summary = document.getElementById('companyOpportunitySummary');
       if (loading.has(current)) {
@@ -399,6 +514,27 @@
           const requirements = node('p',row.requirements || '');
           for (const field of [title,description,requirements]) field.dataset.userContent = '';
           modal.append(title,description,requirements,info.cloneNode(true),close);
+          if (current === 'internships') {
+            const payment = node('p', 'جارٍ تحميل ملخص المدفوعات.');
+            payment.setAttribute('role', 'status');
+            modal.insertBefore(payment, close);
+            const endpoint = new URL('../../CompanyData/InternshipPaymentSummary', location.href);
+            endpoint.searchParams.set('id', row.id);
+            fetch(endpoint, { cache: 'no-store', redirect: 'error' }).then(async response => {
+              if (!response.ok) throw new Error();
+              const result = await response.json();
+              if (!modal.open) return;
+              if (!result.paidItems) {
+                payment.textContent = result.isFree ? 'التدريب مجاني.' : 'لا توجد مدفوعات اختبارية مؤكدة.';
+                return;
+              }
+              const title = node('strong', 'المدفوعات الاختبارية المؤكدة');
+              const amount = new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en' : 'ar-JO', {
+                style: 'currency', currency: 'USD'
+              }).format(result.total);
+              payment.replaceChildren(title, ' · ' + amount);
+            }).catch(() => { if (modal.open) payment.textContent = 'تعذّر تحميل ملخص المدفوعات.'; });
+          }
           document.body.append(modal);
           modal.showModal();
         };

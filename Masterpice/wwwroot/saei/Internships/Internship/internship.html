@@ -26,14 +26,15 @@
     <link rel="stylesheet" href="../../assets/cards.css" />
     <link rel="stylesheet" href="../../assets/fonts.css" />
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
-    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
+    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-10" />
     <link rel="stylesheet" href="../../assets/payment.css?v=paypal3" />
-    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls1" />
-    <link rel="stylesheet" href="../../assets/saei-design.css?v=amman1" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls2" />
+    <link rel="stylesheet" href="../../assets/saei-design.css?v=final7" />
+    <link rel="stylesheet" href="../../assets/opportunity-application.css?v=4" />
   </head>
   <body data-section="internships" data-kind="internship">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
-    <script src="../../assets/shared-navbar.js?v=full-language" data-mode="site"></script>
+    <script src="../../assets/shared-navbar.js?v=murshid-voice" data-mode="site"></script>
     <main id="mainContent" tabindex="-1" class="container-xl account-page">
       <a class="details-link mb-4" href="../internships.html">→ العودة إلى فرص التدريب</a>
       
@@ -41,36 +42,19 @@
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
       </section>
       <div id="detailContent">
-        <section class="account-heading internship-detail-heading" aria-labelledby="detailTitle">
+        <section class="account-heading internship-detail-heading opportunity-heading" aria-labelledby="detailTitle">
           <div
             ><p class="eyebrow">سعي / تفاصيل فرصة التدريب</p
-            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="detailDescription"></p
+            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="opportunityCompany" class="opportunity-company"></p
           ></div>
           <a href="#internshipApplication" class="btn btn-orange application-shortcut"
             >قدّم على فرصة التدريب ↓</a
           >
         </section>
-        <div class="detail-grid internship-information">
-          <div class="account-stack internship-main-details">
-            <section class="account-panel" aria-labelledby="tasksTitle"
-              ><h2 id="tasksTitle">ما الذي ستعمل عليه؟</h2
-              ><ul id="detailTasks" class="detail-list"></ul
-            ></section>
-            <section class="account-panel" aria-labelledby="requirementsTitle"
-              ><h2 id="requirementsTitle">المهارات والمتطلبات</h2
-              ><ul id="detailRequirements" class="detail-list"></ul
-            ></section>
-          </div>
-          <aside class="account-panel internship-facts" aria-labelledby="factsTitle"
-            ><h2 id="factsTitle">معلومات التدريب</h2><dl id="detailFacts" class="detail-facts"></dl
-            ><a href="#internshipApplication" class="details-link"
-              >انتقل إلى نموذج التقديم ↓</a
-            ></aside
-          >
-        </div>
-        <section
+        <div class="opportunity-layout">
+<section
           class="account-panel internship-application"
-          id="internshipApplication"
+          id="internshipApplication" tabindex="-1"
           aria-labelledby="previewFormTitle"
         >
           <div class="application-heading"
@@ -80,16 +64,9 @@
               ><p>أضف معلوماتك واهتمامك بالتدريب، ثم تابع طلبك من لوحة حسابك.</p></div
             ><span class="application-demo-label">طلب تدريب</span></div
           >
+          <p class="opportunity-gate" role="status" hidden></p>
+          <button type="button" class="btn btn-orange opportunity-login" hidden>تسجيل الدخول</button>
           <form autocomplete="off" id="previewForm" novalidate>
-              <div class="field">
-                <label for="trainingExperience">المهارات والخبرة ذات الصلة</label>
-                <textarea id="trainingExperience" name="experience" class="form-control" rows="3" maxlength="1000"></textarea>
-              </div>
-              <div class="field">
-                <label for="trainingResume">السيرة الذاتية</label>
-                <input id="trainingResume" name="resume" class="form-control" type="file" accept=".pdf,.doc,.docx" aria-describedby="trainingResumeHint" required />
-                <small id="trainingResumeHint">PDF أو Word، بحد أقصى 5 ميغابايت.</small>
-              </div>
             <div class="application-fields">
               <div class="field"
                 ><label for="previewName">الاسم الكامل</label
@@ -115,16 +92,24 @@
                   required
                   dir="ltr"
               /></div>
+              <div class="field">
+                <label for="trainingResume">السيرة الذاتية (CV)</label>
+                <input id="trainingResume" name="resume" class="form-control" type="file" accept=".pdf,.doc,.docx" aria-describedby="trainingResumeHint" />
+                <small id="trainingResumeHint">PDF أو Word، حتى 5 ميغابايت. يُحفظ مع الطلب ويظهر للشركة الناشرة.</small>
+              </div>
+              <div class="field">
+                <label for="trainingExperience">المهارات والخبرة ذات الصلة</label>
+                <textarea id="trainingExperience" name="experience" class="form-control" rows="3" maxlength="1000"></textarea>
+              </div>
               <div id="messageField" class="field application-message"
-                ><label for="previewMessage">لماذا أنت مهتم بهذه الفرصة؟</label
+                ><label for="previewMessage">ما الذي يدفعك للتقديم، وما الذي تتطلع لتعلّمه؟</label
                 ><textarea
                   id="previewMessage"
                   class="form-control"
                   dir="auto"
                   rows="4"
                   maxlength="1000"
-                  placeholder="احكِ لنا عن مهاراتك وما تتطلّع لتعلّمه خلال التدريب…"
-                  required
+                  placeholder="اذكر سبب اختيارك لهذا التدريب وما تريد أن تتعلّمه."
                 ></textarea
                 ><small>حتى 1000 حرف.</small></div
               >
@@ -145,6 +130,28 @@
             ><a class="btn btn-orange" href="../../Account/Dashboard/dashboard.html?tab=application">لوحة المتابعة ←</a></div
           >
         </section>
+          <aside class="account-stack opportunity-sidebar">
+            <section class="account-panel opportunity-description">
+              <h2>وصف الفرصة</h2><p id="detailDescription"></p>
+            </section>
+        <div class="detail-grid internship-information">
+          <div class="account-stack internship-main-details">
+            <section class="account-panel" aria-labelledby="tasksTitle"
+              ><h2 id="tasksTitle">ما الذي ستعمل عليه؟</h2
+              ><ul id="detailTasks" class="detail-list"></ul
+            ></section>
+            <section class="account-panel" aria-labelledby="requirementsTitle"
+              ><h2 id="requirementsTitle">المهارات والمتطلبات</h2
+              ><ul id="detailRequirements" class="detail-list"></ul
+            ></section>
+          </div>
+          <aside class="account-panel internship-facts" aria-labelledby="factsTitle"
+            ><h2 id="factsTitle">معلومات التدريب</h2><dl id="detailFacts" class="detail-facts"></dl
+            ></aside
+          >
+        </div>
+          </aside>
+        </div>
       </div>
     </main>
     <footer class="page-footer container-xl">
@@ -157,6 +164,7 @@
 
     <script src="../../assets/payment.js?v=paypal4"></script>
     <script src="../../assets/theme.js"></script>
-    <script src="internship.js?v=cv"></script>
+    <script src="../../assets/opportunity-application.js?v=3"></script>
+    <script src="internship.js?v=inline-application"></script>
   </body>
 </html>

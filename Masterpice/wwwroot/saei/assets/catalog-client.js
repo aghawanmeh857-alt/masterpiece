@@ -32,8 +32,10 @@
         extra: training ? (item.applicationFee > 0 ? 'fee' : item.amount > 0 ? 'paid' : 'unpaid') : item.extra || '',
         applicationFee: item.applicationFee || 0,
         offer: training
-          ? (item.amount > 0 ? 'مكافأة شهرية ' + money(item.amount) : 'بدون مكافأة شهرية') +
-            (item.applicationFee > 0 ? ' · رسوم التدريب ' + money(item.applicationFee) : ' · بدون رسوم تدريب')
+          ? [
+              item.amount > 0 ? 'مكافأة شهرية ' + money(item.amount) : null,
+              item.applicationFee > 0 ? 'رسوم التدريب ' + money(item.applicationFee) : 'بدون رسوم تدريب'
+            ].filter(Boolean).join(' · ')
           : item.amount == null ? 'بالاتفاق' : money(item.amount) + ' / شهر'
       };
     }

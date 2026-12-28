@@ -24,7 +24,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
     {
         var owner = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(owner)) return Forbid();
-        var removal = new ContentRemoval(context);
+        var removal = HttpContext.RequestServices.GetRequiredService<ContentRemoval>();
         if (!input.Confirmed)
         {
             var preview = await removal.Preview(input.Kind, input.Id, owner, ct);

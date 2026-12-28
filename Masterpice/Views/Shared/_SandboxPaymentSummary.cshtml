@@ -1,0 +1,18 @@
+@model Masterpice.SandboxPaymentSummary
+<section class="panel p-3 mt-3" aria-labelledby="sandboxPaymentHeading">
+    <h2 id="sandboxPaymentHeading">المدفوعات الاختبارية المؤكدة</h2>
+    @if (Model.PaidItems == 0)
+    {
+        <p>لا توجد مدفوعات اختبارية مؤكدة.</p>
+    }
+    else
+    {
+        <dl class="row mb-0">
+            <dt class="col-sm-6">عدد البنود المدفوعة</dt>
+            <dd class="col-sm-6">@Model.PaidItems</dd>
+            <dt class="col-sm-6">الإجمالي المؤكد</dt>
+            <dd class="col-sm-6"><bdi>@Model.Total.ToString("N2") USD</bdi></dd>
+        </dl>
+    }
+</section>
+

@@ -25,6 +25,7 @@
   upload.append(cv.querySelector('.profile-tools-actions'));
   upload.after(cv.querySelector('#cvPreview'));
   const get = (id) => document.getElementById(id);
+  const localText = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
   const details = (app.cv ||= { experience: '', education: '', languages: '' });
   for (const [key, id] of [['experience', 'cvExperience']]) get(id).value = details[key];
   async function saveDocuments(type, files) {
@@ -53,11 +54,11 @@
       view.href = file.url;
       view.target = '_blank';
       view.rel = 'noopener';
-      view.setAttribute('aria-label', 'عرض ' + file.name);
+      view.setAttribute('aria-label', localText('عرض ', 'View ') + file.name);
       const download = node('a', 'تحميل');
       download.href = file.url;
       download.download = file.name;
-      download.setAttribute('aria-label', 'تحميل ' + file.name);
+      download.setAttribute('aria-label', localText('تحميل ', 'Download ') + file.name);
       actions.append(view, download);
       row.append(copy, actions);
       get('cvEducationList').append(row);
@@ -84,7 +85,7 @@
   renderEducation();
   let fileRequest = 0;
   get('cvFileName').textContent = app.cvFile
-    ? 'الملف الحالي: ' + app.cvFile.name
+    ? localText('الملف الحالي: ', 'Current file: ') + app.cvFile.name
     : 'لم ترفع ملفًا بعد.';
   get('cvFile').addEventListener('change', async () => {
     const request = ++fileRequest,
@@ -96,7 +97,7 @@
       if (request !== fileRequest) return;
       [app.cvFile] = await saveDocuments('resume', [file]);
       app.log?.('document', 'تحديث ملف السيرة الذاتية', file.name);
-      get('cvFileName').textContent = 'الملف الحالي: ' + app.cvFile.name;
+      get('cvFileName').textContent = localText('الملف الحالي: ', 'Current file: ') + app.cvFile.name;
       get('cvFileStatus').textContent = 'سيرتك جاهزة للعرض والتحميل.';
       window.dispatchEvent(new Event('saei:profile-documents'));
       get('cvPreview').replaceChildren();
@@ -118,7 +119,8 @@
       ['نبذة مهنية', app.profile.bio],
       ['المهارات', app.profile.skills],
       ['الخبرات العملية', details.experience],
-      ['التعليم والشهادات', (app.cvEducationFiles || []).map((file) => file.name).join('\n')]
+      ['التعليم والشهادات', (app.cvEducationFiles || []).map((file) => file.name).join('\n')],
+      ['شهادات سعي', (app.issuedCertificateTitles || []).join('\n')]
     ]) {
       if (!text) continue;
       section.append(node('h2', heading), node('p', text));

@@ -4,47 +4,62 @@
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<h2 data-user-content dir="auto">@Model.Title</h2>
+<section class="panel course-lesson-management" aria-labelledby="courseLessonsTitle">
+    @{ var lessons = (IReadOnlyList<Masterpice.Models.CourseLesson>)ViewData["CourseLessons"]!;
+       var theme = Context.Request.Query["theme"].ToString(); }
+    <div class="panel-heading">
+        <h2 id="courseLessonsTitle">دروس الدورة</h2>
+        <a class="primary" asp-controller="CourseLessons" asp-action="Create" asp-route-courseId="@Model.Id" asp-route-theme="@theme">+ إضافة درس</a>
+    </div>
+    @if (lessons.Count == 0)
+    {
+        <p>لا توجد دروس لهذه الدورة بعد.</p>
+    }
+    else
+    {
+        <div class="table-scroll"><table>
+            <thead><tr><th scope="col">الترتيب</th><th scope="col">عنوان الدرس</th><th scope="col">الفيديو</th><th scope="col">الإجراءات</th></tr></thead>
+            <tbody>
+            @for (var index = 0; index < lessons.Count; index++)
+            {
+                var lesson = lessons[index];
+                <tr>
+                    <td>@(index + 1)</td>
+                    <td data-user-content dir="auto">@lesson.Title</td>
+                    <td>@(string.IsNullOrWhiteSpace(lesson.VideoUrl) ? "لا يوجد فيديو" : "الفيديو مرفق")</td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="secondary" asp-controller="CourseLessons" asp-action="Edit" asp-route-id="@lesson.Id" asp-route-fromCourse="@Model.Id" asp-route-theme="@theme">تعديل الدرس</a>
+                            <a class="secondary" asp-controller="CourseLessons" asp-action="Delete" asp-route-id="@lesson.Id" asp-route-fromCourse="@Model.Id" asp-route-theme="@theme">حذف</a>
+                            <form asp-controller="CourseLessons" asp-action="Move" asp-route-id="@lesson.Id" asp-route-courseId="@Model.Id" asp-route-theme="@theme" method="post">
+                                <button class="secondary" name="direction" value="-1" type="submit" disabled="@(index == 0)" aria-label="تحريك لأعلى">↑</button>
+                                <button class="secondary" name="direction" value="1" type="submit" disabled="@(index == lessons.Count - 1)" aria-label="تحريك لأسفل">↓</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
 
-<div>
-    <h4>Course</h4>
-    <hr />
+<section aria-labelledby="courseSummaryTitle">
+    <div class="panel-heading">
+        <h2 id="courseSummaryTitle">بيانات الدورة</h2>
+        <a class="secondary" asp-action="Edit" asp-route-id="@Model.Id" asp-route-theme="@Context.Request.Query["theme"].ToString()">تعديل الدورة</a>
+    </div>
     <dl class="row">
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.AdminUserId)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.AdminUserId)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CompanyId)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CompanyId)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Title)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Title)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Description)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ImageUrl)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.ImageUrl)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DetailsPdfUrl)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.DetailsPdfUrl)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Price)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Price)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Category)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Category)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Skills)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Skills)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.InstructorName)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.InstructorName)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Level)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Level)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DurationMinutes)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.DurationMinutes)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Capacity)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Capacity)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Status)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Status)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
+        <dt class="col-sm-3">الوصف</dt><dd class="col-sm-9 text-break" data-user-content dir="auto">@Model.Description</dd>
+        <dt class="col-sm-3">المجال</dt><dd class="col-sm-9" data-user-content>@Model.Category</dd>
+        <dt class="col-sm-3">السعر</dt><dd class="col-sm-9">@(Model.Price.GetValueOrDefault() > 0 ? Model.Price?.ToString("N2") + " USD" : "مجاني")</dd>
+        <dt class="col-sm-3">عدد المقاعد</dt><dd class="col-sm-9">@(Model.Capacity?.ToString() ?? "غير محدد")</dd>
+        <dt class="col-sm-3">الحالة</dt><dd class="col-sm-9">@Model.Status</dd>
     </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+</section>
+
+@if (ViewData["SandboxPayments"] is Masterpice.SandboxPaymentSummary payments)
+{
+    <partial name="_SandboxPaymentSummary" model="payments" />
+}

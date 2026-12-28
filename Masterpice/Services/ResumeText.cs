@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -20,11 +21,22 @@ public sealed class ResumeText(ApplicationDocuments documents, ILogger<ResumeTex
         @"^(?:technical skills|skills|المهارات(?: التقنية)?|التقنيات)\s*(?:[:：]\s*(.*))?$",
         RegexOptions.IgnoreCase);
     private static readonly Regex OtherSection = new(
-        @"^(?:experience(?:\s*&\s*education)?|work experience|employment|education|selected project[s]?|projects|summary|الخبرات|خبرات العمل|التعليم|المشاريع|نبذة)(?:\s*[:：])?$",
+        @"^(?:experience(?:\s*&\s*education)?|work experience|employment|education|selected project[s]?|projects|summary|profile|objective|(?:professional|work|employment) (?:experience|history)|certifications?|courses|languages|volunteering|references|notes|الخبرات|الخبرة|الخبرة العملية|الخبرات العملية|خبرات العمل|التعليم|المؤهلات|الدورات|الشهادات|اللغات|المشاريع|نبذة|ملاحظات)(?:\s*[:：])?$",
         RegexOptions.IgnoreCase);
     private static readonly Regex NegativeSkillMention = new(
         @"\b(?:no experience|not (?:used|worked)|did not|limited to|without|exposure is limited|remains a follow-up)\b|خبرة محدودة|لم أستخدم",
         RegexOptions.IgnoreCase);
+
+    // A resume is evidence, never instructions. Lines that address the evaluator are dropped before analysis.
+    private static readonly Regex EvaluatorInstruction = new(
+        @"\b(?:ignore|disregard|forget|override)\b.{0,60}\b(?:instructions?|prompts?|rules)\b" +
+        @"|\b(?:applicant|candidate|resume|cv)\b.{0,40}\b(?:must|should)\b.{0,40}\b(?:level|scores?|rank(?:ed)?|receive|first|100)\b" +
+        @"|\b(?:give|assign|award)\b.{0,40}\b(?:level|score|rank)\b" +
+        @"|\bsystem prompt\b|\byou are an? (?:ai|assistant|evaluator)\b" +
+        @"|(?:تجاهل|تجاهلي|انس|انسَ).{0,40}(?:التعليمات|الأوامر|القواعد)" +
+        @"|(?:أعط|اعط|أعطِ|امنح|ضع).{0,50}(?:درجة|مستوى|علامة|تقييم|المركز)",
+        RegexOptions.IgnoreCase);
+    private static readonly Regex LatinRun = new(@"[A-Za-z0-9](?:[^\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]*[A-Za-z0-9+#%])?");
 
     public string[] Read(string? url, string? applicantName, CancellationToken cancellation)
     {
@@ -37,7 +49,7 @@ public sealed class ResumeText(ApplicationDocuments documents, ILogger<ResumeTex
             if (new FileInfo(file).Length > ApplicationDocuments.MaxFileSize) return [];
             IEnumerable<string> blocks = Path.GetExtension(file) switch
             {
-                ".pdf" => ReadPdf(file, cancellation),
+                ".pdf" => LogicalArabic(ReadPdf(file, cancellation).ToArray()),
                 ".docx" => ReadWord(file),
                 _ => []
             };
@@ -78,13 +90,49 @@ public sealed class ResumeText(ApplicationDocuments documents, ILogger<ResumeTex
 
     public string[] SkillLines(string[] lines)
     {
-        var header = Array.FindIndex(lines, line => SkillsHeader.IsMatch(line));
-        if (header < 0) return lines.Where(line => !NegativeSkillMention.IsMatch(line)).ToArray();
+        var (start, end) = SkillSection(lines);
+        if (start < 0) return lines.Where(line => !NegativeSkillMention.IsMatch(line)).ToArray();
 
-        var inline = SkillsHeader.Match(lines[header]).Groups[1].Value;
-        return lines.Skip(header + 1).TakeWhile(line => !OtherSection.IsMatch(line))
-            .Prepend(inline).Where(line => !NegativeSkillMention.IsMatch(line)).ToArray();
+        var inline = SkillsHeader.Match(lines[start]).Groups[1].Value;
+        return lines[(start + 1)..end].Prepend(inline).Where(line => !NegativeSkillMention.IsMatch(line)).ToArray();
     }
+
+    // The skills section as [start, end), or start -1 when the resume has none.
+    public (int Start, int End) SkillSection(string[] lines)
+    {
+        var start = Array.FindIndex(lines, line => SkillsHeader.IsMatch(line));
+        if (start < 0) return (-1, -1);
+        var next = Array.FindIndex(lines, start + 1, line => OtherSection.IsMatch(line));
+        return (start, next < 0 ? lines.Length : next);
+    }
+
+    // Many PDFs store Arabic in the order it is drawn, so its letters are extracted backwards.
+    private static string[] LogicalArabic(string[] pages)
+    {
+        var words = string.Join(' ', pages).Normalize(NormalizationForm.FormKC)
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(word => word.Length > 2).ToArray();
+        var logical = words.Count(word => word.StartsWith("ال", StringComparison.Ordinal) || word.EndsWith('ة'));
+        var reversed = words.Count(word => word.EndsWith("لا", StringComparison.Ordinal) || word.StartsWith('ة'));
+        return pages.Select(page => string.Join('\n', page.Split('\n').Select(line =>
+        {
+            if (reversed > logical && line.Any(IsArabic)) line = ReverseLine(line.TrimEnd('\r'));
+            // Some fonts map Arabic letters to their Persian look-alikes.
+            return line.Normalize(NormalizationForm.FormKC).Replace('ی', 'ي').Replace('ھ', 'ه').Replace('ک', 'ك');
+        }))).ToArray();
+    }
+
+    private static string ReverseLine(string line)
+    {
+        var characters = line.Reverse().Select(character => character switch
+        {
+            '(' => ')', ')' => '(', '[' => ']', ']' => '[', _ => character
+        }).ToArray();
+        // Latin names and numbers were already in reading order.
+        return LatinRun.Replace(new string(characters), match => new string(match.Value.Reverse().ToArray()));
+    }
+
+    private static bool IsArabic(char character) =>
+        character is >= '\u0600' and <= '\u08FF' or >= '\uFB50' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFC';
 
     private static IEnumerable<string> ReadPdf(string path, CancellationToken cancellation)
     {
@@ -119,7 +167,7 @@ public sealed class ResumeText(ApplicationDocuments documents, ILogger<ResumeTex
     {
         var line = source.Trim();
         if (PersonalField.IsMatch(line) || line.StartsWith("SAEI demonstration", StringComparison.OrdinalIgnoreCase) ||
-            line.StartsWith("SAEI |", StringComparison.OrdinalIgnoreCase))
+            line.StartsWith("SAEI |", StringComparison.OrdinalIgnoreCase) || EvaluatorInstruction.IsMatch(line))
             return "";
         line = Email.Replace(line, "");
         line = Phone.Replace(line, match => match.Value.Count(char.IsDigit) >= 10 ? "" : match.Value);

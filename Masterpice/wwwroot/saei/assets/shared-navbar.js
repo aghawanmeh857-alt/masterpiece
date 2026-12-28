@@ -39,10 +39,10 @@
     : 'site-header shared-navbar';
   header.dataset.navbarMode = mode;
   if (mode === 'auth') {
-    header.innerHTML = `<div class="container-xl header-inner">${brand}<a class="auth-home-link" href="${url('hero/userHero.html')}">العودة للرئيسية ←</a></div>`;
+    header.innerHTML = `<div class="container-xl header-inner">${brand}<div class="auth-nav-actions"><a class="auth-home-link" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" href="${url('hero/userHero.html')}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a></div></div>`;
   } else {
     const section = hero ? 'lobby' : document.body.dataset.section;
-    const navigation = `<details class="site-navigation${hero ? ' hero-navigation' : ''}" open><summary aria-label="الأقسام"><span class="hero-menu-label">الأقسام</span><span aria-hidden="true">☰</span></summary><nav class="${hero ? 'room-nav' : 'section-nav'}" aria-label="أقسام سعي">${links
+    const navigation = `<details class="site-navigation${hero ? ' hero-navigation' : ''}" open><summary aria-label="الأقسام"><span class="hero-menu-label">الأقسام</span><span aria-hidden="true">${hero ? "☰" : "▾"}</span></summary><nav class="${hero ? 'room-nav' : 'section-nav'}" aria-label="أقسام سعي">${links
       .filter((_, index) => !hero || index < 6)
       .map(
         ([id, label, path]) =>
@@ -69,7 +69,7 @@
   script.replaceWith(header);
   if (mode !== "auth") {
     const notifications = document.createElement("script");
-    notifications.src = new URL("assets/notifications.js?v=1", root).href;
+    notifications.src = new URL("assets/notifications.js?v=4", root).href;
     document.head.append(notifications);
   }
   if (script.dataset.workspace !== undefined) {
@@ -102,6 +102,6 @@
   }
 
   const localization = document.createElement('script');
-  localization.src = new URL('assets/interface-language.js?v=1', root).href;
+  localization.src = new URL('assets/interface-language.js?v=application-prefill', root).href;
   document.head.append(localization);
 })();

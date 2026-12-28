@@ -1,32 +1,64 @@
+@using System.Globalization
 @inject Masterpice.Data.ApplicationDbContext Db
-@{
-    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
-}
 @model Masterpice.Models.Order
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "تفاصيل الطلب";
+    var theme = Context.Request.Query["theme"].ToString();
+    var names = await AdminRecordNames.LoadAsync(Db, new object[] { Model }, Context.RequestAborted);
+    var items = Model.Items.OrderBy(row => row.Id).ToList();
+    var itemNames = await AdminRecordNames.LoadAsync(Db, items.Cast<object>().ToList(), Context.RequestAborted);
+    string Money(decimal? value) => (value ?? 0).ToString("0.00", CultureInfo.InvariantCulture) + " USD";
+    string Date(DateTime? value) => value?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "—";
+    var order = AdminRecordRow.From(Model, names);
 }
-
-<h1>Details</h1>
-
-<div>
-    <h4>Order</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Id)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Id)</dd>
-        <dt class="col-sm-3">المستخدم</dt>
-        <dd class="col-sm-9 text-break">@(names.User(Model.UserId))</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TotalAmount)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.TotalAmount)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Status)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.Status)</dd>
-        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
-        <dd class="col-sm-9 text-break">@Html.DisplayFor(model => model.CreatedAt)</dd>
-    </dl>
+<h2 class="record-title">طلب #@Model.Id</h2>
+<dl class="record-fields">
+    <div><dt>المشتري</dt><dd><a asp-controller="Users" asp-action="Details" asp-route-id="@Model.UserId" asp-route-theme="@theme"><bdi data-user-content>@names.User(Model.UserId)</bdi></a></dd></div>
+    <div><dt>الإجمالي</dt><dd><bdi>@Money(Model.TotalAmount)</bdi></dd></div>
+    <div><dt>الحالة</dt><dd>@if (string.IsNullOrWhiteSpace(order.StatusLabel)) { <text>—</text> } else { <span class="badge @order.StatusClass">@order.StatusLabel</span> }</dd></div>
+    <div><dt>تاريخ الإنشاء</dt><dd><bdi>@Date(Model.CreatedAt)</bdi></dd></div>
+</dl>
+<div class="user-sections">
+    <section class="wide">
+        <h2><span>بنود الطلب</span> <bdi dir="ltr">(@items.Count)</bdi></h2>
+        @if (items.Count == 0) { <p class="muted">لا توجد بنود في هذا الطلب.</p> }
+        else
+        {
+            <ul class="user-rows">
+                @foreach (var item in items)
+                {
+                    var (kind, controller, target) = item.CourseId != null ? ("دورة", "Courses", item.CourseId)
+                        : item.EventId != null ? ("فعالية", "Events", item.EventId)
+                        : item.InternshipId != null ? ("تدريب", "Internships", item.InternshipId) : ("محتوى محذوف", null, (int?)null);
+                    var title = AdminRecordRow.From(item, itemNames).Title ?? $"بند #{item.Id}";
+                    <li>
+                        @if (controller != null) { <a asp-controller="@controller" asp-action="Details" asp-route-id="@target" asp-route-theme="@theme"><bdi data-user-content>@title</bdi></a> }
+                        else { <bdi data-user-content>@title</bdi> }
+                        <span class="badge">@kind</span>
+                        <small dir="ltr">@Money(item.Price)</small>
+                        <a class="text-button" asp-controller="OrderItems" asp-action="Edit" asp-route-id="@item.Id" asp-route-theme="@theme">تعديل البند</a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="wide">
+        <h2><span>المدفوعات</span> <bdi dir="ltr">(@Model.Payments.Count)</bdi></h2>
+        @if (Model.Payments.Count == 0) { <p class="muted">لا توجد مدفوعات لهذا الطلب.</p> }
+        else
+        {
+            <ul class="user-rows">
+                @foreach (var payment in Model.Payments.OrderBy(row => row.Id))
+                {
+                    var row = AdminRecordRow.From(payment, names);
+                    <li><a asp-controller="Payments" asp-action="Details" asp-route-id="@payment.Id" asp-route-theme="@theme">دفعة #@payment.Id</a>
+                        <span class="badge @row.StatusClass">@row.StatusLabel</span>
+                        <small dir="ltr">@payment.PaymentMethod · @Money(payment.Amount) · @Date(payment.PaidAt)</small></li>
+                }
+            </ul>
+        }
+    </section>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="request-actions">
+    <a class="secondary" asp-action="Edit" asp-route-id="@Model.Id" asp-route-theme="@theme">تعديل الطلب</a>
 </div>

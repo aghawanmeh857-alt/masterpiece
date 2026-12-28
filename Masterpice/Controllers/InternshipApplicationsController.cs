@@ -66,7 +66,7 @@ public class InternshipApplicationsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(internshipApplication);
@@ -124,7 +124,7 @@ public class InternshipApplicationsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(internshipApplication);
             }
 

@@ -1,1 +1,4 @@
 App_Data/
+
+# codebase-index cache (machine-local; do not commit)
+.claude/cache/codebase-index/

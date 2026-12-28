@@ -38,6 +38,7 @@ public class EventsController : Controller
             return NotFound();
         }
 
+        ViewData["SandboxPayments"] = await Masterpice.SandboxPaymentSummary.ReadAsync(_context.OrderItems.Where(item => item.EventId == id), HttpContext.RequestAborted);
         return View(eventRecord);
     }
 
@@ -82,7 +83,7 @@ public class EventsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(eventRecord);
@@ -162,7 +163,7 @@ public class EventsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(eventRecord);
             }
 
@@ -177,7 +178,7 @@ public class EventsController : Controller
         if (id == null) return NotFound();
         var model = await _context.Events.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id);
         if (model == null) return NotFound();
-        var preview = await new Masterpice.ContentRemoval(_context)
+        var preview = await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
             .Preview("events", id.Value, null, HttpContext.RequestAborted);
         if (preview == null) return NotFound();
         ViewData["Removal"] = preview;
@@ -195,7 +196,7 @@ public class EventsController : Controller
         }
         try
         {
-            if (await new Masterpice.ContentRemoval(_context)
+            if (await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
                 .Execute("events", id.Value, null, stamp, HttpContext.RequestAborted))
             {
                 TempData["RemovalNotice"] = "تم حذف المحتوى وتوابعه مع حفظ الحسابات والسجلات المالية.";

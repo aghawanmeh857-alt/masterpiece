@@ -3,7 +3,7 @@ const form = document.querySelector('form#account');
 const continuation = document.getElementById('loginContinue');
 let successPoseReady;
 const guide = panel
-  ? import('./murshid-presenter.js?v=inline-success')
+  ? import('./murshid-presenter.js?v=5')
       .then(({ present }) => present(panel, { onSuccessPose: () => successPoseReady?.() }))
       .catch(() => {
         panel.dataset.pose = panel.dataset.result || '';
@@ -108,6 +108,8 @@ form?.addEventListener('submit', async event => {
     if (summary) summary.textContent = 'تعذّر إتمام الطلب. حاول مرة أخرى.';
   } finally {
     if (!leaving) {
+      // The stylesheet hides a summary that still carries the 'valid' class.
+      summary.classList.remove('validation-summary-valid');
       submitting = false;
       button.disabled = false;
     }

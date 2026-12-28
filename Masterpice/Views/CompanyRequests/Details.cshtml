@@ -1,0 +1,60 @@
+@model Masterpice.Controllers.CompanyRequestDetails
+@{
+    var pending = !Model.ApprovedAt.HasValue && !Model.Rejected;
+    var available = ViewData["DocumentAvailable"] is true;
+    string Text(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+}
+@if (TempData["DecisionError"] is string error) { <p role="alert" class="text-danger">@error</p> }
+<h2 class="record-title" data-user-content dir="auto">@Model.Name</h2>
+<dl class="record-fields">
+    <div><dt>رقم طلب التسجيل</dt><dd>@Model.Id</dd></div>
+    <div><dt>الحالة</dt><dd><span class="badge @(Model.ApprovedAt.HasValue ? "published" : Model.Rejected ? "archived" : "pending")">@(Model.ApprovedAt.HasValue ? "تمت الموافقة" : Model.Rejected ? "مرفوض" : "بانتظار الموافقة")</span></dd></div>
+    <div><dt>اسم الشركة</dt><dd data-user-content dir="auto">@Model.Name</dd></div>
+    <div><dt>البريد الإلكتروني</dt><dd><bdi>@Model.Email</bdi></dd></div>
+    <div><dt>مجال الشركة</dt><dd data-user-content dir="auto">@Text(Model.Industry)</dd></div>
+    <div><dt>عنوان الشركة</dt><dd data-user-content dir="auto">@Text(Model.Address)</dd></div>
+    <div><dt>هاتف الشركة</dt><dd><bdi>@Text(Model.Phone)</bdi></dd></div>
+    <div><dt>الموقع الإلكتروني</dt><dd><bdi>@Text(Model.WebsiteUrl)</bdi></dd></div>
+    <div><dt>جهة الاتصال</dt><dd data-user-content dir="auto">@Text(Model.ContactPerson)</dd></div>
+    <div class="wide"><dt>نبذة عن الشركة</dt><dd data-user-content dir="auto" style="white-space:pre-wrap">@Text(Model.Description)</dd></div>
+    <div><dt>تاريخ الطلب</dt><dd><bdi>@Model.RequestedAt.ToString("yyyy-MM-dd HH:mm") UTC</bdi></dd></div>
+    @if (Model.ApprovedAt.HasValue)
+    {
+        <div><dt>تاريخ الموافقة</dt><dd><bdi>@Model.ApprovedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</bdi></dd></div>
+    }
+</dl>
+<section class="request-document @(available ? null : "missing")" aria-labelledby="registerTitle">
+    <h2 id="registerTitle">السجل التجاري</h2>
+    @if (available)
+    {
+        <p><span>اسم الملف</span>: <bdi data-user-content>@Model.DocumentName</bdi>
+            · <span>الحجم</span>: <bdi>@(((Model.DocumentSize ?? 0) / 1024m).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)) KB</bdi></p>
+        <div class="request-actions">
+            <a class="secondary" asp-action="Document" asp-route-id="@Model.Id" target="_blank" rel="noopener">عرض المستند</a>
+            <a class="secondary" asp-action="Document" asp-route-id="@Model.Id" asp-route-download="true">تحميل المستند</a>
+        </div>
+    }
+    else if (Model.DocumentFile == null)
+    {
+        <p>لم يُرفق سجل تجاري مع هذا الطلب لأنه أُرسل قبل أن يصبح المستند إلزاميًا. تحقق من الشركة قبل الموافقة.</p>
+    }
+    else
+    {
+        <p>سُجّل مستند لهذا الطلب لكن ملفه غير موجود على الخادم.</p>
+    }
+</section>
+@if (pending)
+{
+    <div class="request-actions">
+        <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="primary">موافقة وإنشاء الحساب</button>
+        </form>
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post" onsubmit="return confirm(document.documentElement.lang==='en'?'Reject this request?':'رفض هذا الطلب؟')">
+            <button type="submit" class="secondary">رفض الطلب</button>
+        </form>
+    </div>
+}
+else
+{
+    <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة.</p>
+}

@@ -67,38 +67,4 @@
     new MutationObserver(enhance).observe(list, { childList: true });
     enhance();
   }
-  const title = document.getElementById('detailTitle');
-  if (!title || document.body.dataset.kind !== 'project') return;
-  const id = new URLSearchParams(location.search).get('id') || '1';
-  const data = specifics[id];
-  if (!data) return;
-  const container = document.querySelector('#projectDetailsPanel .account-stack');
-  if (!container) return;
-  for (const [heading, items] of [
-    ['هدف المشروع', [data.goal]],
-    ['المخرجات المطلوبة', data.outputs],
-    ['مراحل التنفيذ', data.steps],
-    [
-      'آلية العمل والتسليم',
-      [
-        'الاتفاق على نطاق العمل والجدول قبل البدء.',
-        'مراجعة أولية ومراجعة نهائية ضمن النطاق المتفق عليه.',
-        'تسليم ملفات المصدر وتعليمات التشغيل أو الاستخدام.'
-      ]
-    ]
-  ]) {
-    const section = document.createElement('section');
-    section.className = 'account-panel';
-    const h = document.createElement('h2');
-    h.textContent = heading;
-    const ul = document.createElement('ul');
-    ul.className = 'detail-list';
-    for (const text of items) {
-      const li = document.createElement('li');
-      li.textContent = text;
-      ul.append(li);
-    }
-    section.append(h, ul);
-    container.append(section);
-  }
 })();

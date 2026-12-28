@@ -1,4 +1,4 @@
-import { createVoicePlayer } from '../../assets/murshid-audio.js';
+import { arabicVoice, createVoicePlayer, noArabicVoice } from '../../assets/murshid-audio.js?v=2';
 
 export function addAssistantVoice({ form, input, submit, dialog, presenter, token }) {
   const status = document.createElement('p');
@@ -44,15 +44,13 @@ export function addAssistantVoice({ form, input, submit, dialog, presenter, toke
     if (!text || !dialog.open || !synthesis || !window.SpeechSynthesisUtterance) return;
     stopSpeaking();
     const reply = new window.SpeechSynthesisUtterance(text);
-    reply.lang = 'ar-JO';
-    const arabic = synthesis.getVoices().filter(voice => /^ar\b/i.test(voice.lang));
-    const voice = arabic.find(item => item.localService && item.lang.toLowerCase() === 'ar-jo') ||
-      arabic.find(item => item.localService) || arabic[0];
-    if (voice) {
-      reply.voice = voice;
-      reply.lang = voice.lang;
+    const voice = arabicVoice();
+    if (!voice) {
+      status.textContent = noArabicVoice;
+      return;
     }
-    reply.rate = 0.95;
+    reply.voice = voice;
+    reply.lang = voice.lang;
     const start = () => {
       if (utterance === reply && dialog.open) presenter.start(text);
     };
@@ -91,12 +89,14 @@ export function addAssistantVoice({ form, input, submit, dialog, presenter, toke
     const recognition = new Recognition();
     recognition.lang = 'ar-JO';
     recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.onresult = (event) => {
       if (!dialog.open || listening !== recognition || submit.disabled) return;
-      const text = event.results[event.resultIndex]?.[0]?.transcript?.trim();
+      const text = [...event.results].map(result => result[0].transcript).join('').trim();
       if (!text) return;
+      // The words appear while the person is still talking. The question is sent when they stop.
       input.value = [...text].slice(0, 400).join('');
+      if (!event.results[event.results.length - 1].isFinal) return;
       status.textContent = '';
       form.requestSubmit();
     };

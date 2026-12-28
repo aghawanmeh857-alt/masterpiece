@@ -14,19 +14,22 @@ using Microsoft.EntityFrameworkCore;
 namespace Masterpice.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
+[RequestSizeLimit(CompanyDocuments.RequestLimit)]
 public class RegisterCompanyModel : PageModel
 {
     private const string CompanyRole = "Company";
     private readonly ApplicationDbContext _context;
     private readonly UserManager<IdentityUser> _users;
     private readonly IWebHostEnvironment _environment;
+    private readonly CompanyDocuments _documents;
 
     public RegisterCompanyModel(ApplicationDbContext context, UserManager<IdentityUser> users,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment, CompanyDocuments documents)
     {
         _context = context;
         _users = users;
         _environment = environment;
+        _documents = documents;
     }
 
     [BindProperty]
@@ -47,12 +50,6 @@ public class RegisterCompanyModel : PageModel
         [RegularExpression(@"[+0-9 ()-]{7,30}", ErrorMessage = "أدخل رقم هاتف صحيحًا.")]
         [StringLength(30, ErrorMessage = "النص يتجاوز الطول المسموح.")]
         public string? Phone { get; set; }
-        [RegularExpression(@"https?://[^\s/]+\S*", ErrorMessage = "أدخل رابطًا يبدأ بـ https:// أو http://.")]
-        [StringLength(240, ErrorMessage = "النص يتجاوز الطول المسموح.")]
-        public string? WebsiteUrl { get; set; }
-        [Required(ErrorMessage = "يرجى تعبئة هذا الحقل.")]
-        [StringLength(120, ErrorMessage = "النص يتجاوز الطول المسموح.")]
-        public string? ContactPerson { get; set; }
         [Required(ErrorMessage = "يرجى تعبئة هذا الحقل.")]
         [StringLength(1200, ErrorMessage = "النص يتجاوز الطول المسموح.")]
         public string? Description { get; set; }
@@ -61,6 +58,9 @@ public class RegisterCompanyModel : PageModel
         [EmailAddress(ErrorMessage = "أدخل بريدًا إلكترونيًا صالحًا.")]
         [StringLength(256, ErrorMessage = "البريد الإلكتروني طويل جدًا.")]
         public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "أرفق السجل التجاري الرسمي بصيغة PDF.")]
+        public IFormFile? CommercialRegister { get; set; }
 
         [Required(ErrorMessage = "أدخل كلمة المرور.")]
         [StringLength(100, ErrorMessage = "كلمة المرور لازم تكون 100 حرف أو أقل.")]
@@ -109,7 +109,10 @@ public class RegisterCompanyModel : PageModel
         }
 
         var key = _users.NormalizeEmail(email)!;
-        if (!await _context.CompanyRegistrationRequests.AnyAsync(request => request.NormalizedEmail == key))
+        var request = await _context.CompanyRegistrationRequests.SingleOrDefaultAsync(row => row.NormalizedEmail == key);
+        // A request that is still waiting with its document stays as it is. A rejected request, one sent without the
+        // document, or an approved one whose account no longer exists is replaced and returns to review.
+        if (request is not { ApprovedAt: null, PasswordHash: not null, CommercialRegisterFile: not null })
         {
             var candidate = new IdentityUser { Email = email, UserName = email };
             foreach (var validator in _users.PasswordValidators)
@@ -118,21 +121,42 @@ public class RegisterCompanyModel : PageModel
                 foreach (var error in result.Errors) ModelState.AddModelError("Input.Password", error.Description);
             }
             if (!ModelState.IsValid) return Page();
-            _context.CompanyRegistrationRequests.Add(new CompanyRegistrationRequest
+            CompanyDocuments.PendingDocument register;
+            try { register = await _documents.Write(Input.CommercialRegister!, HttpContext.RequestAborted); }
+            catch (InvalidDataException error)
             {
-                Email = email,
-                NormalizedEmail = key,
-                CompanyName = Input.CompanyName.Trim(),
-                Industry = Input.Industry?.Trim(),
-                Address = Input.Address?.Trim(),
-                Phone = Input.Phone?.Trim(),
-                WebsiteUrl = Input.WebsiteUrl?.Trim(),
-                ContactPerson = Input.ContactPerson?.Trim(),
-                Description = Input.Description?.Trim(),
-                PasswordHash = _users.PasswordHasher.HashPassword(candidate, Input.Password),
-                RequestedAt = DateTime.UtcNow
-            });
-            try { await _context.SaveChangesAsync(); }
+                ModelState.AddModelError("Input.CommercialRegister", error.Message);
+                return Page();
+            }
+            using var document = register;
+            var replaced = _documents.Locate(request?.CommercialRegisterFile);
+            if (request == null)
+            {
+                request = new CompanyRegistrationRequest { NormalizedEmail = key };
+                _context.CompanyRegistrationRequests.Add(request);
+            }
+            request.Email = email;
+            request.CompanyName = Input.CompanyName.Trim();
+            request.Industry = Input.Industry?.Trim();
+            request.Address = Input.Address?.Trim();
+            request.Phone = Input.Phone?.Trim();
+            request.Description = Input.Description?.Trim();
+            request.CommercialRegisterFile = document.File;
+            request.CommercialRegisterName = document.DisplayName;
+            request.CommercialRegisterSize = document.Size;
+            request.PasswordHash = _users.PasswordHasher.HashPassword(candidate, Input.Password);
+            request.RequestedAt = DateTime.UtcNow;
+            request.ApprovedAt = null;
+            try
+            {
+                await _context.SaveChangesAsync();
+                document.Commit();
+                if (replaced != null)
+                {
+                    try { System.IO.File.Delete(replaced); }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+                }
+            }
             catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 2601 or 2627 }) { }
         }
         TempData["CompanyRequestSent"] = true;

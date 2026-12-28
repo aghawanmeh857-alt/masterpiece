@@ -7,16 +7,16 @@
         "draft" => "مسودة", "pending" => "بانتظار المراجعة", "closed" => "مغلق", _ => "غير محدد"
     };
 }
-<h2 data-user-content dir="auto">@Model.Title</h2>
-<dl class="removal-fields">
-    <dt>الوصف</dt><dd data-user-content dir="auto">@Model.Description</dd>
-    <dt>التصنيف</dt><dd>@Masterpice.ContentRemoval.Label(Model.Category)</dd>
-    <dt>الموقع</dt><dd data-user-content dir="auto">@Model.Location</dd>
-    <dt>بداية الفعالية</dt><dd>@Model.StartsAt?.ToString("yyyy-MM-dd HH:mm")</dd>
-    <dt>نهاية الفعالية</dt><dd>@Model.EndsAt?.ToString("yyyy-MM-dd HH:mm")</dd>
-    <dt>عدد المقاعد</dt><dd>@Model.Capacity</dd>
-    <dt>السعر</dt><dd>@Model.Price</dd>
-    <dt>تاريخ الإنشاء</dt><dd>@Model.CreatedAt?.ToString("yyyy-MM-dd HH:mm")</dd>
-    <dt>الحالة</dt><dd>@status</dd>
+<h2 class="record-title" data-user-content dir="auto">@Model.Title</h2>
+<dl class="record-fields">
+    <div class="wide"><dt>الوصف</dt><dd data-user-content dir="auto">@Model.Description</dd></div>
+    <div><dt>التصنيف</dt><dd>@Masterpice.ContentRemoval.Label(Model.Category)</dd></div>
+    <div><dt>الموقع</dt><dd data-user-content dir="auto">@Model.Location</dd></div>
+    <div><dt>بداية الفعالية</dt><dd>@Model.StartsAt?.ToString("yyyy-MM-dd HH:mm")</dd></div>
+    <div><dt>نهاية الفعالية</dt><dd>@Model.EndsAt?.ToString("yyyy-MM-dd HH:mm")</dd></div>
+    <div><dt>عدد المقاعد</dt><dd>@Model.Capacity</dd></div>
+    <div><dt>السعر</dt><dd>@Model.Price</dd></div>
+    <div><dt>تاريخ الإنشاء</dt><dd>@Model.CreatedAt?.ToString("yyyy-MM-dd HH:mm")</dd></div>
+    <div><dt>الحالة</dt><dd>@status</dd></div>
 </dl>
 <partial name="_ContentRemoval" model="removal" />

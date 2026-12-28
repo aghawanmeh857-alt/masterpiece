@@ -488,3 +488,5 @@ html[dir=ltr] body[data-section] .card-details-dialog {direction:ltr!important;t
 html[dir=ltr] .card-details-dialog :is(h2,h3,ul,li,p){text-align:start!important;direction:ltr}
 html body .card-details-dialog .card-popup-content>img {max-height:175px;object-fit:cover}
 html body .card-details-dialog button[hidden]{display:none!important}
+/* The inverted icon needs a clear background to stay visible in dark mode. */
+html[data-theme='dark'] body .modal .btn-close { background-color: transparent; }

@@ -1,4 +1,5 @@
-import { addAssistantVoice } from './assistant-voice.js?v=5';
+import { addAssistantVoice } from './assistant-voice.js?v=6';
+import { warmAssistant } from '../../assets/murshid-audio.js?v=2';
 
 export function mountOwnerAssistant({ app, project, actions }) {
   const form = document.getElementById('rankApplicantsForm');
@@ -20,7 +21,7 @@ export function mountOwnerAssistant({ app, project, actions }) {
 
   const avatarStyle = el('link');
   avatarStyle.rel = 'stylesheet';
-  avatarStyle.href = new URL('owner-assistant.css?v=5', import.meta.url).href;
+  avatarStyle.href = new URL('owner-assistant.css?v=7', import.meta.url).href;
   document.head.append(avatarStyle);
 
   const open = el('button', '', 'saei-assistant-launcher');
@@ -85,9 +86,16 @@ export function mountOwnerAssistant({ app, project, actions }) {
   body.append(start, history);
   footer.append(status, chatForm);
   panel.append(heading, body, footer);
-  dialog.append(panel);
+  const dialogPortrait = el('span', '', 'saei-assistant-avatar');
+  dialogPortrait.setAttribute('aria-hidden', 'true');
+  const portraitImage = el('img');
+  portraitImage.alt = '';
+  portraitImage.src = new URL('murshid.webp', import.meta.url).href;
+  dialogPortrait.append(portraitImage);
+  dialog.append(panel, dialogPortrait);
   document.body.append(open, dialog);
-  import('../../assets/murshid-presenter.js').then(async ({ present }) => {
+  import(new URL('../../assets/guide-avoid.js', import.meta.url).href).then(({ avoidContent }) => avoidContent(open)).catch(() => {});
+  import('../../assets/murshid-presenter.js?v=5').then(async ({ present }) => {
     const play = await present(open, { fullBody: true });
     stage.append(el('span', 'مُرشد', 'saei-assistant-avatar-label'));
     open.addEventListener('pointerenter', () => play('wave'));
@@ -101,7 +109,7 @@ export function mountOwnerAssistant({ app, project, actions }) {
       if (!response.ok) throw new Error('Murshid model unavailable');
       return response.arrayBuffer();
     });
-    loading = Promise.all([import('./murshid-motion.js?v=3'), geometry])
+    loading = Promise.all([import('./murshid-motion.js?v=5'), geometry])
       .then(([module, data]) => module.createPresenter(dialogPortrait, data))
       .then(presenter => {
         model = presenter;
@@ -137,6 +145,7 @@ export function mountOwnerAssistant({ app, project, actions }) {
   const voice = addAssistantVoice({ form: chatForm, input, submit, dialog, presenter, token: app.user.requestToken });
   open.addEventListener('click', () => {
     dialog.showModal();
+    warmAssistant(app.user.requestToken);
     prepareModel();
     input.focus();
   });
@@ -148,7 +157,7 @@ export function mountOwnerAssistant({ app, project, actions }) {
     body.scrollTop = body.scrollHeight;
     return entry;
   }
-  const time = (value) => new Intl.DateTimeFormat('ar-JO', {
+  const time = (value) => new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman'
   }).format(new Date(value));
   const statuses = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Rejected: 'مرفوض' };
@@ -159,7 +168,6 @@ export function mountOwnerAssistant({ app, project, actions }) {
     const message = input.value.trim();
     if (!message || submit.disabled) return;
     voice.prepareRequest();
-    input.value = '';
     submit.disabled = true;
     start.hidden = true;
     status.textContent = 'جاري تنفيذ الطلب…';
@@ -173,9 +181,10 @@ export function mountOwnerAssistant({ app, project, actions }) {
       const data = await response.json().catch(() => null);
       if (!response.ok || !data) throw new Error(data?.reply || 'تعذّر تشغيل مساعد سعي. حاول مجددًا.');
 
+      input.value = '';
       if (data.ranking) await actions.rank(data.ranking, data.ranking.count);
       const entry = appendMessage(data.reply);
-      voice.renderReply(entry, data.reply, data.voice);
+      voice.renderReply(entry, data.spoken || data.reply, data.voice);
       if (data.applicants?.length || data.interviews?.length) {
         const list = el('ul');
         for (const applicant of data.applicants || [])

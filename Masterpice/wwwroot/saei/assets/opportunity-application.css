@@ -1,0 +1,134 @@
+#detailContent .opportunity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+  padding: 16px clamp(14px, 2vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+}
+#detailContent .opportunity-heading h1 {
+  margin: 0 0 7px;
+  font-size: clamp(22px, 2.5vw, 32px);
+  line-height: 1.3;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+#detailContent .opportunity-heading .eyebrow { margin: 0 0 5px !important; }
+.opportunity-company { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.opportunity-company span {
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: .8rem;
+}
+.opportunity-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(12px, 2vw, 24px);
+  align-items: start;
+}
+.opportunity-layout > *, .opportunity-layout .field { min-width: 0; }
+.opportunity-layout > .account-panel,
+body[data-kind='internship'] .opportunity-layout > .internship-application {
+  padding: clamp(14px, 2vw, 24px);
+  margin: 0;
+  scroll-margin-top: 95px;
+}
+.opportunity-layout > .account-panel h2 { margin: 0 0 12px; font-size: 1.35rem; }
+.opportunity-layout .application-heading { padding-bottom: 10px; margin-bottom: 12px; }
+.opportunity-layout .application-heading .eyebrow { margin-bottom: 4px; }
+.opportunity-layout .application-fields,
+.opportunity-layout .preview-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.opportunity-layout .field { margin: 0 0 12px; }
+.opportunity-layout .field label { margin-bottom: 4px; }
+.opportunity-layout .field .form-control { width: 100%; min-width: 0; max-width: 100%; }
+.opportunity-layout .field textarea { min-height: 76px; }
+.opportunity-layout .application-footer { margin-top: 12px; padding-top: 12px; }
+.opportunity-sidebar { min-width: 0; }
+#detailContent .opportunity-sidebar .detail-grid,
+#detailContent .opportunity-sidebar .internship-main-details { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.opportunity-sidebar .detail-grid { display: grid; }
+.opportunity-sidebar .account-panel { overflow-wrap: anywhere; }
+.opportunity-sidebar h2 { font-size: 1.1rem; }
+.opportunity-layout [hidden] { display: none !important; }
+@media (max-width: 767px) {
+  #detailContent .opportunity-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .opportunity-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .opportunity-layout .application-fields,
+  .opportunity-layout .preview-fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .opportunity-layout .application-footer .btn { min-width: 0; }
+}
+
+@media (min-width: 521px) {
+  #projectApplication .application-enhanced, #applyModal .application-enhanced {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  #projectApplication .application-enhanced > :not(.field),
+  #applyModal .application-enhanced > :not(.field),
+  #projectApplication .application-enhanced > #messageField,
+  #applyModal .application-enhanced > .field:has(textarea) { grid-column: 1 / -1; }
+  #applyModal .modal-dialog { max-width: 680px; }
+}
+#applyModal .application-enhanced[hidden] { display: none !important; }
+
+/* Details lead in the wide column; the form stays beside them. */
+.opportunity-layout > .opportunity-sidebar { order: -1; }
+.opportunity-sidebar { display: grid; gap: 16px; align-content: start; }
+.opportunity-sidebar .detail-grid > aside { order: -1; }
+#detailContent .opportunity-sidebar .account-stack { display: grid; gap: 16px; align-content: start; }
+#detailContent .opportunity-sidebar .account-panel { margin: 0; padding: clamp(14px, 2vw, 24px); }
+#detailContent .opportunity-sidebar .detail-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+#detailContent .opportunity-sidebar .detail-facts > div {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+#detailContent .opportunity-sidebar .detail-facts dt { margin: 0 0 3px; font-size: .8rem; font-weight: 500; color: var(--text-muted); }
+#detailContent .opportunity-sidebar .detail-facts dd { margin: 0; font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }
+#detailContent #detailDescription { white-space: pre-line; line-height: 1.95; margin: 0; }
+@media (max-width: 991px) {
+  .opportunity-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+  .opportunity-layout .application-fields, .opportunity-layout .preview-fields,
+  #projectApplication .application-enhanced { grid-template-columns: minmax(0, 1fr); }
+}
+/* The publisher is already named in the page heading. */
+.opportunity-description .publisher-card { display: none !important; }
+@media (min-width: 992px) {
+  .opportunity-layout > .account-panel:first-child { position: sticky; top: 104px; }
+}
+
+/* Shared marks, note and completeness meter for the job, training and project forms. */
+.application-note { margin: 0 0 14px; font-size: .88rem; line-height: 1.8; color: var(--text-muted); }
+.field-mark { margin-inline-start: 4px; font-size: .75rem; font-weight: 500; color: var(--text-muted); }
+.field-mark.required { color: #b42318; }
+[data-theme='dark'] .field-mark.required { color: #ffaaa4; }
+.application-completeness { display: grid; gap: 6px; margin: 4px 0 14px; padding: 12px 14px; border: 1px solid var(--field-border); border-radius: 12px; }
+.application-completeness > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .9rem; }
+.application-completeness progress { width: 100%; height: 8px; accent-color: #16845f; }
+.application-completeness small { color: var(--text-muted); font-size: .78rem; line-height: 1.7; }
+.opportunity-layout .field:has(textarea), .opportunity-layout .field:has(input[type='file']) { grid-column: 1 / -1; }
+.application-enhanced > .field:has(#applicantPortfolio),
+.application-enhanced > .field:has(input[type='file']) { grid-column: 1 / -1; }
+.opportunity-layout .field :is(.field-hint, small) { font-size: .8rem; line-height: 1.7; color: var(--text-muted); }

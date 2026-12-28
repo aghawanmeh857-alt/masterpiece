@@ -231,38 +231,60 @@ function open(card) {
   if (!dialog.open) dialog.showModal();
   content.scrollTop = 0;
 }
-function styleCardSummary(card, summary, data) {
-  const publisher = data.company || data.publisherName || data.instructor || data.owner;
-  const identity = node('p', publisher || labels[data.category] || data.category || '');
-  identity.className = publisher ? 'card-publisher' : 'card-category';
-  const monogram = node('bdi', identity.textContent.trim().slice(0, 1) || 'س');
-  monogram.className = 'publisher-mark';
-  monogram.setAttribute('aria-hidden', 'true');
-  if (publisher) {
-    if (data.ownerAvatar || data.logoUrl) {
-      const image = document.createElement('img');
-      image.src = data.ownerAvatar || data.logoUrl;
-      image.alt = '';
-      image.onerror = () => { monogram.textContent = publisher.trim()[0] || ''; };
-      monogram.replaceChildren(image);
-    }
-    card.querySelector('.listing-details,.project-details,.course-body')?.prepend(monogram);
+const categoryIcons = {
+  development: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16',
+  design: 'M12 3a9 9 0 1 0 0 18c1.7 0 2-1.2 1.4-2.3-.8-1.5.2-2.7 1.8-2.7H17a4 4 0 0 0 4-4c0-5-4-9-9-9M7.5 11h.01M10 7h.01M15 7h.01',
+  marketing: 'M3 10v4h4l9 5V5l-9 5zM19.5 9a4 4 0 0 1 0 6M7 14l1.5 6H11l-1-5',
+  career: 'M8 7V4h8v3M3 7h18v13H3zM3 12h18'
+};
+// Content without its own picture gets a plain panel, coloured by category.
+function plainCover(cover, category) {
+  const panel = cover.parentElement;
+  panel.classList.add('cover-plain');
+  panel.dataset.category = categoryIcons[category] ? category : 'career';
+  cover.insertAdjacentHTML(
+    'afterend',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      categoryIcons[panel.dataset.category] + '"/></svg>'
+  );
+  cover.remove();
+}
+function eventDay(data) {
+  const day = data.deadline && new Date(data.deadline + 'T12:00:00Z');
+  if (!day || !Number.isFinite(day.getTime())) return '';
+  const label = new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  }).format(day);
+  const time = data.eventTime?.slice(11, 16);
+  return time ? label + ' ' + time : label;
+}
+function factsFor(data) {
+  const text = (key) => labels[data[key]] || data[key];
+  const weeks = data.weeks === 1 ? 'أسبوع واحد' : data.weeks === 2 ? 'أسبوعان' : data.weeks ? data.weeks + ' أسابيع' : '';
+  const byUser = (value) => value && { value, user: true };
+  switch (document.body.dataset.section) {
+    case 'events': return [byUser(eventDay(data)), byUser(data.venue)];
+    case 'academy': return [byUser(data.instructor), text('level'), data.hours ? data.hours + ' ساعة' : ''];
+    case 'freelance': return [byUser(data.publisherName || data.owner), weeks];
+    default: return [byUser(data.company || data.publisherName), text('location'), text('itemType')];
   }
-  const tags = node('div');
-  tags.className = 'card-tags';
+}
+function styleCardSummary(card, summary, data) {
+  const facts = node('ul');
+  facts.className = 'card-facts';
+  for (const fact of factsFor(data).filter(Boolean)) {
+    const item = node('li');
+    const value = node('bdi', fact.value || fact);
+    if (fact.user) value.dataset.userContent = '';
+    item.append(value);
+    facts.append(item);
+  }
   const price = node('div');
   price.className = 'card-price';
-  for (const field of [...summary.children]) {
-    const label = field.firstElementChild.textContent;
-    if (['السعر', 'الميزانية', 'رسوم التدريب', 'المكافأة', 'العرض'].includes(label)) {
-      price.append(field);
-    } else {
-      tags.append(field);
-    }
-  }
-  if (data.itemType) tags.prepend(node('bdi', labels[data.itemType] || data.itemType));
-  if (data.level) tags.prepend(node('bdi', labels[data.level] || data.level));
-  summary.append(identity, tags, price);
+  price.append(...summary.children);
+  // The stipend text already names itself, so its label would repeat it.
+  if (price.firstElementChild?.firstElementChild.textContent === 'المكافأة') price.firstElementChild.classList.add('is-stipend');
+  summary.append(facts, price);
 }
 
 function enhance(root = document) {
@@ -272,7 +294,19 @@ function enhance(root = document) {
     const cover = card.querySelector('.project-cover>img,.opportunity-cover>img,.course-cover>img');
     const image = data.coverImage?.id ? window.OfoqFrontend.documentFor(data.coverImage.id) : null;
     const coverUrl = data.coverImage?.url || image?.url;
-    if (cover && coverUrl) cover.src = coverUrl;
+    if (cover) {
+      const chip = labels[data.category] || data.category;
+      const frame = card.querySelector('.opportunity-media,.project-cover,.course-cover');
+      if (chip && frame) {
+        const category = node('span', chip);
+        category.className = 'cover-category';
+        frame.append(category);
+      }
+      if (coverUrl) {
+        cover.addEventListener('error', () => plainCover(cover, data.category), { once: true });
+        cover.src = coverUrl;
+      } else plainCover(cover, data.category);
+    }
     const body = card.querySelector('.project-details,.listing-details,.course-body');
     const summary = node('div');
     summary.className = 'card-preview-summary';
@@ -282,7 +316,6 @@ function enhance(root = document) {
       item.append(node('small', label), node('span', value));
       summary.append(item);
     };
-    add('المجال', labels[data.category] || data.category);
     if (data.budget !== undefined) add('الميزانية', data.budget + ' دولار');
     else if (data.price !== undefined) add('السعر', data.price ? data.price + ' دولار' : 'مجاني');
     else if (
@@ -291,17 +324,6 @@ function enhance(root = document) {
     )
       add('رسوم التدريب', data.applicationFee + ' دولار');
     else add(document.body.dataset.section === 'internships' ? 'المكافأة' : 'العرض', data.offer);
-    if (data.weeks)
-      add(
-        'مدة التنفيذ',
-        data.weeks === 1 ? 'أسبوع واحد' : data.weeks === 2 ? 'أسبوعان' : data.weeks + ' أسابيع'
-      );
-    else if (data.hours) add('مدة التعلّم', data.hours + ' ساعة');
-    else if (document.body.dataset.section === 'events' && data.publishedAt) {
-      const published = data.publishedAt.replace('T', ' ').slice(0, 16);
-      add('وقت النشر', 'نُشر في ' + published);
-    }
-    else if (document.body.dataset.section !== 'events') add('نمط العمل', labels[data.location] || data.location);
     styleCardSummary(card, summary, data);
     if (summary.children.length) body?.append(summary);
     const actions = node('div');

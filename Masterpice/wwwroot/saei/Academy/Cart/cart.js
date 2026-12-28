@@ -1,4 +1,5 @@
 (() => {
+  const countLabel = (count) => count === 1 ? 'عنصر واحد' : count === 2 ? 'عنصران' : count + ' عناصر';
   const get = (id) => document.getElementById(id);
   const app = window.OfoqFrontend;
   const courses = window.OfoqCourses;
@@ -111,8 +112,8 @@
     get('unselectedTotal').textContent = money(total - amount);
     get('selectedTotal').textContent = money(amount);
     get('selectionCount').textContent = chosen.length + ' من ' + all.length + ' مختارة';
-    get('selectedCount').textContent = chosen.length + ' عناصر';
-    get('cartDescription').textContent = all.length + ' عناصر في سلتك المشتركة من أقسام المنصة.';
+    get('selectedCount').textContent = countLabel(chosen.length);
+    get('cartDescription').textContent = countLabel(all.length) + ' في سلتك';
     get('selectedItems').replaceChildren(
       ...chosen.map((row) => {
         const item = node('li');

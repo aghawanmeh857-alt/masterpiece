@@ -15,35 +15,32 @@
     var first = total == 0 ? "0%" : ((double)published / total).ToString("0.####%", CultureInfo.InvariantCulture);
     var second = total == 0 ? "0%" : (((double)published + pending) / total).ToString("0.####%", CultureInfo.InvariantCulture);
     var donut = total == 0 ? "var(--surface-raised)" : $"conic-gradient(#46b88f 0 {first}, #ff783d {first} {second}, #8b9bb1 {second} 100%)";
-    var stats = new (string Label, int Count, string Note)[]
+    var stats = new (string Label, int Count, string Controller)[]
     {
-        ("المستخدمون", Model.UserCount, "حسابات سعي"),
-        ("الفرص", counts.Take(3).Sum(row => row.Count), "مشاريع ووظائف وتدريب"),
-        ("الدورات والفعاليات", counts.Skip(3).Sum(row => row.Count), "محتوى تعليمي ولقاءات"),
-        ("بانتظار المراجعة", pending, "سجلات تحتاج المراجعة")
+        ("طلبات تسجيل الشركات", (int)ViewBag.PendingCompanies, "CompanyRequests"),
+        ("مشاريع الأفراد", counts[0].Count, "Projects"),
+        ("دورات الأكاديمية", counts[3].Count, "Courses"),
+        ("الفعاليات", counts[4].Count, "Events")
     };
 }
 <div class="page-heading">
     <div><h1>نظرة عامة</h1><p>تابع المحتوى والنشاط في سعي.</p></div>
 </div>
-<a class="primary" asp-controller="CompanyRequests" asp-action="Index">
-    <span>طلبات الشركات بانتظار الموافقة</span> <strong>@ViewBag.PendingCompanies</strong>
-</a>
+<section class="stats-grid" aria-label="إحصاءات سعي">
+    @foreach (var stat in stats)
+    {
+        <a class="stat" asp-controller="@stat.Controller" asp-action="Index">
+            <div class="stat-top">@stat.Label</div>
+            <strong>@stat.Count</strong>
+            <small>عرض التفاصيل</small>
+        </a>
+    }
+</section>
 <section class="saei-metrics" aria-label="الدفع والتسجيل">
     <div><span>إجمالي المدفوعات التجريبية</span><strong dir="ltr">@ViewBag.SandboxTotal.ToString("N2", CultureInfo.InvariantCulture) USD</strong><small>@ViewBag.PaidCount دفعات مؤكدة · Sandbox</small></div>
     <a href="@Url.Action("Index", "CourseEnrollments")">تسجيلات الدورات<strong>@ViewBag.Enrollments</strong></a>
     <a href="@Url.Action("Index", "EventRegistrations")">تسجيلات الفعاليات<strong>@ViewBag.Registrations</strong></a>
     <div>طلبات التدريب<strong>@ViewBag.TrainingCount</strong></div>
-</section>
-<section class="stats-grid" aria-label="إحصاءات سعي">
-    @foreach (var stat in stats)
-    {
-        <article class="stat">
-            <div class="stat-top">@stat.Label</div>
-            <strong>@stat.Count</strong>
-            <small>@stat.Note</small>
-        </article>
-    }
 </section>
 <div class="chart-grid">
     <section class="panel">
@@ -74,6 +71,20 @@
 </div>
 <div class="lower-grid">
     <section class="panel">
+        <div class="panel-heading">
+            <h2>أحدث طلبات تسجيل الشركات</h2>
+            <a class="text-button" asp-controller="CompanyRequests" asp-action="Index">عرض التفاصيل</a>
+        </div>
+        @if (((IReadOnlyList<string>)ViewBag.RecentCompanyRequests).Count == 0)
+        {
+            <p class="muted">لا توجد طلبات تسجيل قيد المراجعة.</p>
+        }
+        @foreach (var name in (IReadOnlyList<string>)ViewBag.RecentCompanyRequests)
+        {
+            <div class="review-row"><strong data-user-content dir="auto">@name</strong><span class="workspace-status">بانتظار الموافقة</span></div>
+        }
+    </section>
+    <section class="panel">
         <div class="panel-heading"><h2>بانتظار المراجعة</h2></div>
         @if (Model.ReviewItems.Count == 0)
         {
@@ -83,7 +94,7 @@
         {
             <div class="review-row">
                 <div><strong>@row.Title</strong><small>@Masterpice.Models.AdminNavigation.TitleFor(row.Section)</small></div>
-                <a class="text-button" asp-controller="@row.Section" asp-action="Edit" asp-route-id="@row.Id">مراجعة</a>
+                <a class="text-button" asp-controller="@row.Section" asp-action="Details" asp-route-id="@row.Id">مراجعة</a>
             </div>
         }
     </section>

@@ -57,6 +57,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       rankingForm.append(showAllApplicants);
     }
     let rankedApplicants = null;
+    let unevaluatedApplicants = [];
     const reviewStates = { pending: 'Pending', shortlist: 'Shortlist', accepted: 'Accepted', rejected: 'Rejected' };
     async function fetchApplicants() {
       const response = await fetch(applicantsUrl, { cache: 'no-store', redirect: 'error' });
@@ -113,7 +114,9 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       const visible = rankedApplicants
         ? rankedApplicants.map((result, index) => ({
             record: recordsById.get(String(result.applicationId)), result, position: index + 1
-          })).filter(({ record }) => record)
+          })).concat(unevaluatedApplicants.map((row) => ({
+            record: recordsById.get(String(row.applicationId)), unevaluated: row
+          }))).filter(({ record }) => record)
         : model.records.filter((record) =>
             (!status || record.status === status) &&
             (record.name + ' ' + record.specialty + ' ' + record.skills.join(' ')).toLowerCase().includes(query)
@@ -123,9 +126,9 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       applicantsToolbar.style.display = hasRanking ? 'none' : '';
       showAllApplicants.hidden = !hasRanking;
       showAllApplicants.style.display = hasRanking ? '' : 'none';
-      $('applicantCount').textContent = model.records.length + ' متقدمين';
+      $('applicantCount').textContent = model.records.length === 1 ? 'متقدم واحد' : model.records.length === 2 ? 'متقدمان' : model.records.length + ' متقدمين';
       $('applicantList').replaceChildren(
-        ...visible.map(({ record: r, result, position }) => {
+        ...visible.map(({ record: r, result, position, unevaluated }) => {
           const card = el('article', undefined, 'applicant-card'),
             heading = el('div', undefined, 'applicant-heading'),
             info = el('div'),
@@ -152,12 +155,34 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
             }
             card.append(assessment);
           }
+          if (unevaluated) {
+            const note = el('div', undefined, 'applicant-ranking-result');
+            const title = el('div', undefined, 'applicant-ranking-result-title');
+            title.append(el('strong', 'غير مقيّم بالذكاء الاصطناعي'));
+            note.append(title, el('p', unevaluated.reason === 'noResume'
+              ? 'لم يُرفق المتقدّم سيرة ذاتية. راجع بياناته يدويًا، فالطلب ما زال قائمًا.'
+              : 'تعذّرت قراءة نص السيرة المرفقة. افتح الملف وراجعه يدويًا.'));
+            card.append(note);
+          }
+          const complete = Number(r.application.completeness);
+          if (Number.isFinite(complete)) {
+            const meter = el('div', undefined, 'candidate-completeness');
+            const bar = el('progress');
+            bar.max = 100;
+            bar.value = complete;
+            bar.setAttribute('aria-label', 'اكتمال الطلب');
+            const percent = el('strong', complete + '%');
+            percent.dir = 'ltr';
+            meter.append(el('span', 'اكتمال الطلب'), bar, percent);
+            if (!r.application.resumeUrl) meter.append(el('span', 'بدون سيرة ذاتية', 'candidate-state'));
+            card.append(meter);
+          }
           card.append(el('p', r.message, 'candidate-message'));
           const tags = el('div', undefined, 'candidate-skills');
           r.skills.forEach((skill) => tags.append(el('span', skill)));
-          card.append(tags, el('p', '$' + r.price + ' · ' + r.weeks + ' أسبوع', 'candidate-offer'));
+          card.append(tags, el('p', '$' + r.price + ' · ' + (r.weeks == 1 ? 'أسبوع واحد' : r.weeks == 2 ? 'أسبوعان' : r.weeks + (r.weeks <= 10 ? ' أسابيع' : ' أسبوع')), 'candidate-offer'));
           if (r.proposedMeeting && r.status !== "rejected") {
-            const preferred = new Intl.DateTimeFormat('ar-JO', {
+            const preferred = new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
               dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman'
             }).format(new Date(r.proposedMeeting));
             card.append(el('p', 'موعد اقترحه المتقدّم · ' + preferred, 'meeting-card'));
@@ -169,7 +194,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
                 'strong',
                 (r.meeting.provider === 'jitsi' ? 'Jitsi' : 'Zoom') +
                   ' · ' +
-                  new Intl.DateTimeFormat('ar-JO', {
+                  new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                     timeZone: 'Asia/Amman'
@@ -215,21 +240,24 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
     }
     async function showRanking(data, count) {
       const results = data.applicants.slice(0, count);
+      const unevaluated = data.unevaluated || [];
+      const shown = [...results, ...unevaluated];
       const currentIds = new Set(applicants.map((record) => record.applicationId));
-      if (data.total !== applicants.length || results.some((result) => !currentIds.has(result.applicationId))) {
+      if (data.total !== applicants.length || shown.some((result) => !currentIds.has(result.applicationId))) {
         const latest = await fetchApplicants();
         const latestIds = new Set(latest.map((record) => record.applicationId));
-        if (results.some((result) => !latestIds.has(result.applicationId)))
+        if (shown.some((result) => !latestIds.has(result.applicationId)))
           throw new Error('تغيّرت طلبات المشروع أثناء التحليل. أعد الترتيب لعرض النتائج الحالية.');
         applicants = latest;
         rankingCount.max = latest.length;
       }
       rankedApplicants = results;
+      unevaluatedApplicants = unevaluated;
       render();
       const outside = data.analyzed - results.length;
       const summary = ['تم عرض ' + results.length + ' من أصل ' + data.total + ' طلبًا.'];
       if (outside > 0) summary.push('تم إخفاء ' + outside + ' طلبات خارج العدد المطلوب.');
-      if (data.unreadable.length) summary.push('تعذّرت قراءة ' + data.unreadable.length + ' سير ذاتية.');
+      if (unevaluated.length) summary.push('طلبات غير مقيّمة بالذكاء الاصطناعي: ' + unevaluated.length + '.');
       rankingStatus.textContent = summary.join(' ');
       rankingCount.value = Math.min(count, applicants.length);
     }
@@ -411,7 +439,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
         submit.disabled = false;
       }
     });
-    import(new URL('owner-assistant.js?v=voice-azure-1', location.href).href).then(({ mountOwnerAssistant }) => {
+    import(new URL('owner-assistant.js?v=voice-7', location.href).href).then(({ mountOwnerAssistant }) => {
       function findRecord(id) {
         const record = model.records.find((item) => item.id === String(id));
         if (!record) throw new Error('طلب التقديم غير ظاهر. حدّث الصفحة وحاول مجددًا.');

@@ -128,8 +128,8 @@
     toastTimer;
   const views = {
     companyData: ['بيانات شركتي المحفوظة', 'الإعلانات والطلبات المرتبطة بحساب شركتك.'],
-    students: ['المتدربون', 'المقبولون في التدريب والمتدربون الحاليون.'],
-    employees: ['الموظفون', 'فريق الشركة والطلبات الوظيفية المقبولة.'],
+    students: ['المتدربون', 'المتدربون وطلبات التدريب حسب حالتها.'],
+    employees: ['الموظفون', 'فريق الشركة وطلبات التوظيف حسب حالتها.'],
     companyActivity: [
       'التسجيلات والطلبات',
       'التسجيلات والطلبات المالية المرتبطة بخدمات شركتك فقط.'
@@ -254,7 +254,7 @@
   }
   function date(value, time = false) {
     return new Intl.DateTimeFormat(
-      'ar-JO',
+      window.SaeiDateLocale || 'ar-JO',
       time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }
     ).format(new Date(value.length === 10 ? value + 'T12:00:00' : value));
   }
@@ -294,17 +294,12 @@
       ['المتقدمون', requests.length, 'applicants']
     ];
     $('stats').innerHTML = stats.map(([title, total, symbol]) =>
-      '<article class="stat"><span class="overview-icon">' + icon(symbol) +
-      '</span><div class="stat-top">' + title + '</div><strong>' + total + '</strong></article>'
+      '<button type="button" class="stat"><span class="overview-icon">' + icon(symbol) +
+      '</span><div class="stat-top">' + title + '</div><strong>' + total + '</strong></button>'
     ).join('');
     $('stats').querySelectorAll('.stat').forEach((tile,index)=>{
       tile.dataset.companyOpen = ['jobs','internships','jobs','applicants'][index];
-      tile.tabIndex = 0;
-      tile.setAttribute('role','button');
-      tile.style.cursor = 'pointer';
-      tile.onkeydown = event => {
-        if (['Enter',' '].includes(event.key)) {event.preventDefault();tile.click()}
-      };
+
     });
     const modes = { remote: 'عن بُعد', onsite: 'في الموقع', hybrid: 'هجين' };
     const posts = $('recentContent');
@@ -312,7 +307,7 @@
     for (const item of owned.slice(0, 4)) {
       const job = jobs.includes(item);
       const text = [job ? 'وظيفة' : 'تدريب', modes[item.location] || item.location,item.date].filter(Boolean).join(' · ');
-      posts.append(overviewRow(item.title, text, item.status === 'published' ? 'منشورة' : 'متوقفة',
+      posts.append(overviewRow(item.title, text, item.status === 'published' && item.deadline && item.deadline < new Date().toISOString().slice(0, 10) ? 'منتهية' : item.status === 'published' ? 'منشورة' : 'متوقفة',
         job ? 'jobs' : 'internships', job ? 'jobs' : 'students'));
     }
     if (!owned.length) posts.textContent = 'أضف وظيفة أو فرصة تدريب لتظهر هنا.';
@@ -464,27 +459,33 @@
       const training = current === 'students';
       const confirmed = training ? 'بدأ التدريب' : 'تم التعيين';
       const rows = app.companyApplications().filter(row => row.kind === (training ? 'internship' : 'job'));
-      for (const state of [confirmed, 'مقبول']) {
+      const groups = {
+        confirmed: { title: training ? 'المتدربون' : 'الموظفون', states: [confirmed] },
+        accepted: {
+          title: training ? 'مقبولون بانتظار تأكيد بدء التدريب' : 'مقبولون بانتظار تأكيد التعيين', states: ['مقبول'] },
+        waiting: { title: 'بانتظار موافقة الشركة', states: ['قيد المراجعة', 'قائمة مختصرة'] }
+      };
+      for (const { title: heading, states } of Object.values(groups)) {
         const group = document.createElement('article');
         group.className = 'panel';
         const title = document.createElement('h2');
         group.append(title);
         let count = 0;
-        for (const row of rows.filter(r => r.status === state)) {
+        for (const row of rows.filter(r => states.includes(r.status))) {
           const entry = document.createElement('div');
           person(row,entry);
           if (!entry.childElementCount) continue;
           count++;
           entry.firstChild.dataset.userContent = '';
           const meta = document.createElement('p');
-          meta.textContent = state;
+          meta.textContent = row.status;
           entry.append(meta);
           if (row.reviewedAt) {
             const date = document.createElement('time');
             date.textContent = String(row.reviewedAt).slice(0,10);
             entry.append(date);
           }
-          if (state === 'مقبول') {
+          if (row.status === 'مقبول') {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'primary';
@@ -507,7 +508,7 @@
           }
           group.append(entry);
         }
-        title.textContent = state === 'مقبول' ? 'المقبولون' : training ? 'المتدربون' : 'الموظفون';
+        title.textContent = heading;
         title.append(document.createElement('span'));
         title.lastChild.textContent = ' (' + count + ')';
         if (!count) {
@@ -672,15 +673,6 @@
   editCompanyButton.disabled = true;
   const profileState = document.createElement('p');
   profileState.setAttribute('role','status');
-  const upload = document.createElement('input');
-  upload.type = 'file';
-  upload.accept = 'image/png,image/jpeg,image/webp';
-  upload.hidden = true;
-  const logoButton = document.createElement('button');
-  logoButton.type = 'button';
-  logoButton.className = 'secondary';
-  logoButton.textContent = 'تغيير شعار الشركة';
-  logoButton.onclick = () => upload.click();
   function showLogo(url) {
     if (!url?.startsWith('/') || url.startsWith('//')) return;
     for (const badge of document.querySelectorAll('.company-profile-preview .company-symbol,.workspace-account .admin-avatar,.company-details-card .profile-logo')) {
@@ -696,24 +688,7 @@
   companyLogo.style.cssText = 'display:inline-block;width:64px;height:64px;vertical-align:middle;margin-inline-end:12px';
   companyLogo.dataset.userContent = '';
   companyLogo.textContent = companyName?.[0] || '';
-  companyDetails.append(companyLogo,logoButton,upload,profileState);
-  upload.onchange = async () => {
-    const image = upload.files[0];
-    if (!image || logoButton.disabled) return;
-    const data = new FormData();
-    data.append('image', image);
-    logoButton.disabled = true;
-    profileState.textContent = 'جارٍ الحفظ…';
-    try {
-      const response = await fetch(new URL('../../CompanyData/Logo',location.href), {
-        method:'POST',redirect:'error',body:data,headers:{RequestVerificationToken:window.OfoqFrontend.user.requestToken}
-      });
-      if (!response.ok) throw new Error();
-      showLogo((await response.json()).logoUrl);
-      profileState.textContent = 'تم تحديث الشعار.';
-    } catch { profileState.textContent = 'تعذّر رفع الشعار. اختر صورة PNG أو JPG أو WebP بحد أقصى 2 ميغابايت.'; }
-    finally { logoButton.disabled = false; upload.value = ''; }
-  };
+  companyDetails.append(companyLogo,profileState);
   async function loadProfile() {
     profileState.textContent = 'جارٍ التحميل…';
     try {
@@ -831,7 +806,7 @@
   $('themeToggle').addEventListener('click', () =>
     theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
   );
-  $('today').textContent = new Intl.DateTimeFormat('ar-JO', {
+  $('today').textContent = new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
     dateStyle: 'long',
     timeZone: 'Asia/Amman'
   }).format(new Date());

@@ -44,6 +44,7 @@ if (window.OfoqFrontend?.contentFor)
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const description = document.createElement('dd');
+    if (value == null || value === '') return;
     term.textContent = label;
     description.textContent =
       kind === 'event' && value === 'remote' ? 'عبر الإنترنت' : detailLabels[value] || value;
@@ -52,6 +53,8 @@ if (window.OfoqFrontend?.contentFor)
   }
 
   function showList(id, values) {
+    values = (values || []).filter((value) => typeof value === 'string' && value.trim());
+    get(id).closest('section').hidden = !values.length;
     values.forEach((value) => {
       const item = document.createElement('li');
       item.textContent = value;
@@ -66,6 +69,8 @@ if (window.OfoqFrontend?.contentFor)
   } else {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
+    window.SaeiOpportunityApplication.summary(record, detailLabels);
+    window.SaeiOpportunityApplication.gate(record, 'project', get('projectApplication'), get('previewForm'), get('applyForProject'));
     get('detailDescription').textContent = record.description;
     window.OfoqPublishing.appendCover(get('detailDescription'), record);
     window.OfoqPublishing.appendPdf(get('detailDescription'), record);
@@ -86,15 +91,9 @@ if (window.OfoqFrontend?.contentFor)
             : record.weeks + ' أسابيع'
       );
       addFact('نوع المشروع', record.type === 'fixed' ? 'بسعر ثابت' : 'مشروع مستمر');
-      showList('detailTasks', [
-        record.description,
-        'الاتفاق على نطاق العمل والمراحل قبل البدء.',
-        'عرض العمل وتطبيق الملاحظات.'
-      ]);
-      showList(
-        'detailRequirements',
-        record.skills.map((skill) => 'خبرة في ' + skill)
-      );
+      get('tasksTitle').textContent = 'التفاصيل الكاملة';
+      showList('detailTasks', record.details);
+      showList('detailRequirements', [...(record.requirements || []), ...(record.skills || [])]);
       get('projectConversation').hidden = false;
     } else if (kind === 'course') {
       addFact('المدرّب', record.instructor);
@@ -143,7 +142,7 @@ if (window.OfoqFrontend?.contentFor)
       addFact('المقابل', record.offer);
       addFact(
         kind === 'event' ? 'تاريخ الفعالية' : 'آخر موعد للتقديم',
-        new Intl.DateTimeFormat('ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
           new Date(record.deadline + 'T12:00:00Z')
         )
       );

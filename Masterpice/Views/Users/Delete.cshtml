@@ -1,0 +1,16 @@
+@model Masterpice.Controllers.UserRow
+@{ var blocker = ViewData["Blocker"] as string; }
+<h2 class="record-title" data-user-content="@(Model.Removed ? null : "")" dir="auto">@Model.Label</h2>
+<dl class="record-fields">
+    <div><dt>البريد الإلكتروني</dt><dd><bdi>@(Model.Email ?? "—")</bdi></dd></div>
+    <div><dt>نوع الحساب</dt><dd>@Model.RoleLabel</dd></div>
+    <div><dt>الحالة</dt><dd><span class="badge @Model.StatusClass">@Model.StatusLabel</span></dd></div>
+</dl>
+@if (blocker != null)
+{
+    <p role="alert" class="removal-blocker">@blocker</p>
+}
+else if (ViewData["Removal"] is Masterpice.RemovalPreview removal)
+{
+    <partial name="_ContentRemoval" model="removal" />
+}

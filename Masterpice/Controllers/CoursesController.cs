@@ -38,6 +38,11 @@ public class CoursesController : Controller
             return NotFound();
         }
 
+        ViewData["CourseLessons"] = await _context.CourseLessons.AsNoTracking()
+            .Where(lesson => lesson.CourseId == course.Id)
+            .OrderBy(lesson => lesson.SortOrder).ThenBy(lesson => lesson.Id)
+            .ToListAsync();
+        ViewData["SandboxPayments"] = await Masterpice.SandboxPaymentSummary.ReadAsync(_context.OrderItems.Where(item => item.CourseId == id), HttpContext.RequestAborted);
         return View("ScaffoldDetails", course);
     }
 
@@ -85,7 +90,7 @@ public class CoursesController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(course);
@@ -182,7 +187,7 @@ public class CoursesController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(course);
             }
 
@@ -197,7 +202,7 @@ public class CoursesController : Controller
         if (id == null) return NotFound();
         var model = await _context.Courses.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id);
         if (model == null) return NotFound();
-        var preview = await new Masterpice.ContentRemoval(_context)
+        var preview = await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
             .Preview("courses", id.Value, null, HttpContext.RequestAborted);
         if (preview == null) return NotFound();
         ViewData["Removal"] = preview;
@@ -215,7 +220,7 @@ public class CoursesController : Controller
         }
         try
         {
-            if (await new Masterpice.ContentRemoval(_context)
+            if (await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
                 .Execute("courses", id.Value, null, stamp, HttpContext.RequestAborted))
             {
                 TempData["RemovalNotice"] = "تم حذف المحتوى وتوابعه مع حفظ الحسابات والسجلات المالية.";

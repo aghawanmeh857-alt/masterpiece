@@ -1,0 +1,65 @@
+@model IReadOnlyList<Masterpice.Controllers.UserRow>
+<div class="page-heading">
+    <div>
+        <h1 id="admin-section-title">المستخدمون</h1>
+        <p>حسابات المنصة وملفاتها ونشاطها ومتابعاتها.</p>
+    </div>
+</div>
+<section class="panel table-panel admin-records" data-records aria-labelledby="admin-section-title">
+    <div class="table-toolbar">
+        <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" data-record-search placeholder="ابحث بالاسم أو البريد…" aria-label="البحث في القسم" />
+        </label>
+        <label class="filter-label">
+            الحالة
+            <select data-record-status>
+                <option value="">الكل</option>
+                @foreach (var status in Model.DistinctBy(row => row.StatusKey))
+                {
+                    <option value="@status.StatusKey">@status.StatusLabel</option>
+                }
+            </select>
+        </label>
+        <span class="muted" data-record-count aria-live="polite">@Model.Count سجل</span>
+    </div>
+    <div class="table-scroll" data-record-table role="region" tabindex="0" aria-label="جدول المستخدمين" hidden="@(Model.Count == 0)">
+        <table>
+            <caption class="visually-hidden">سجلات المستخدمين</caption>
+            <thead>
+                <tr><th scope="col">الاسم</th><th scope="col">البريد الإلكتروني</th><th scope="col">نوع الحساب</th><th scope="col">الحالة</th><th scope="col">إجراءات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr data-status="@row.StatusKey">
+                        <td><strong dir="auto" data-user-content="@(row.Removed ? null : "")">@row.Label</strong>
+                            @if (!string.IsNullOrEmpty(row.Handle)) { <small><bdi>@@@row.Handle</bdi></small> }</td>
+                        <td><span class="cell-label">البريد الإلكتروني</span><bdi>@(row.Email ?? "—")</bdi></td>
+                        <td><span class="cell-label">نوع الحساب</span><span>@row.RoleLabel</span></td>
+                        <td><span class="cell-label">الحالة</span><span class="badge @row.StatusClass">@row.StatusLabel</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="secondary" asp-action="Details" asp-route-id="@row.Id">التفاصيل</a>
+                                @if (!row.Removed && row.Role != "Admin")
+                                {
+                                    <a class="secondary record-delete" asp-action="Delete" asp-route-id="@row.Id">حذف</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="empty-state" data-record-empty hidden="@(Model.Count > 0)">
+        <span aria-hidden="true">⌕</span>
+        <h2>@(Model.Count == 0 ? "لا توجد سجلات بعد" : "لا توجد نتائج")</h2>
+        @if (Model.Count > 0) { <p>جرّب كلمات أخرى أو غيّر فلتر الحالة.</p> }
+    </div>
+    <div class="table-footer" data-record-pages aria-label="صفحات النتائج" hidden>
+        <button type="button" class="secondary" data-record-previous>السابق</button>
+        <span data-record-page-number></span>
+        <button type="button" class="secondary" data-record-next>التالي</button>
+    </div>
+</section>

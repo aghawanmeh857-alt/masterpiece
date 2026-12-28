@@ -20,10 +20,9 @@ public class CourseLessonsController : Controller
     }
 
     // GET: CourseLessons
-    public async Task<IActionResult> Index()
-    {
-        return View(await _context.CourseLessons.ToListAsync());
-    }
+    // Lessons are managed inside their course.
+    public IActionResult Index() =>
+        RedirectToAction("Index", "Courses", new { theme = Request.Query["theme"].ToString() });
 
     // GET: CourseLessons/Details/5
     public async Task<IActionResult> Details(int? id)
@@ -44,8 +43,17 @@ public class CourseLessonsController : Controller
     }
 
     // GET: CourseLessons/Create
-    public async Task<IActionResult> Create(CancellationToken cancellation)
+    public async Task<IActionResult> Create(int? courseId, CancellationToken cancellation)
     {
+        if (courseId.HasValue)
+        {
+            var course = await _context.Courses.AsNoTracking().SingleOrDefaultAsync(row => row.Id == courseId, cancellation);
+            if (course == null) return NotFound();
+            ViewData["LessonCourseTitle"] = course.Title ?? "الدورة";
+            ViewData["FromCourse"] = course.Id;
+            return View(new CourseLesson { CourseId = course.Id });
+        }
+
         await LoadCourseOptions(cancellation);
         return View();
     }
@@ -64,15 +72,18 @@ public class CourseLessonsController : Controller
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(LessonVideos.MaxRequestSize)]
     [RequestFormLimits(MultipartBodyLengthLimit = LessonVideos.MaxFileSize)]
-    public async Task<IActionResult> Create([Bind("CourseId,Title,Content")] CourseLesson courseLesson, IFormFile? video, CancellationToken cancellation)
+    public async Task<IActionResult> Create([Bind("CourseId,Title,Content")] CourseLesson courseLesson, IFormFile? video, CancellationToken cancellation, int? fromCourse)
     {
         ModelState.Remove(nameof(CourseLesson.Course));
         ModelState.Remove(nameof(CourseLesson.ProgressEntries));
         ModelState.Remove(nameof(CourseLesson.Activities));
 
-        await LoadCourseOptions(cancellation);
-        if (!await _context.Courses.AnyAsync(c => c.Id == courseLesson.CourseId, cancellation))
-            ModelState.AddModelError(nameof(CourseLesson.CourseId), "اختر دورة موجودة من القائمة.");
+        if (fromCourse.HasValue && fromCourse != courseLesson.CourseId) return BadRequest();
+        var course = await _context.Courses.AsNoTracking().SingleOrDefaultAsync(row => row.Id == courseLesson.CourseId, cancellation);
+        if (course == null) ModelState.AddModelError(nameof(CourseLesson.CourseId), "اختر دورة موجودة من القائمة.");
+        ViewData["FromCourse"] = fromCourse;
+        if (fromCourse.HasValue) ViewData["LessonCourseTitle"] = course?.Title ?? "الدورة";
+        else await LoadCourseOptions(cancellation);
 
         if (ModelState.IsValid)
         {
@@ -88,11 +99,13 @@ public class CourseLessonsController : Controller
                 await _context.SaveChangesAsync(cancellation);
                 await transaction.CommitAsync(cancellation);
                 uploaded?.Commit();
-                return RedirectToAction(nameof(Index));
+                return fromCourse.HasValue
+                    ? RedirectToAction("Details", "Courses", new { id = courseLesson.CourseId, theme = Request.Query["theme"].ToString() })
+                    : RedirectToAction(nameof(Index));
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(courseLesson);
@@ -106,7 +119,7 @@ public class CourseLessonsController : Controller
     }
 
     // GET: CourseLessons/Edit/5
-    public async Task<IActionResult> Edit(int? id)
+    public async Task<IActionResult> Edit(int? id, int? fromCourse)
     {
         if (id == null)
         {
@@ -118,6 +131,7 @@ public class CourseLessonsController : Controller
         {
             return NotFound();
         }
+        ViewData["FromCourse"] = fromCourse == courseLesson.CourseId ? fromCourse : null;
         return View(courseLesson);
     }
 
@@ -128,11 +142,14 @@ public class CourseLessonsController : Controller
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(LessonVideos.MaxRequestSize)]
     [RequestFormLimits(MultipartBodyLengthLimit = LessonVideos.MaxFileSize)]
-    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CourseId,Title,Content")] CourseLesson courseLesson, IFormFile? video, CancellationToken cancellation)
+    public async Task<IActionResult> Edit([FromRoute] int? id, [Bind("Id,CourseId,Title,Content")] CourseLesson courseLesson, IFormFile? video, CancellationToken cancellation, int? fromCourse)
     {
         if (id != courseLesson.Id) return NotFound();
+        if (fromCourse.HasValue && fromCourse != courseLesson.CourseId) return BadRequest();
+        ViewData["FromCourse"] = fromCourse;
         var current = await _context.CourseLessons.FindAsync([courseLesson.Id], cancellation);
         if (current == null) return NotFound();
+        if (fromCourse.HasValue && fromCourse != current.CourseId) return BadRequest();
         courseLesson.VideoUrl = current.VideoUrl;
         courseLesson.AttachmentUrl = current.AttachmentUrl;
         courseLesson.DurationMinutes = current.DurationMinutes;
@@ -150,11 +167,21 @@ public class CourseLessonsController : Controller
             try
             {
                 await using var transaction = await _context.Database.BeginTransactionAsync(cancellation);
-                if (current.CourseId != courseLesson.CourseId)
-                {
-                    if (!await CourseSeats.Lock(_context, courseLesson.CourseId, cancellation)) return StatusCode(503);
-                    courseLesson.SortOrder = await NextSortOrder(courseLesson.CourseId, cancellation);
-                }
+                var sourceCourse = current.CourseId;
+                var destinationCourse = courseLesson.CourseId;
+                var firstCourse = Math.Min(sourceCourse, destinationCourse);
+                var secondCourse = Math.Max(sourceCourse, destinationCourse);
+                if (!await CourseSeats.Lock(_context, firstCourse, cancellation)) return StatusCode(503);
+                if (secondCourse != firstCourse && !await CourseSeats.Lock(_context, secondCourse, cancellation))
+                    return StatusCode(503);
+
+                await _context.Entry(current).ReloadAsync(cancellation);
+                if (_context.Entry(current).State == EntityState.Detached) return NotFound();
+                if (current.CourseId != sourceCourse) return Conflict();
+                courseLesson.SortOrder = sourceCourse != destinationCourse
+                    ? await NextSortOrder(destinationCourse, cancellation)
+                    : current.SortOrder;
+                if (uploaded == null) courseLesson.VideoUrl = current.VideoUrl;
                 _context.Entry(current).CurrentValues.SetValues(courseLesson);
                 await _context.SaveChangesAsync(cancellation);
                 await transaction.CommitAsync(cancellation);
@@ -173,11 +200,13 @@ public class CourseLessonsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(courseLesson);
             }
 
-            return RedirectToAction(nameof(Index));
+            return fromCourse.HasValue
+                    ? RedirectToAction("Details", "Courses", new { id = courseLesson.CourseId, theme = Request.Query["theme"].ToString() })
+                    : RedirectToAction(nameof(Index));
         }
         return View(courseLesson);
     }
@@ -188,10 +217,11 @@ public class CourseLessonsController : Controller
         if (id == null) return NotFound();
         var model = await _context.CourseLessons.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id);
         if (model == null) return NotFound();
-        var preview = await new Masterpice.ContentRemoval(_context)
+        var preview = await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
             .Preview("lessons", id.Value, null, HttpContext.RequestAborted);
         if (preview == null) return NotFound();
         ViewData["Removal"] = preview;
+        ViewData["FromCourse"] = Request.Query["fromCourse"] == model.CourseId.ToString() ? model.CourseId : null;
         return View("Delete", model);
     }
 
@@ -206,10 +236,14 @@ public class CourseLessonsController : Controller
         }
         try
         {
-            if (await new Masterpice.ContentRemoval(_context)
+            var courseId = await _context.CourseLessons.Where(row => row.Id == id)
+                .Select(row => (int?)row.CourseId).SingleOrDefaultAsync(HttpContext.RequestAborted);
+            if (await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
                 .Execute("lessons", id.Value, null, stamp, HttpContext.RequestAborted))
             {
                 TempData["RemovalNotice"] = "تم حذف المحتوى وتوابعه مع حفظ الحسابات والسجلات المالية.";
+                if (courseId.HasValue && Request.Query["fromCourse"] == courseId.Value.ToString())
+                    return RedirectToAction("Details", "Courses", new { id = courseId, theme = Request.Query["theme"].ToString() });
                 return RedirectToAction(nameof(Index), new { theme = Request.Query["theme"].ToString() });
             }
             ModelState.AddModelError("", "تغيّرت البيانات. راجع الأعداد قبل التأكيد مجددًا.");
@@ -221,6 +255,31 @@ public class CourseLessonsController : Controller
             ModelState.AddModelError("", "تعذّر إتمام الحذف. لم يتم حفظ أي تغيير.");
         }
         return await Delete(id);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Move(int id, int courseId, int direction, CancellationToken cancellation)
+    {
+        if (direction is not (-1 or 1)) return BadRequest();
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellation);
+        if (!await CourseSeats.Lock(_context, courseId, cancellation)) return StatusCode(503);
+        var lessons = await _context.CourseLessons.Where(row => row.CourseId == courseId)
+            .OrderBy(row => row.SortOrder).ThenBy(row => row.Id).ToListAsync(cancellation);
+        var index = lessons.FindIndex(row => row.Id == id);
+        if (index < 0) return NotFound();
+
+        var destination = index + direction;
+        if (destination >= 0 && destination < lessons.Count)
+        {
+            (lessons[index], lessons[destination]) = (lessons[destination], lessons[index]);
+            for (var order = 0; order < lessons.Count; order++)
+                lessons[order].SortOrder = order + 1;
+            await _context.SaveChangesAsync(cancellation);
+        }
+        await transaction.CommitAsync(cancellation);
+        return RedirectToAction("Details", "Courses", new { id = courseId, theme = Request.Query["theme"].ToString() });
     }
 
     private async Task<LessonVideos.PendingVideo?> SaveVideo(IFormFile? video, CancellationToken cancellation)

@@ -37,7 +37,7 @@ body[data-section='hero'] .topbar.hero-navbar {
 body[data-section='hero'] .hero-navbar .room-nav {
   position: static;
   display: flex;
-  direction: rtl;
+  direction: inherit;
   flex-wrap: nowrap;
   max-width: none;
   gap: 4px;
@@ -99,20 +99,7 @@ body[data-section='hero'] .hero-navbar .header-actions {
   outline: 3px solid #ff783d;
   outline-offset: 3px;
 }
-@media (max-width: 1199px) {
-  body[data-section='hero'] .topbar.hero-navbar {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .hero-navbar .hero-navigation {
-    order: 3;
-    flex-basis: 100%;
-  }
-  body[data-section='hero'] .hero-navbar .header-actions {
-    margin-inline-start: auto;
-  }
-}
-@media (max-width: 991px) {
+@media (max-width: 1319px) {
   .hero-navbar .hero-navigation {
     order: 0;
     flex: 0 0 auto;
@@ -196,4 +183,25 @@ body[data-section='hero'] .hero-navbar .header-actions {
   .hero-navbar .hero-navigation > summary {
     padding-inline: 8px;
   }
+}
+
+@media (max-width: 1319px) {
+  html body[data-section='hero'] .hero-navbar.shared-navbar .hero-navigation > summary {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  html body[data-section='hero'] .hero-navbar.shared-navbar .hero-navigation[open] .room-nav {
+    position: absolute;
+    inset-block: calc(100% + 8px) auto;
+    inset-inline: clamp(8px, 3vw, 24px) auto;
+    width: min(360px, calc(100vw - 64px));
+    z-index: 60;
+  }
+  html body[data-section='hero'] .hero-navbar.shared-navbar .hero-navigation[open] .room-nav > a {
+    white-space: normal;
+  }
+}
+@media (max-width: 1319px) {
+  html body[data-section='hero'] .hero-navbar.shared-navbar .hero-navigation { position: static; }
 }

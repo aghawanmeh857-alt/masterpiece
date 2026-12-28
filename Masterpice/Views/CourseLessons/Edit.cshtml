@@ -10,14 +10,23 @@
 <hr />
 <div class="row">
     <div class="col-12">
-        <form class="publication-editor" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        <form class="publication-editor" asp-route-theme="@Context.Request.Query["theme"].ToString()" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
+            @if (ViewData["FromCourse"] is int selectedCourse)
+            {
+                <input type="hidden" asp-for="CourseId" />
+                <input type="hidden" name="fromCourse" value="@selectedCourse" />
+                
+            }
+            else
+            {
             <div class="mb-3">
                 <label asp-for="CourseId" class="form-label">رقم الدورة</label>
                 <input asp-for="CourseId" class="form-control" />
                 <span asp-validation-for="CourseId" class="text-danger"></span>
             </div>
+            }
             <div class="mb-3">
                 <label asp-for="Title" class="form-label">العنوان</label>
                 <input asp-for="Title" required class="form-control" />
@@ -43,7 +52,14 @@
     </div>
 </div>
 <div class="mt-3">
-    <a asp-action="Index">العودة للقائمة</a>
+    @if (ViewData["FromCourse"] is int returnCourse)
+    {
+        <a asp-controller="Courses" asp-action="Details" asp-route-id="@returnCourse" asp-route-theme="@Context.Request.Query["theme"].ToString()">العودة إلى الدورة</a>
+    }
+    else
+    {
+        <a asp-action="Index">العودة إلى القائمة</a>
+    }
 </div>
 
 @section Scripts {

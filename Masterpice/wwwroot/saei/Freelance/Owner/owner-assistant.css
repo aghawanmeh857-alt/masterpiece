@@ -339,3 +339,12 @@
 @media (max-height: 450px) {
   .saei-assistant-popup .saei-assistant-avatar { height: 64px; }
 }
+
+
+.saei-assistant-launcher { transition: opacity .2s; }
+.saei-assistant-launcher.is-tucked :is(.saei-assistant-greeting, .saei-assistant-stage img, .saei-assistant-stage canvas) { display: none; }
+.saei-assistant-launcher.is-tucked .saei-assistant-stage { height: 34px; }
+.saei-assistant-launcher.is-away { opacity: 0; pointer-events: none; }
+.saei-assistant-launcher.is-tucked .saei-assistant-stage > :not(.saei-assistant-avatar-label) { display: none !important; }
+.saei-assistant-launcher.is-tucked .saei-assistant-stage::before { content: none; }
+.saei-assistant-launcher.is-tucked .saei-assistant-avatar-label { inset-block-end: 4px; }

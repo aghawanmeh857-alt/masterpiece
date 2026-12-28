@@ -37,7 +37,9 @@
           (index) => Number.isInteger(index) && index >= 0 && index < lessonCount
         )
       ).size;
-      const percent = lessonCount ? Math.round((completed / lessonCount) * 100) : item.progress;
+      const percent = item.totalLessons > 0
+        ? Math.round(100 * Math.min(item.completedLessons || 0, item.totalLessons) / item.totalLessons)
+        : lessonCount ? Math.round((completed / lessonCount) * 100) : item.progress;
       rows.push({
         title: item.title || course?.title || 'دورة تعليمية',
         type: 'course',
@@ -149,7 +151,7 @@
     section.append(heading, node('p', description, 'profile-section-description'));
     const count = node('p', undefined, 'profile-section-count');
     count.setAttribute('role', 'status');
-    const list = node('div', undefined, 'profile-activity-list');
+    const list = node('div', undefined, 'record-list');
     section.append(count, list);
     panel.before(section);
     panels.push({ id, section, list, count, href, matches });
@@ -204,52 +206,19 @@
         continue;
       }
       for (const item of items) {
-        const card = node('article', undefined, 'profile-activity-card');
-        const courseCard = entry.id === 'courses' && item.type === 'course';
-        const body = courseCard ? node('div', undefined, 'profile-course-body') : card;
-        if (courseCard) {
-          card.classList.add('profile-course-card');
-          const cover = node('div', undefined, 'profile-course-cover');
-          cover.setAttribute('aria-hidden', 'true');
-          const fallback = node('span', '▤');
-          cover.append(fallback);
-          try {
-            const source = item.cover && new URL(item.cover, root);
-            if (source && source.origin === root.origin && ['https:', 'http:'].includes(source.protocol)) {
-              const image = node('img');
-              image.alt = '';
-              image.loading = 'lazy';
-              image.addEventListener('load', () => { fallback.hidden = true; }, { once: true });
-              image.addEventListener('error', () => image.remove(), { once: true });
-              image.src = source.href;
-              cover.append(image);
-            }
-          } catch {}
-          card.append(cover, body);
-        } else {
-          body.append(node('small', item.label));
-        }
-        const title = node('h3', item.title);
-        title.dir = 'auto';
-        title.dataset.userContent = '';
-        body.append(title, node('p', item.status, 'profile-activity-state'));
-        if (item.percent !== undefined) {
-          const progress = node('progress');
-          progress.max = 100;
-          progress.value = item.percent;
-          progress.setAttribute('aria-label', 'تقدّم ' + item.title);
-          body.append(progress, node('p', item.percent + '% مكتمل'));
-        }
-        if (item.href) {
-          const link = node(
-            'a',
-            item.type === 'course' ? 'متابعة التعلّم ←' : 'عرض التفاصيل ←',
-            'details-link'
-          );
-          link.href = item.href;
-          body.append(link);
-        }
-        entry.list.append(card);
+        let cover;
+        try {
+          const source = item.cover && new URL(item.cover, root);
+          if (source && source.origin === root.origin && ['https:', 'http:'].includes(source.protocol)) cover = source.href;
+        } catch {}
+        const { action, build } = window.SaeiRecordCard;
+        entry.list.append(build({
+          kind: item.type, title: item.title, label: item.label, status: item.status,
+          date: item.date, percent: item.percent, cover,
+          actions: item.href
+            ? [action(item.type === 'course' ? 'متابعة التعلّم ←' : 'عرض التفاصيل ←', item.href, item.type === 'course' && item.percent !== 100)]
+            : []
+        }).card);
       }
     }
     dispatchEvent(new Event('ofoq:profile-activity'));

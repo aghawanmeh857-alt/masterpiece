@@ -12,26 +12,17 @@
     }
     else
     {
-        <div class="table-scroll">
+        <div class="table-scroll request-table">
             <table>
-                <thead><tr><th>الشركة</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                <thead><tr><th>الشركة</th><th>البريد الإلكتروني</th><th>السجل التجاري</th><th>الحالة</th><th>الإجراء</th></tr></thead>
                 <tbody>
                 @foreach (var request in Model)
                 {
                     <tr>
-                        <td data-user-content>@request.Name</td><td><bdi>@request.Email</bdi></td>
-                        <td>@(request.ApprovedAt.HasValue ? "تمت الموافقة" : request.Rejected ? "مرفوض" : "بانتظار الموافقة")</td>
-                        <td>
-                        @if (!request.ApprovedAt.HasValue && !request.Rejected)
-                        {
-                            <form asp-action="Approve" asp-route-id="@request.Id" method="post">
-                                <button type="submit" class="primary">موافقة وإنشاء الحساب</button>
-                            </form>
-                            <form asp-action="Reject" asp-route-id="@request.Id" method="post" onsubmit="return confirm(document.documentElement.lang==='en'?'Reject this request?':'رفض هذا الطلب؟')">
-                                <button type="submit" class="secondary">رفض</button>
-                            </form>
-                        }
-                        </td>
+                        <td><span class="cell-label">الشركة</span><strong data-user-content dir="auto">@request.Name</strong></td><td><span class="cell-label">البريد الإلكتروني</span><bdi>@request.Email</bdi></td>
+                        <td><span class="cell-label">السجل التجاري</span><span class="@(request.HasDocument ? null : "muted")">@(request.HasDocument ? "مرفق" : "غير مرفق (طلب قديم)")</span></td>
+                        <td><span class="cell-label">الحالة</span><span class="badge @(request.ApprovedAt.HasValue ? "published" : request.Rejected ? "archived" : "pending")">@(request.ApprovedAt.HasValue ? "تمت الموافقة" : request.Rejected ? "مرفوض" : "بانتظار الموافقة")</span></td>
+                        <td><a asp-action="Details" asp-route-id="@request.Id" class="secondary">تفاصيل</a></td>
                     </tr>
                 }
                 </tbody>

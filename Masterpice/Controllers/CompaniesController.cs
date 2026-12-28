@@ -68,7 +68,7 @@ public class CompaniesController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(company);
@@ -128,7 +128,7 @@ public class CompaniesController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(company);
             }
 
@@ -137,58 +137,45 @@ public class CompaniesController : Controller
         return View(company);
     }
 
-    // GET: Companies/Delete/5
+    [HttpGet]
     public async Task<IActionResult> Delete(int? id)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var company = await _context.Companies
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (company == null)
-        {
-            return NotFound();
-        }
-
-        return View(company);
+        if (id == null) return NotFound();
+        var model = await _context.Companies.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id);
+        if (model == null) return NotFound();
+        var preview = await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
+            .Preview("companies", id.Value, null, HttpContext.RequestAborted);
+        if (preview == null) return NotFound();
+        ViewData["Removal"] = preview;
+        return View("Delete", model);
     }
 
-    // POST: Companies/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed([FromRoute] int? id)
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed([FromRoute] int? id, [FromForm] string? stamp, [FromForm] bool confirmRemoval)
     {
-        if (id == null)
+        if (id == null) return NotFound();
+        if (!confirmRemoval || string.IsNullOrWhiteSpace(stamp))
         {
-            return NotFound();
+            ModelState.AddModelError("", "يرجى تأكيد الحذف النهائي.");
+            return await Delete(id);
         }
-
-        var company = await _context.Companies.FindAsync(id);
-        if (company != null)
+        try
         {
-            _context.Companies.Remove(company);
-
-            try
+            if (await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
+                .Execute("companies", id.Value, null, stamp, HttpContext.RequestAborted))
             {
-                await _context.SaveChangesAsync();
+                TempData["RemovalNotice"] = "تم حذف المحتوى وتوابعه مع حفظ الحسابات والسجلات المالية.";
+                return RedirectToAction(nameof(Index), new { theme = Request.Query["theme"].ToString() });
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (CompanyExists(company.Id))
-                {
-                    throw;
-                }
-            }
-            catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 })
-            {
-                ModelState.AddModelError(string.Empty, "لا يمكن حذف هذا السجل لارتباطه بسجلات أخرى.");
-                return View("Delete", company);
-            }
+            ModelState.AddModelError("", "تغيّرت البيانات. راجع الأعداد قبل التأكيد مجددًا.");
         }
-
-        return RedirectToAction(nameof(Index));
+        catch (Exception error) when (error is DbUpdateException or Microsoft.Data.SqlClient.SqlException or InvalidOperationException)
+        {
+            HttpContext.RequestServices.GetRequiredService<ILogger<CompaniesController>>()
+                .LogError(error, "Content deletion failed for companies {Id}", id);
+            ModelState.AddModelError("", "تعذّر إتمام الحذف. لم يتم حفظ أي تغيير.");
+        }
+        return await Delete(id);
     }
 
     private bool CompanyExists(int? id)

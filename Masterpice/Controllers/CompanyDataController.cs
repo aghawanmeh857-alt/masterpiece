@@ -16,6 +16,23 @@ public class CompanyDataController : Controller
         _context = context;
     }
 
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> InternshipPaymentSummary(int id, CancellationToken cancellation)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Forbid();
+
+        var owned = _context.Internships.AsNoTracking()
+            .Where(row => row.Id == id && row.Company.OwnerUserId == userId);
+        var training = await owned.Select(row => new { row.Price }).SingleOrDefaultAsync(cancellation);
+        if (training is null) return NotFound();
+
+        var summary = await SandboxPaymentSummary.ReadAsync(
+            _context.OrderItems.Where(item => owned.Any(row => row.Id == item.InternshipId)), cancellation);
+        return Json(new { isFree = training.Price.GetValueOrDefault() <= 0, summary.PaidItems, summary.Total });
+    }
+
     [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(2_200_000)]
     public async Task<IActionResult> Logo([FromServices] PublishedCovers files, IFormFile? image, CancellationToken cancellation)
     {
@@ -165,13 +182,19 @@ public class CompanyDataController : Controller
             .OrderByDescending(application => application.AppliedAt)
             .Select(application => new { postId = application.JobId, applicationId = application.Id, application.Email, application.FullName,
                 avatar = _context.UserClaims.Where(c => c.UserId == application.UserId && c.ClaimType == MemberProfileController.AvatarClaim)
-                    .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Job.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl }).ToListAsync();
+                    .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Job.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl,
+                application.Phone, application.Location, application.ExperienceYears, application.CoverLetter, application.PortfolioUrl,
+                completeness = ApplicationCompleteness.Job(application.FullName, application.Email, application.Phone, application.Location,
+                    application.ExperienceYears, application.CoverLetter, application.PortfolioUrl, application.ResumeUrl) }).ToListAsync();
         var internshipApplications = await _context.InternshipApplications.AsNoTracking()
             .Where(application => companyIds.Contains(application.Internship.CompanyId))
             .OrderByDescending(application => application.AppliedAt)
             .Select(application => new { postId = application.InternshipId, applicationId = application.Id, application.Email, application.FullName,
                 avatar = _context.UserClaims.Where(c => c.UserId == application.UserId && c.ClaimType == MemberProfileController.AvatarClaim)
-                    .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Internship.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl, application.Experience }).ToListAsync();
+                    .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Internship.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl, application.Experience,
+                application.CoverLetter,
+                completeness = ApplicationCompleteness.Internship(application.FullName, application.Email, application.Experience,
+                    application.CoverLetter, application.ResumeUrl) }).ToListAsync();
 
         return Json(new
         {

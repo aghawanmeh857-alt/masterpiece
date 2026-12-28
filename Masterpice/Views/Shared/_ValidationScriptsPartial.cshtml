@@ -1,2 +1,15 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Arabic defaults; interface-language.js translates them on the English site.
+    jQuery.extend(jQuery.validator.messages, {
+        required: 'هذا الحقل مطلوب.',
+        number: 'أدخل رقمًا صحيحًا.',
+        date: 'أدخل تاريخًا صحيحًا.',
+        email: 'أدخل بريدًا إلكترونيًا صحيحًا.',
+        url: 'أدخل رابطًا كاملًا يبدأ بـ https:// أو http://.',
+        min: jQuery.validator.format('أقل قيمة مسموحة: {0}'),
+        max: jQuery.validator.format('أعلى قيمة مسموحة: {0}'),
+        maxlength: jQuery.validator.format('أقصى عدد للأحرف: {0}')
+    });
+</script>

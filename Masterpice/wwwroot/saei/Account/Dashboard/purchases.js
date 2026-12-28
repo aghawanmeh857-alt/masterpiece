@@ -3,12 +3,12 @@
   purchases.id = 'profile-purchases';
   purchases.dataset.profileSection = 'purchases';
   purchases.className = 'account-panel';
-  purchases.innerHTML = '<h2>مشترياتي</h2><p role="status"></p><div class="profile-activity-list"></div>';
+  purchases.innerHTML = '<h2>مشترياتي</h2><p role="status"></p><div class="record-list"></div>';
   document.getElementById('activityTitle').closest('section').after(purchases);
 
   async function loadPurchases() {
     const status = purchases.querySelector('p');
-    const list = purchases.querySelector('.profile-activity-list');
+    const list = purchases.querySelector('.record-list');
     list.replaceChildren();
     status.textContent = 'جارٍ تحميل المشتريات…';
     try {
@@ -18,7 +18,6 @@
       if (!response.ok) throw new Error();
       const rows = await response.json();
       const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-      const date = new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en' : 'ar-JO', { dateStyle: 'medium' });
       const types = [
         ['courseId', 'دورة', 'Academy/Course/course.html'],
         ['eventId', 'فعالية', 'Events/Event/event.html'],
@@ -26,29 +25,21 @@
       ];
       for (const row of rows) {
         const type = types.find(([key]) => row[key] != null);
-        const card = document.createElement('article');
-        card.className = 'profile-activity-card';
-        const info = document.createElement('small');
-        info.textContent = [type?.[1], 'طلب رقم ' + row.orderId,
-          row.createdAt && date.format(new Date(row.createdAt))].filter(Boolean).join(' · ');
-        const title = document.createElement('h3');
-        title.dataset.userContent = '';
-        title.textContent = row.title;
-        const amount = document.createElement('p');
-        amount.className = 'profile-activity-state';
-        amount.textContent = 'تم الدفع · ' + price.format(row.price);
-        card.append(info, title, amount);
+        const { card, actions } = window.SaeiRecordCard.build({
+          kind: 'purchase', title: row.title, date: row.createdAt, status: 'تم الدفع · ' + price.format(row.price),
+          label: [type?.[1], 'طلب رقم ' + row.orderId].filter(Boolean).join(' · ')
+        });
         if (type && row.available) {
           const link = document.createElement('a');
           const url = new URL('../../' + type[2], location.href);
           url.searchParams.set('id', row[type[0]]);
           url.searchParams.set('theme', document.documentElement.dataset.theme || 'light');
           link.href = url.href;
-          link.className = 'details-link';
+          link.className = 'record-action';
           link.textContent = row.courseId ? 'متابعة التعلّم ←' : row.eventId ? 'عرض الفعالية ←' : 'عرض التدريب ←';
-          card.append(link);
+          actions.append(link);
         } else {
-          card.append('غير متاح حاليًا');
+          card.append(window.SaeiRecordCard.note('غير متاح حاليًا'));
         }
         list.append(card);
       }

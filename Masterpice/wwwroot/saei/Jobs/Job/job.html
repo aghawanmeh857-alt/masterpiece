@@ -26,13 +26,14 @@
     <link rel="stylesheet" href="../../assets/cards.css" />
     <link rel="stylesheet" href="../../assets/fonts.css" />
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
-    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
-    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls1" />
-    <link rel="stylesheet" href="../../assets/saei-design.css?v=amman1" />
+    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-10" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls2" />
+    <link rel="stylesheet" href="../../assets/saei-design.css?v=final7" />
+    <link rel="stylesheet" href="../../assets/opportunity-application.css?v=4" />
   </head>
   <body data-section="jobs" data-kind="job">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
-    <script src="../../assets/shared-navbar.js?v=full-language" data-mode="site"></script>
+    <script src="../../assets/shared-navbar.js?v=murshid-voice" data-mode="site"></script>
     <main id="mainContent" tabindex="-1" class="container-xl account-page">
       <a class="btn btn-light float-end" href="../../hero/userHero.html" aria-label="العودة إلى الرئيسية" title="العودة إلى الرئيسية"><span aria-hidden="true" style="font-size:22px">⌂</span></a>
       <a class="details-link mb-4" href="../jobs.html">→ العودة إلى الوظائف</a>
@@ -41,12 +42,127 @@
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
       </section>
       <div id="detailContent">
-        <div class="account-heading">
+        <div class="account-heading opportunity-heading">
           <div
             ><p class="eyebrow mb-3">سعي / تفاصيل الوظيفة</p
-            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="detailDescription"></p
+            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="opportunityCompany" class="opportunity-company"></p
           ></div>
+            <div
+              ><button id="applyForJob" class="btn btn-orange" type="button"
+                >التقديم للوظيفة ↓</button
+              ></div
+            >
         </div>
+        <div class="opportunity-layout">
+<section
+      id="jobApplication"
+      class="account-panel"
+      tabindex="-1"
+      aria-labelledby="applicationTitle"
+    >
+      <div class="application-dialog-header">
+        <h2 id="applicationTitle">التقديم للوظيفة</h2>
+      </div>
+      <p class="opportunity-gate" role="status" hidden></p>
+          <button type="button" class="btn btn-orange opportunity-login" hidden>تسجيل الدخول</button>
+          <form autocomplete="off" id="jobApplicationForm">
+        <div class="preview-fields">
+          <div class="field"
+            ><label for="visitorName">الاسم الكامل</label
+            ><input
+              id="visitorName"
+              name="fullName"
+              class="form-control"
+              dir="auto"
+              minlength="2"
+              maxlength="100"
+              required
+          /></div>
+          <div class="field"
+            ><label for="visitorEmail">البريد الإلكتروني</label
+            ><input
+              id="visitorEmail"
+              name="email"
+              class="form-control"
+              type="email"
+              maxlength="200"
+              required
+              dir="ltr"
+          /></div>
+          <div class="field"
+            ><label for="visitorPhone">رقم الهاتف</label
+            ><input
+              id="visitorPhone"
+              name="phone"
+              class="form-control"
+              type="tel"
+              dir="ltr"
+              maxlength="30"
+          /></div>
+          <div class="field"
+            ><label for="visitorLocation">المدينة / الدولة</label
+            ><input
+              id="visitorLocation"
+              name="location"
+              class="form-control"
+              dir="auto"
+              maxlength="100"
+          /></div>
+          <div class="field"
+            ><label for="visitorExperience">سنوات الخبرة</label
+            ><input
+              id="visitorExperience"
+              name="experience"
+              class="form-control"
+              type="number"
+              min="0"
+              max="60"
+              step="0.5"
+          /></div>
+          <div class="field"
+            ><label for="visitorPortfolio">رابط معرض الأعمال أو LinkedIn</label
+            ><input
+              id="visitorPortfolio"
+              name="portfolio"
+              class="form-control"
+              type="url"
+              dir="ltr"
+              placeholder="https://"
+              maxlength="500"
+          /></div>
+        </div>
+        <div class="field"
+          ><label for="visitorResume">السيرة الذاتية (CV)</label
+          ><input
+            id="visitorResume"
+            name="resume"
+            class="form-control"
+            type="file"
+            accept=".pdf,.doc,.docx"
+            aria-describedby="resumeNote"
+          /><small id="resumeNote" class="demo-note"
+            >PDF أو Word، حتى 5 ميغابايت. يُحفظ مع الطلب ويظهر للشركة الناشرة.</small
+          ></div
+        >
+        <div class="field"
+          ><label for="visitorMessage">أخبرنا عن خبرتك وما يجعلك مناسبًا لهذه الوظيفة</label
+          ><textarea
+            id="visitorMessage"
+            name="coverLetter"
+            class="form-control"
+            dir="auto"
+            rows="4"
+            maxlength="2000"
+          ></textarea>
+        </div>
+        <button class="btn btn-orange" type="submit">تأكيد التقديم ←</button>
+      </form>
+      <p id="jobApplicationStatus" role="status" tabindex="-1" hidden></p>
+    </section>
+          <aside class="account-stack opportunity-sidebar">
+            <section class="account-panel opportunity-description">
+              <h2>وصف الفرصة</h2><p id="detailDescription"></p>
+            </section>
         <div class="detail-grid">
           <div class="account-stack">
             <section class="account-panel"
@@ -57,11 +173,7 @@
               ><h2 id="requirementsTitle">ما الذي تحتاجه؟</h2
               ><ul id="detailRequirements" class="detail-list"></ul
             ></section>
-            <div
-              ><button id="applyForJob" class="btn btn-orange" type="button"
-                >التقديم للوظيفة ↗</button
-              ></div
-            >
+
             <section id="courseLessons" class="account-panel" hidden>
               <h2>معاينات الدروس</h2
               ><p class="demo-note"
@@ -120,126 +232,11 @@
             ></section>
           </aside>
         </div>
+          </aside>
+        </div>
       </div>
     </main>
-    <dialog
-      id="jobApplicationDialog"
-      class="job-application-dialog"
-      aria-labelledby="applicationTitle"
-    >
-      <div class="application-dialog-header">
-        <h2 id="applicationTitle">التقديم للوظيفة</h2>
-        <button
-          id="closeJobApplication"
-          class="application-dialog-close"
-          type="button"
-          aria-label="إغلاق نموذج التقديم"
-          >×</button
-        >
-      </div>
-      <p id="applicationJobTitle" class="apply-summary"></p>
-      <form autocomplete="off" id="jobApplicationForm">
-        <div class="preview-fields">
-          <div class="field"
-            ><label for="visitorName">الاسم الكامل</label
-            ><input
-              id="visitorName"
-              name="fullName"
-              class="form-control"
-              dir="auto"
-              minlength="2"
-              maxlength="100"
-              required
-          /></div>
-          <div class="field"
-            ><label for="visitorEmail">البريد الإلكتروني</label
-            ><input
-              id="visitorEmail"
-              name="email"
-              class="form-control"
-              type="email"
-              maxlength="200"
-              required
-              dir="ltr"
-          /></div>
-          <div class="field"
-            ><label for="visitorPhone">رقم الهاتف</label
-            ><input
-              id="visitorPhone"
-              name="phone"
-              class="form-control"
-              type="tel"
-              dir="ltr"
-              maxlength="30"
-              required
-          /></div>
-          <div class="field"
-            ><label for="visitorLocation">المدينة / الدولة</label
-            ><input
-              id="visitorLocation"
-              name="location"
-              class="form-control"
-              dir="auto"
-              maxlength="100"
-              required
-          /></div>
-          <div class="field"
-            ><label for="visitorExperience">سنوات الخبرة</label
-            ><input
-              id="visitorExperience"
-              name="experience"
-              class="form-control"
-              type="number"
-              min="0"
-              max="60"
-              step="0.5"
-              required
-          /></div>
-          <div class="field"
-            ><label for="visitorPortfolio">رابط معرض الأعمال أو LinkedIn (اختياري)</label
-            ><input
-              id="visitorPortfolio"
-              name="portfolio"
-              class="form-control"
-              type="url"
-              dir="ltr"
-              placeholder="https://"
-              maxlength="500"
-          /></div>
-        </div>
-        <div class="field"
-          ><label for="visitorResume">السيرة الذاتية (إلزامية)</label
-          ><input
-            id="visitorResume"
-            required
-            name="resume"
-            class="form-control"
-            type="file"
-            accept=".pdf,.doc,.docx"
-            aria-describedby="resumeNote"
-          /><small id="resumeNote" class="demo-note"
-            >ملف PDF أو Word حتى 5 ميغابايت. يُحفظ مع الطلب ويظهر للشركة الناشرة.</small
-          ></div
-        >
-        <div class="field"
-          ><label for="visitorMessage">أخبرنا عن خبرتك وما يجعلك مناسبًا لهذه الوظيفة</label
-          ><textarea
-            id="visitorMessage"
-            name="coverLetter"
-            class="form-control"
-            dir="auto"
-            rows="4"
-            maxlength="2000"
-            required
-          ></textarea>
-        </div>
-        <p class="demo-note"
-          >بيانات التقديم تُحفظ وتظهر للشركة الناشرة.</p
-        >
-        <button class="btn btn-orange" type="submit">تأكيد التقديم</button>
-      </form>
-      <p id="jobApplicationStatus" role="status" tabindex="-1" hidden></p>
-    </dialog>
+
     <footer class="page-footer container-xl">
       <span>© SAEI <span id="year"></span></span>
       <a data-room-link href="../../hero/userHero.html#jobs"
@@ -248,6 +245,7 @@
     </footer>
 
     <script src="../../assets/theme.js"></script>
-    <script src="job.js"></script>
+    <script src="../../assets/opportunity-application.js?v=3"></script>
+    <script src="job.js?v=inline-application"></script>
   </body>
 </html>

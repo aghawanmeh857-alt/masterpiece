@@ -716,7 +716,7 @@
 #mainContent.profile-organized .profile-centered #profileAvatar img{width:100%;height:100%;object-fit:cover;display:block}
 #mainContent.profile-organized .profile-centered #chooseAvatar:not([hidden]){
   position:absolute!important;inset:auto!important;inset-inline-end:-3px!important;inset-block-end:1px!important;
-  display:grid!important;place-items:center;width:40px;height:40px;padding:0!important;border-radius:50%;
+  display:grid!important;place-items:center;width:40px!important;min-width:40px;height:40px;min-height:40px;padding:0!important;border-radius:50%;
   border:1px solid #c6d1dd;background:#fff;color:#10263f;box-shadow:0 2px 8px #10263f26;
 }
 #mainContent.profile-organized .profile-centered .identity-text{text-align:center;min-width:0;overflow-wrap:anywhere}
@@ -799,7 +799,6 @@ body:has(.saei-standing) #mainContent.profile-organized {
 }
 #mainContent.profile-organized #profile-personal .profile-overview {gap:10px 18px;align-items:center;}
 @media(max-width:720px){
-  body:has(.saei-standing) #mainContent.profile-organized {width:calc(100% - 58px);margin-inline-end:53px;}
   #mainContent.profile-organized #profile-personal .profile-fields {grid-template-columns:minmax(0,1fr);}
 }
 
@@ -896,4 +895,35 @@ body:has(.saei-standing) #mainContent.profile-organized {
 #mainContent.profile-organized .profile-section .profile-section-empty .btn-orange{
   width:auto;min-height:40px;padding:6px 14px;background:var(--profile-peach);color:var(--profile-accent);
   border:1px solid var(--profile-outline);border-radius:9px;box-shadow:none;
+}
+
+html body #mainContent.profile-organized .account-grid .profile-section-nav button{
+  border-radius:8px 8px 0 0;border-block-end:3px solid transparent
+}
+html body #mainContent.profile-organized .account-grid .profile-section-nav button[aria-selected="true"]{
+  background:transparent;color:var(--text-main);border-block-end-color:#ff7a30
+}
+#mainContent.profile-organized .profile-centered #editProfile,
+#mainContent.profile-organized #profile-courses .profile-course-body .details-link{
+  background:#ff7a30;color:#10263f;border-color:#ff7a30
+}
+#mainContent.profile-organized #profile-courses .profile-course-cover{aspect-ratio:16/9}
+#mainContent.profile-organized #profileCV :is(.cv-file-upload,.cv-editor-card,.cv-issued-certificates){
+  border:1px solid var(--field-border);border-radius:14px;padding:clamp(12px,2vw,20px);min-width:0
+}
+#mainContent.profile-organized #profileCV .cv-section-grid{gap:16px}
+#mainContent.profile-organized #profileCV .cv-issued-certificates{margin-block:16px}
+#mainContent.profile-organized #profileCV .cv-issued-badge,
+#mainContent.profile-organized #profile-certificates .cv-issued-badge{
+  align-self:start;display:inline-block;border:1px solid #ff7a30;border-radius:999px;padding:.2rem .55rem;font-size:.85rem
+}
+@media(max-width:620px){
+  #mainContent.profile-organized #profileCV .cv-section-grid{grid-template-columns:minmax(0,1fr)}
+  #mainContent.profile-organized #profile-courses .profile-activity-list{grid-template-columns:minmax(0,1fr)}
+}
+html[data-theme] body #mainContent.profile-organized .account-grid .profile-centered + .profile-section-nav button[aria-selected="true"]{
+  background:transparent!important;color:var(--text-main)!important;border-radius:8px 8px 0 0!important;border-block-end:3px solid #ff7a30!important
+}
+html[data-theme] body #mainContent.profile-organized .profile-centered #editProfile{
+  background:#ff7a30;color:#10263f;border-color:#ff7a30
 }

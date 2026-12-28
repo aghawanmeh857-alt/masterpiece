@@ -321,9 +321,8 @@ html[data-theme='dark'] body[data-page='messages'] {
   }
 }
 
-.my-chat-username, .followed-projects { margin-block: 1rem; }
-#usernameForm, #findMember { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-#usernameForm .form-control { width: min(100%, 15rem); }
+.followed-projects { margin-block: 1rem; }
+#findMember { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 [data-page="messages"] [hidden] { display: none !important; }
 #findMember { display: grid; padding: 0 16px 12px; font-size: 13px; }
 #findMember #conversationSearch { width: 100%; min-width: 0; margin: 0; text-align: start; }
@@ -347,10 +346,7 @@ html[data-theme='dark'] body[data-page='messages'] {
 }
 .member-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.my-chat-username, .followed-projects { padding: 14px 21px; }
-.my-chat-username summary { font-size: 14px; cursor: pointer; }
-#usernameForm { margin-top: 12px; }
-#usernameStatus:empty { display: none; }
+.followed-projects { padding: 14px 21px; }
 .followed-projects h2 { font-size: 19px; }
 #followedProjects { font-size: 14px; margin: 10px 0 0; padding-inline-start: 18px; }
 #chatRole, #chatName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; }

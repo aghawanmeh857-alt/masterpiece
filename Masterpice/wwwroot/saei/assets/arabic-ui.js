@@ -1,7 +1,7 @@
 // Native disclosure menus work with keyboard and touch; desktop sections stay visible.
 (() => {
   const sharedScript = [...document.scripts].find((script) =>
-    script.src.endsWith('/assets/arabic-ui.js')
+    new URL(script.src, location.href).pathname.endsWith('/assets/arabic-ui.js')
   );
   if (sharedScript) {
     if (!/\/Auth\//i.test(location.pathname))
@@ -18,12 +18,20 @@
     });
   }
   const navigation = document.querySelector('.site-navigation');
-  const desktop = matchMedia('(min-width: 992px)');
+  const heroNavigation = navigation?.classList.contains('hero-navigation');
+  const desktop = matchMedia(heroNavigation ? '(min-width: 1320px)' : '(min-width: 992px)');
   const syncNavigation = () => {
     if (navigation) navigation.open = desktop.matches;
   };
   syncNavigation();
   desktop.addEventListener('change', syncNavigation);
+
+  if (heroNavigation) navigation.addEventListener('click', (event) => {
+    const link = event.target.closest('.room-nav a');
+    if (!link || desktop.matches) return;
+    navigation.open = false;
+    if (link.hash && link.pathname === location.pathname) navigation.querySelector('summary').focus();
+  });
 
   const accountPage = /\/Account\//i.test(location.pathname);
   const section = accountPage || document.body.dataset.page === 'cart' ? null : document.body.dataset.section;

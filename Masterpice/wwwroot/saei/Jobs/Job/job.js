@@ -55,6 +55,7 @@ const pageData = {
   };
 
   function addFact(label, value) {
+    if (value == null || value === '') return;
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const description = document.createElement('dd');
@@ -66,7 +67,9 @@ const pageData = {
   }
 
   function showList(id, values) {
-    values.forEach((value) => {
+    const entries = (values || []).filter(value => typeof value === 'string' && value.trim());
+    get(id).closest('section').hidden = !entries.length;
+    entries.forEach((value) => {
       const item = document.createElement('li');
       item.textContent = value;
       get(id).append(item);
@@ -80,9 +83,11 @@ const pageData = {
   } else {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
+    window.SaeiOpportunityApplication.summary(record, detailLabels);
     get('detailDescription').textContent = record.description;
     window.OfoqPublishing.appendCover(get('detailDescription'), record);
     window.OfoqPublishing.appendPdf(get('detailDescription'), record);
+    get('detailDescription').closest('section').hidden = !record.description?.trim() && !record.coverImage && !record.pdf;
     get('detailDescription').insertAdjacentHTML(
       'afterend',
       window.OfoqPublishers.card(window.OfoqPublishers.forRecord(kind, record))
@@ -154,12 +159,12 @@ const pageData = {
       addFact('المقابل', record.offer);
       addFact(
         kind === 'event' ? 'تاريخ الفعالية' : 'آخر موعد للتقديم',
-        record.deadline ? new Intl.DateTimeFormat('ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        record.deadline ? new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
           new Date(record.deadline + 'T12:00:00Z')
         ) : 'يُحدّد لاحقًا'
       );
       showList('detailTasks', record.details);
-      showList('detailRequirements', record.requirements);
+      showList('detailRequirements', [...(record.requirements || []), ...(record.skills || [])]);
       if (kind === 'event') {
         addFact('الوقت', record.eventTime);
         addFact('المكان', record.venue);
@@ -168,20 +173,10 @@ const pageData = {
     }
   }
 
-  // The application opens here without storing or sending its contents.
-  const applicationDialog = get('jobApplicationDialog');
+  if (!record) return;
   const applicationForm = get('jobApplicationForm');
   const applicationStatus = get('jobApplicationStatus');
-  get('applyForJob').addEventListener('click', () => {
-    if (!record || !window.OfoqFrontend.requireLogin()) return;
-    applicationForm.reset();
-    applicationForm.hidden = false;
-    applicationStatus.hidden = true;
-    get('applicationJobTitle').textContent = record.title;
-    applicationDialog.showModal();
-  });
-  get('closeJobApplication').addEventListener('click', () => applicationDialog.close());
-  applicationDialog.addEventListener('close', () => applicationForm.reset());
+  if (!window.SaeiOpportunityApplication.gate(record, 'job', get('jobApplication'), applicationForm, get('applyForJob'))) return;
   applicationForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     applicationForm.querySelectorAll('input:not([type]), textarea').forEach((input) => {

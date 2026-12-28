@@ -26,8 +26,9 @@
     {
         <div class="auth-errors" role="alert">
             <p class="mb-1">تعذّر تسجيل الدخول. تحقّق من البريد وكلمة المرور، وإذا أنشأت حسابك مؤخرًا أكّد بريدك أولًا.</p>
+            <a id="resend-confirmation" class="d-block text-decoration-underline" asp-page="./ResendEmailConfirmation" asp-route-email="@Model.Input.Email">إعادة إرسال رابط التأكيد</a>
             <environment include="Development">
-                <a id="local-account-confirmation" asp-page="./RegisterConfirmation"
+                <a id="local-account-confirmation" class="d-block text-decoration-underline" asp-page="./RegisterConfirmation"
                    asp-route-email="@Model.Input.Email" asp-route-returnUrl="@returnTo">افتح صفحة تأكيد الحساب المحلي</a>
             </environment>
         </div>
@@ -55,7 +56,6 @@
     </div>
     <button id="login-submit" class="btn btn-orange w-100" type="submit">@heading</button>
     <p class="auth-switch">جديد في سعي؟ <a data-auth-switch asp-page="@registerPage" asp-route-returnUrl="@returnTo">@(companyLogin ? "إنشاء حساب شركة" : "إنشاء حساب")</a></p>
-    <p class="auth-switch"><a asp-page="./ResendEmailConfirmation">إعادة إرسال تأكيد البريد</a></p>
 </form>
 
 @if (Model.ExternalLogins?.Count > 0)

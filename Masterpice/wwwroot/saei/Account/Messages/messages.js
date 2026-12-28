@@ -86,7 +86,7 @@
       bubble.dir = 'auto';
       const timestamp = Date.parse(message.sentAt);
       if (Number.isFinite(timestamp)) {
-        const time = element('time', new Intl.DateTimeFormat('ar-JO', { hour: '2-digit', minute: '2-digit' }).format(timestamp), 'chat-message-meta');
+        const time = element('time', new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { hour: '2-digit', minute: '2-digit' }).format(timestamp), 'chat-message-meta');
         time.dateTime = new Date(timestamp).toISOString();
         bubble.append(time);
       }
@@ -209,16 +209,6 @@
   search.addEventListener('input', findMembers);
   get('findMember').addEventListener('submit', event => { event.preventDefault(); findMembers(); });
 
-  get('usernameForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    try {
-      const account = await request('me', { username: get('myUsernameInput').value });
-      get('myUsername').textContent = '@' + account.username;
-      get('usernameStatus').textContent = 'تم حفظ اسم المستخدم.';
-      event.target.reset();
-    } catch (error) { get('usernameStatus').textContent = error.message; }
-  });
-
   get('followMember').addEventListener('click', async (event) => {
     const peer = selected;
     if (!peer) return;
@@ -250,8 +240,6 @@
 
   const recipient = new URLSearchParams(location.search).get('recipient');
   if (recipient) openPeer({ id: recipient });
-  request('me').then((account) => { get('myUsername').textContent = '@' + account.username; })
-    .catch((error) => { get('usernameStatus').textContent = error.message; });
   refreshProjects().catch(() => {});
   async function refresh() {
     if (refreshing || document.hidden) return;

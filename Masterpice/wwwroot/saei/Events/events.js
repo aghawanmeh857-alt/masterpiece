@@ -48,7 +48,7 @@ const pageData = {
 
     function dateLabel(date) {
       if (!date) return 'يُحدّد لاحقًا';
-      return new Intl.DateTimeFormat('ar-JO', {
+      return new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -105,7 +105,7 @@ const pageData = {
         { development: 'code', design: 'mobile', marketing: 'marketing', career: 'dashboard' }[
           item.category
         ] || 'dashboard';
-      const dateBlock = item.deadline ? `<span class="opportunity-event-date"><strong>${item.deadline.slice(8)}</strong><span>${new Intl.DateTimeFormat('ar-JO', { month: 'short', timeZone: 'UTC' }).format(new Date(item.deadline + 'T12:00:00Z'))} ${item.deadline.slice(0, 4)}</span></span>` : '';
+      const dateBlock = item.deadline ? `<span class="opportunity-event-date"><strong>${item.deadline.slice(8)}</strong><span>${new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { month: 'short', timeZone: 'UTC' }).format(new Date(item.deadline + 'T12:00:00Z'))} ${item.deadline.slice(0, 4)}</span></span>` : '';
       return `
       <article class="listing-card" data-item="${item.id}" data-card-details="${safeText(JSON.stringify(item))}">
         <div class="opportunity-media"><a class="opportunity-cover" href="${detailUrl}" aria-label="تفاصيل ${safeText(item.title)}"><img src="../assets/project-covers/${cover}.svg" alt="" width="800" height="450" loading="lazy">${dateBlock}</a></div>

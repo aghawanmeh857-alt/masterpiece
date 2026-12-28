@@ -3,7 +3,11 @@
 <div asp-validation-summary="All" role="alert" class="text-danger"></div>
 <section class="removal-impact">
     <h2>ما الذي سيُحذف؟</h2>
-    <p>سيُحذف هذا المحتوى نهائيًا مع السجلات التالية. لا يمكن التراجع عن الحذف.</p>
+    @if (Model.Key == null) {
+        <p>سيُحذف هذا المحتوى نهائيًا مع السجلات التالية. لا يمكن التراجع عن الحذف.</p>
+    } else {
+        <p>ستُحذف بيانات هذا المستخدم الشخصية نهائيًا مع سجلاته التالية. لا يمكن التراجع عن الحذف.</p>
+    }
     @if (Model.Kind == "courses") {
         <p>ستتوقف إمكانية الوصول إلى الدروس والشهادات المرتبطة بهذه التسجيلات.</p>
     }
@@ -12,11 +16,23 @@
         <li><span>@row.Label</span> <strong>@row.Count</strong></li>
     }
     </ul>
-    <p>ستبقى حسابات المستخدمين والشركات والمحادثات والسجلات المالية محفوظة.</p>
-    <p><span>بنود الطلبات المحفوظة</span> <strong>@Model.FinancialLines</strong></p>
-    @if (Model.Conversations > 0) { <p><span>المحادثات المحفوظة</span> <strong>@Model.Conversations</strong></p> }
+    <h3>السجلات المحفوظة</h3>
+    @if (Model.Kind == "companies") {
+        <p>يبقى حساب الدخول لصاحب الشركة دون شركة مرتبطة، وتبقى المحادثات والسجلات المالية ومحتوى الأدمن محفوظة.</p>
+    } else if (Model.Kind == "users-kept") {
+        <p>يُقفل الحساب ويظهر باسم «مستخدم محذوف»، لأن السجلات المالية أو المحادثات أو طلبات مستخدمين آخرين مرتبطة به وستبقى محفوظة.</p>
+    } else if (Model.Kind == "users") {
+        <p>لا توجد سجلات مالية أو محادثات مرتبطة، لذلك يُحذف الحساب كاملًا.</p>
+    } else {
+        <p>ستبقى حسابات المستخدمين والشركات والمحادثات والسجلات المالية محفوظة.</p>
+    }
+    <ul>
+    @foreach (var row in Model.Kept) {
+        <li><span>@row.Label</span> <strong>@row.Count</strong></li>
+    }
+    </ul>
 </section>
-<form asp-action="Delete" asp-route-id="@Model.Id" asp-route-theme="@theme" method="post"
+<form asp-action="Delete" asp-route-id="@(Model.Key ?? Model.Id.ToString())" asp-route-theme="@theme" asp-route-fromCourse="@ViewData["FromCourse"]" method="post"
       onsubmit="this.querySelector('button').disabled=true;this.setAttribute('aria-busy','true')">
     <input type="hidden" name="stamp" value="@Model.Stamp" />
     <label><input type="checkbox" name="confirmRemoval" value="true" required /> <span>أفهم أثر الحذف وأؤكد المتابعة.</span></label>

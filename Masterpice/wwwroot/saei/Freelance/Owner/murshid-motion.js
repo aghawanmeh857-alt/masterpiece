@@ -17,8 +17,9 @@ export async function createPresenter(host, data) {
   const mixer = new THREE.AnimationMixer(model.scene);
   mixer.clipAction(model.animations[0]).play();
   mixer.setTime(.35);
-  const { addFace } = await import('./murshid-face.js');
-  await addFace(model.scene).catch(() => null);
+  const { addFace, createExpressions } = await import('./murshid-face.js?v=5');
+  const updateFace = await addFace(model.scene).catch(() => null);
+  const express = updateFace && createExpressions(updateFace, matchMedia('(prefers-reduced-motion: reduce)').matches);
   const joints = new Map();
   model.scene.traverse(node => {
     if (node.isBone) joints.set(node.name.replace(/_0\d*$/, ''), { node, rest: node.quaternion.clone() });
@@ -39,13 +40,14 @@ export async function createPresenter(host, data) {
     bend('LowArm_' + side, -1.55 * amount, sign * spread * amount, 0);
     bend('Wrist_' + side, -.22 * amount, -sign * .42 * amount, sign * .16 * amount);
   }
-  let current;
+  let current, mouth = 0;
   function pose(right, left, nod, spread) {
     current = { right, left, nod, spread };
     bend('Chest', .038 * (left + right), .14 * (left - right), .025 * (right - left));
     bend('Head', .13 * nod, .11 * (right - left), .045 * (left - right));
     arm('R', right, spread);
     arm('L', left, spread);
+    express?.(performance.now(), { smile: .25 + .2 * nod, brow: .55 * nod, mouth });
     renderer.render(scene, camera);
   }
 
@@ -58,6 +60,7 @@ export async function createPresenter(host, data) {
     last = now;
     const time = (now - started) / 1000;
     const beat = pulse((now - emphasis) / 1000, .2, .24);
+    mouth = (.45 + .4 * Math.sin(now * .0043)) * Math.abs(Math.sin(now * .0135));
     const t = time % 4.8;
     const rise = Math.min(1, time / .48);
     const listing = /[0-9٠-٩]|أول|ثاني|ثالث/.test(word);
@@ -72,6 +75,7 @@ export async function createPresenter(host, data) {
   }
   function stop(settle = false) {
     cancelAnimationFrame(frame);
+    mouth = 0;
     if (!settle || !current) return pose(0, 0, 0, 0);
     const { right, left, nod, spread } = current;
     const end = performance.now();

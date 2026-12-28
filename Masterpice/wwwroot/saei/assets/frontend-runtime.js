@@ -1,5 +1,9 @@
 // A tab-local application session. Nothing is written to browser storage.
 (() => {
+  // Shared by page scripts that run before the translated document language is applied.
+  try {
+    window.SaeiDateLocale = localStorage.getItem('saei.interfaceLanguage') === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn';
+  } catch { window.SaeiDateLocale = 'ar-JO-u-nu-latn'; }
   const root = new URL('../', document.currentScript.src);
   const appRoot = new URL('../', root);
   function identityPage(action, next) {
@@ -90,11 +94,10 @@
           name: read('[name="fullName"],#applicantName,#previewName') || this.profile.name,
           email: read('input[type="email"]') || this.profile.email,
           phone: read('[name="phone"]'),
-          location: read('[name="location"]') || this.profile.location,
+          location: read('[name="location"]'),
           experience: read('[name="experience"],#applicantExperience'),
           message: read('[name="coverLetter"],#applicantExperience,#previewMessage,textarea'),
-          portfolioUrl:
-            read('[name="portfolio"],#applicantPortfolio') || this.profile.portfolioUrl || '',
+          portfolioUrl: read('[name="portfolio"],#applicantPortfolio'),
           resumeFile: file || null
         };
       },
@@ -234,6 +237,12 @@
           const response = await fetch(new URL('checkout/participation', appRoot), { method:'POST', redirect:'error', headers, body });
           if (!response.ok) {
             const failure = await response.json().catch(() => ({}));
+            if (failure.code === 'ownProjectApplication') {
+              const english = document.documentElement.lang === 'en';
+              throw new Error(english
+                ? 'You cannot apply for this project because you own it.'
+                : failure.error);
+            }
             throw new Error(failure.error || 'تعذّر حفظ الطلب. حاول مجددًا.');
           }
           return true;
@@ -342,15 +351,11 @@
     session.removeContent = async (kind, id, english) => {
       const action = kind === 'projects' ? 'DeleteProject' : 'DeleteOpportunity';
       const input = {kind, id:Number(id)};
-      const info = await session.saveCatalog(action,input);
-      const labels = {'سجل النشاط':'Activity entries','طلبات المشاريع':'Project applications','طلبات الوظائف':'Job applications',
-        'طلبات التدريب':'Training applications','المفضلة':'Favorites','عناصر السلة':'Cart items','التعليقات':'Comments'};
-      const lines = info.details.map(row => (english ? labels[row.label] || row.label : row.label) + ' (' + row.count + ')');
-      const question = english ? 'Permanently delete this content and the following records?' : 'حذف هذا المحتوى والسجلات التالية نهائيًا؟';
-      const saved = english ? 'Accounts, conversations and financial records will be kept.' : 'ستبقى الحسابات والمحادثات والسجلات المالية محفوظة.';
-      if (!window.confirm([question,info.title,...lines,saved].join('\n'))) return false;
-      await session.saveCatalog(action,{...input,confirmed:true,stamp:info.stamp});
-      return true;
+      return window.SaeiRemovalDialog.open({
+        english, dark: frame.contentDocument?.documentElement.dataset.theme === 'dark',
+        load: () => session.saveCatalog(action, input),
+        remove: (stamp) => session.saveCatalog(action, {...input, confirmed:true, stamp})
+      });
     };
     session.readCompanyOpportunities = (kind) => catalog.read(appRoot, kind, true);
     const reviewLabels = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Hired: 'تم التعيين', Started: 'بدأ التدريب', Rejected: 'مرفوض' };
@@ -378,7 +383,8 @@
 
     async function loadCatalog(url) {
       const section = url.pathname.slice(root.pathname.length).toLowerCase().split('/')[0];
-      const kind = { jobs:'jobs', internships:'internships', freelance:'projects', academy:'courses', events:'events' }[section];
+      const kind = { jobs:'jobs', internships:'internships', freelance:'projects', academy:'courses', events:'events',
+        account: session.user.role === 'member' ? 'projects' : null }[section];
       if (!kind) return;
       try {
         session.catalogData[kind] = await catalog.read(appRoot, kind);
@@ -408,7 +414,8 @@
       const url = pageFor(href);
       if (!url) return;
       const requested = ++navigation;
-      const profile = url.pathname.toLowerCase() === new URL('Account/Profile/profile.html', root).pathname.toLowerCase()
+      const page = url.pathname.slice(root.pathname.length).toLowerCase();
+      const profile = ['account/profile/profile.html', 'account/dashboard/dashboard.html'].includes(page)
         && !url.searchParams.has('user');
       await Promise.all([loadCatalog(url), profile ? loadParticipation() : null]);
       if (requested !== navigation) return;

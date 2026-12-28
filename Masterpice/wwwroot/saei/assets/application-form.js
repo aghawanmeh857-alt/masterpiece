@@ -10,12 +10,15 @@
   const cv = form.querySelector('input[type="file"]');
   experience.required = false;
   form.querySelector(`label[for="${experience.id}"]`).textContent =
-    'خبراتك المرتبطة بالمشروع — اختياري';
+    'خبراتك المرتبطة بالمشروع';
   const portfolioField = document.createElement('div');
   portfolioField.className = 'field';
   portfolioField.innerHTML =
-    '<label for="applicantPortfolio">رابط معرض الأعمال أو GitHub — اختياري</label><input id="applicantPortfolio" class="form-control" type="url" dir="ltr" maxlength="500" placeholder="https://" aria-describedby="portfolioHint"><p id="portfolioHint" class="field-hint">أضف رابطًا يعرض نماذج من أعمالك.</p>';
-  cv.closest('.field').before(portfolioField);
+    '<label for="applicantPortfolio">رابط معرض الأعمال أو GitHub</label><input id="applicantPortfolio" class="form-control" type="url" dir="ltr" maxlength="500" placeholder="https://" aria-describedby="portfolioHint"><p id="portfolioHint" class="field-hint">أضف رابطًا يعرض نماذج من أعمالك.</p>';
+  // Same order as the job and training forms: details, attachments, then the longer text.
+  const longText = experience.closest('.field');
+  longText.before(portfolioField, cv.closest('.field'));
+  cv.required = false;
   const portfolio = portfolioField.querySelector('input');
   const fileInfo = document.createElement('p');
   fileInfo.className = 'cv-file-info';
@@ -56,7 +59,7 @@
     )
       return 'أدخل رابطًا كاملًا يبدأ بـ https:// أو http://.';
     if (field === cv) {
-      if (!field.files.length) return 'أرفق سيرتك الذاتية لإرسال الطلب.';
+      if (!field.files.length) return '';
       const file = field.files[0];
       if (!/\.(pdf|doc|docx)$/i.test(file.name)) return 'اختر ملف PDF أو Word بصيغة DOC أو DOCX.';
       if (file.size > 5 * 1024 * 1024) return 'حجم الملف أكبر من 5 ميغابايت. اختر ملفًا أصغر.';
@@ -92,6 +95,7 @@
   remove.addEventListener('click', () => {
     cv.value = '';
     updateFile();
+    form.dispatchEvent(new Event('saei:filled'));
     cv.focus();
   });
   const review = document.createElement('section');
@@ -175,7 +179,7 @@
       new URL(
         '../',
         [...document.scripts].find((script) =>
-          script.src.endsWith('/assets/application-form.js')
+          script.src.includes('/assets/application-form.js')
         ).src
       )
     ).href;
@@ -184,6 +188,7 @@
     success.tabIndex = -1;
     success.focus();
   });
+  window.SaeiOpportunityApplication?.enhance(form);
   form.addEventListener('reset', () => {
     review.hidden = true;
     review.querySelector('dl').replaceChildren();

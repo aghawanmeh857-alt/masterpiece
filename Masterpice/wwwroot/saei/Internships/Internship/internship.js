@@ -54,6 +54,7 @@ const pageData = {
   };
 
   function addFact(label, value) {
+    if (value == null || value === '') return;
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const description = document.createElement('dd');
@@ -65,7 +66,9 @@ const pageData = {
   }
 
   function showList(id, values) {
-    values.forEach((value) => {
+    const entries = (values || []).filter(value => typeof value === 'string' && value.trim());
+    get(id).closest('section').hidden = !entries.length;
+    entries.forEach((value) => {
       const item = document.createElement('li');
       item.textContent = value;
       get(id).append(item);
@@ -79,9 +82,11 @@ const pageData = {
   } else {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
+    window.SaeiOpportunityApplication.summary(record, detailLabels);
     get('detailDescription').textContent = record.description;
     window.OfoqPublishing.appendCover(get('detailDescription'), record);
     window.OfoqPublishing.appendPdf(get('detailDescription'), record);
+    get('detailDescription').closest('section').hidden = !record.description?.trim() && !record.coverImage && !record.pdf;
     get('detailDescription').insertAdjacentHTML(
       'afterend',
       window.OfoqPublishers.card(window.OfoqPublishers.forRecord(kind, record))
@@ -153,15 +158,15 @@ const pageData = {
       addFact('الجهة', record.company);
       addFact('نمط العمل', record.location);
       addFact('مدة التدريب', record.itemType);
-      addFact(Number(record.applicationFee || 0) > 0 ? 'رسوم التدريب' : 'المكافأة', record.offer);
+      addFact(Number(record.reward || 0) > 0 ? 'المكافأة والرسوم' : 'رسوم التدريب', record.offer);
       addFact(
         kind === 'event' ? 'تاريخ الفعالية' : 'آخر موعد للتقديم',
-        record.deadline ? new Intl.DateTimeFormat('ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        record.deadline ? new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
           new Date(record.deadline + 'T12:00:00Z')
         ) : 'يُحدّد لاحقًا'
       );
       showList('detailTasks', record.details);
-      showList('detailRequirements', record.requirements);
+      showList('detailRequirements', [...(record.requirements || []), ...(record.skills || [])]);
       if (kind === 'event') {
         addFact('الوقت', record.eventTime);
         addFact('المكان', record.venue);
@@ -173,7 +178,11 @@ const pageData = {
     }
   }
 
-  const paidTraining = Number(record?.applicationFee || 0) > 0;
+  if (!record) return;
+  const panel = get('internshipApplication');
+  const application = get('previewForm');
+  if (!window.SaeiOpportunityApplication.gate(record, 'internship', panel, application, document.querySelector('.application-shortcut'))) return;
+  const paidTraining = Number(record.applicationFee || 0) > 0;
   let paymentConfirmed = false;
   if (paidTraining) {
     get('previewForm').hidden = true;
@@ -185,17 +194,7 @@ const pageData = {
     pay.dataset.paymentKind = 'رسوم التدريب';
     pay.dataset.paymentType = 'internships';
     pay.dataset.paymentId = record.id;
-    const existing = window.OfoqFrontend.applications.find(
-      (row) =>
-        row.kind === 'internship' &&
-        String(row.id) === String(record.id) &&
-        row.userKey === window.OfoqFrontend.person?.().userKey
-    );
-    if (existing) {
-      pay.disabled = true;
-      pay.textContent = 'تم التقديم · ' + existing.status;
-    }
-    get('previewForm').before(pay);
+    application.before(pay);
 
     async function refreshTrainingAccess() {
       if (!window.OfoqFrontend.user.signedIn || window.OfoqFrontend.user.role !== 'member') return;
@@ -210,13 +209,8 @@ const pageData = {
       } catch {}
     }
 
-    if (!existing) refreshTrainingAccess();
-    if (!existing) addEventListener('saei:checkout-confirmed', refreshTrainingAccess);
-  }
-  const saved = window.OfoqFrontend.applications.some(row => row.kind === 'internship' && String(row.id) === String(record?.id));
-  if (saved) {
-    get('previewForm').hidden = true;
-    get('previewSuccess').hidden = false;
+    refreshTrainingAccess();
+    addEventListener('saei:checkout-confirmed', refreshTrainingAccess);
   }
   get('previewForm').addEventListener('input', (event) => event.target.setCustomValidity(''));
   get('previewForm').addEventListener('submit', async (event) => {

@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-16', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 
@@ -17,7 +17,7 @@
   function initPicker() {
     if (!document.querySelector('.login-guide,#rankApplicantsForm,.saei-assistant-launcher,.saei-standing') &&
         !location.pathname.includes('/Meeting/')) {
-      import(new URL('standing-guide.js', assets).href).then(module => module.mount(language,assets)).catch(()=>{});
+      import(new URL('standing-guide.js?v=3', assets).href).then(module => module.mount(language,assets)).catch(()=>{});
     }
     const picker = document.getElementById('interfaceLanguage');
     const host = document.querySelector('.top-actions, .header-actions') || document.querySelector('.site-header .header-inner') || document.querySelector('header nav, header, .sidebar');
@@ -25,7 +25,7 @@
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = 'language-switch';
-      toggle.textContent = language === 'ar' ? 'EN' : 'عربي';
+      toggle.textContent = language === 'ar' ? 'EN' : (host.querySelector('.auth-nav-actions') ? 'AR' : 'عربي');
       toggle.lang = language === 'ar' ? 'en' : 'ar';
       toggle.setAttribute('translate','no');
       toggle.setAttribute('aria-label',language === 'ar' ? 'English' : 'العربية');
@@ -35,7 +35,7 @@
           window.top.location.reload();
         } catch { toggle.textContent = language === 'ar' ? 'تعذّر حفظ اللغة' : 'Could not save language'; }
       };
-      host.prepend(toggle);
+      (host.querySelector('.auth-nav-actions') || host).prepend(toggle);
     }
     if (!picker) return;
     picker.value = language;
@@ -127,9 +127,9 @@
       "تصفّح الوظائف ←": "Browse jobs →",
       "استكشف الفعاليات ←": "Explore events →",
       "العنوان أو الجهة…": "Title or organization…",
-      "ابحث عن مشروع أو مهارة…": "Search for a project or skill…",
+      "ابحث عن مشروع أو مهارة…": "Project or skill…",
       "ابحث عن مسار أو مهارة…": "Search for a course or skill…",
-      "ابحث عن تدريب أو مهارة…": "Search for an internship or skill…",
+      "ابحث عن تدريب أو مهارة…": "Training or skill…",
       "ابحث عن مهارة…": "Search for a skill…",
       "ابحث عن وظيفة": "Find a job",
       "الوظائف المتاحة": "Available jobs",
@@ -302,6 +302,30 @@
       if (room && translations.has(room[2])) return room[1] + translations.get(room[2]);
       const totals = /^(\d+) فرص · (\d+) منشورة$/.exec(text);
       if (totals) return totals[1] + ' opportunities · ' + totals[2] + ' published';
+      const more = !catalogReady ? [] : [
+        [/^(\d+) عناصر في سلتك$/, m => m[1] + ' items in your cart'],
+        [/^(دفعة|طلب|محادثة|رسالة|تسجيل|سجل|عنصر) #(\d+)$/, m => ({دفعة:'Payment',طلب:'Order',محادثة:'Conversation',رسالة:'Message',تسجيل:'Registration',سجل:'Record',عنصر:'Item'})[m[1]] + ' #' + m[2]],
+        [/^([\d.]+) ساعة · (\d+) دروس$/, m => m[1] + ' hours · ' + m[2] + ' lessons'],
+        [/^(\$[\d.,]+) · (?:(\d+) (?:أسبوع|أسابيع)|(أسبوع واحد)|أسبوعان)$/, m => m[1] + ' · ' + (m[2] ? m[2] + ' weeks' : m[3] ? '1 week' : '2 weeks')],
+        [/^(\d+) متقدمين$/, m => m[1] + ' applicants'],
+        [/^(\d+) من (\d+) دروس$/, m => m[1] + ' of ' + m[2] + ' lessons'],
+        [/^(\d+) من (\d+) مختارة$/, m => m[1] + ' of ' + m[2] + ' selected'],
+        [/^الدرس (\d+) \/ (\d+)$/, m => 'Lesson ' + m[1] + ' / ' + m[2]],
+        [/^([\d.]+) ساعة(?: في المسار)? · (\d+) دروس تفاعلية · (.+)$/, m => m[1] + ' hours · ' + m[2] + ' interactive lessons · ' + (translations.get(m[3]) || m[3])],
+        [/^(وظيفة|تدريب) · (.+)$/, m => ({وظيفة:'Job',تدريب:'Internship'})[m[1]] + ' · ' + m[2].split(' · ').map(part => translations.get(part) || part).join(' · ')],
+        [/^صفحة (\d+) من (\d+)$/, m => 'Page ' + m[1] + ' of ' + m[2]],
+        [/^([\d.,]+) دولار · (?:(\d+) أسابيع|(أسبوع واحد)|أسبوعان) · (بسعر ثابت|مشروع مستمر)$/, m => '$' + m[1] + ' · ' + (m[2] ? m[2] + ' weeks' : m[3] ? '1 week' : '2 weeks') + ' · ' + (m[4] === 'بسعر ثابت' ? 'Fixed price' : 'Ongoing project')],
+        [/^بند #(\d+)$/, m => 'Item #' + m[1]],
+        [/^سحب متقدّم طلبه على «(.+)»\.$/, m => 'An applicant withdrew from “' + m[1] + '”.'],
+        [/^تم عرض (\d+) من أصل (\d+) طلبًا\.(?: تم إخفاء (\d+) طلبات خارج العدد المطلوب\.)?(?: طلبات غير مقيّمة بالذكاء الاصطناعي: (\d+)\.)?$/, m =>
+          'Showing ' + m[1] + ' of ' + m[2] + ' applications.' + (m[3] ? ' ' + m[3] + ' outside the requested number are hidden.' : '') + (m[4] ? ' Not assessed by AI: ' + m[4] + '.' : '')],
+        [/^(.+) · (\d+)$/, m => translations.has(m[1]) ? translations.get(m[1]) + ' · ' + m[2] : null]
+      ];
+      for (const [pattern, build] of more) {
+        const found = pattern.exec(text);
+        const english = found && build(found);
+        if (english) return english;
+      }
       const result = /^(\d+) من (المشاريع|الوظائف|الدورات|الفعاليات|الفرص) المتاحة$/.exec(text);
       if (result) {
         const [, count, label] = result;
@@ -309,9 +333,11 @@
         const plural = noun === 'opportunity' ? 'opportunities' : noun + 's';
         return count + ' available ' + (count === '1' ? noun : plural);
       }
-      const training = /^(?:مكافأة شهرية ([\d,.]+) دولار|بدون مكافأة شهرية) · (?:رسوم التدريب ([\d,.]+) دولار|بدون رسوم تدريب)$/.exec(text);
-      if (training) return (training[1] ? 'Monthly stipend $' + training[1] : 'No monthly stipend') +
-        (training[2] ? ' · Training fee $' + training[2] : ' · No training fee');
+      const training = /^(?:(?:مكافأة شهرية ([\d,.]+) دولار|بدون مكافأة شهرية) · )?(?:رسوم التدريب ([\d,.]+) دولار|بدون رسوم تدريب)$/.exec(text);
+      if (training) return [
+        training[1] ? 'Monthly stipend $' + training[1] : null,
+        training[2] ? 'Training fee $' + training[2] : 'No training fee'
+      ].filter(Boolean).join(' · ');
       const salary = /^([\d,.]+) دولار \/ شهر$/.exec(text);
       if (salary) return '$' + salary[1] + ' / month';
       const count = /^(\d+) (دورات|وظائف|مشاريع|فعاليات|فرص)$/.exec(text);
@@ -330,8 +356,10 @@
     const translate = () => {
       const body = document.body;
       if (!body) return;
-      const pageTitle = translations.get(normalize(document.title));
-      if (pageTitle) document.title = pageTitle;
+      const titled = catalogReady && /^(.+) — (إدارة )?سعي$/.exec(normalize(document.title));
+      const pageTitle = translations.get(normalize(document.title)) || (titled && translations.has(titled[1])
+        ? translations.get(titled[1]) + (titled[2] ? ' — Saei Admin' : ' — Saei') : null) || (titled && !titled[2] ? titled[1] + ' — Saei' : null);
+      if (pageTitle && pageTitle !== document.title) document.title = pageTitle;
       for (const attribute of uiAttributes) {
         body.querySelectorAll('[' + attribute + ']').forEach(element => {
           if (element.closest('[data-user-content], [contenteditable], [translate=no]')) return;
@@ -347,13 +375,14 @@
         const owner = node.parentElement;
         if (owner.closest('script, style, textarea, [translate=no], [contenteditable], [data-user-content], .card-publisher, .listing-description, .project-description, .course-description, .card-popup-description, .chat-bubble, .message-content, #profileName, #profileBio, #profileSkills, .listing-card h2, .project-card h2, .course-card h2')) continue;
         const arabic = normalize(node.nodeValue);
-        const english = translations.get(arabic) || translateGeneratedLabel(arabic);
+        const english = (translations.get(arabic) || translateGeneratedLabel(arabic))?.replace(/←(?=\s*$)/, "→").replace(/^(\s*)→(?=\s*\S)/, "$1←");
         if (!english) continue;
         if (owner.matches('option:not([value])')) owner.setAttribute('value', owner.value);
         node.nodeValue = node.nodeValue.replace(/\S[\s\S]*\S|\S/, () => english);
       }
     };
 
+    let catalogReady = false;
     let scheduled = false;
     const syncTranslations = () => {
       if (scheduled) return;
@@ -378,6 +407,7 @@
       for (const [source, translated] of Object.entries(catalog)) {
         if (!translations.has(source)) translations.set(source, translated);
       }
+      catalogReady = true;
       syncTranslations();
     }).catch(() => {});
   }

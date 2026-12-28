@@ -1,0 +1,88 @@
+/* Murshid's own room: he stands in front of what Saei offers and answers beside the text. */
+html body dialog.saei-guide.saei-account-dialog {
+  width: min(980px, calc(100vw - 32px)); max-width: none; height: min(620px, calc(100dvh - 32px)); max-height: none;
+  padding: 0; overflow: hidden; border: 1px solid #ffffff2e; border-radius: 22px; color: #f4f8fc;
+  background: #04203b; box-shadow: 0 28px 80px #020c1880;
+}
+html body dialog.saei-guide[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+dialog.saei-guide::backdrop { background: #06121fb8; }
+.saei-guide .guide-scene { grid-column: 2; grid-row: 1; position: relative; min-width: 0; min-height: 0; background: #dfe5ea url('murshid-room.webp') 50% 40% / cover no-repeat; }
+.saei-guide .guide-stage { position: absolute; inset: 0; min-height: 0; mask-image: none; }
+.saei-guide .guide-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.saei-guide .guide-talk {
+  grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 20px 22px;
+  background: #04203b;
+}
+.saei-guide .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; margin: 0; padding: 0; background: none; border: 0; }
+html body .saei-guide .guide-head h2 { margin: 0; color: #fff; font-size: 21px; font-weight: 800; }
+html body .saei-guide .guide-icon {
+  display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; min-height: 0; margin: 0; padding: 0;
+  border: 1px solid #ffffff42; border-radius: 50%; background: #ffffff14; color: #fff; cursor: pointer;
+}
+html body .saei-guide .guide-icon:hover { background: #ffffff2b; }
+html body .saei-guide .guide-icon:disabled { opacity: .5; cursor: default; }
+html body .saei-guide :is(button, a, input):focus-visible { outline: 3px solid #ff9a5f; outline-offset: 2px; }
+.saei-guide .guide-icon svg { width: 21px; height: 21px; }
+.saei-guide .guide-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 14px 0; padding-inline-end: 4px; scrollbar-color: #5f86a8 transparent; }
+html body .saei-guide .guide-log p { margin: 0; padding: 0; border: 0; background: none; }
+html body .saei-guide .guide-log .guide-asked {
+  width: fit-content; max-width: 88%; margin: 0 0 14px; margin-inline-start: auto; padding: 8px 14px; border-radius: 16px;
+  border-end-end-radius: 4px; background: #ffffff1f; color: #dce9f4; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere;
+}
+html body .saei-guide .guide-log .guide-asked[hidden] { display: none; }
+html body .saei-guide .guide-log .guide-answer { color: #fff; font-size: 20px; font-weight: 700; line-height: 1.85; overflow-wrap: anywhere; }
+html body .saei-guide .guide-listen {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; margin: 10px 0 0; padding: 5px 14px; border: 1px solid #ffffff42;
+  border-radius: 20px; background: transparent; color: #dce9f4; font: inherit; font-size: 14px; cursor: pointer;
+}
+html body .saei-guide .guide-listen[hidden] { display: none; }
+.saei-guide .guide-listen svg { width: 16px; height: 16px; }
+.saei-guide .guide-picks { display: grid; gap: 10px; margin-top: 16px; }
+.saei-guide .guide-picks:empty { display: none; }
+.saei-guide .guide-pick {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px; border: 1px solid #ffffff2e; border-radius: 14px;
+  background: #fff; color: #10263f;
+}
+.saei-guide .guide-pick > img { flex: none; width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }
+.saei-guide .guide-pick-body { flex: 1 1 190px; min-width: 0; }
+html body .saei-guide .guide-pick h3 { margin: 0; color: #10263f; font-size: 16px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.saei-guide .guide-pick-facts { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: #486079; font-size: 13.5px; line-height: 1.75; }
+.saei-guide .guide-pick-facts li { margin: 0; overflow-wrap: anywhere; }
+.saei-guide .guide-pick-facts li + li::before { content: '·'; margin-inline: 7px; font-weight: 800; }
+html body .saei-guide .guide-log .guide-pick-why { color: #0a665a; font-size: 13.5px; font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
+html body .saei-guide .guide-pick-action {
+  flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 7px 18px; border-radius: 21px;
+  background: #ff7a30; color: #102438; font-size: 14.5px; font-weight: 800; text-align: center; text-decoration: none;
+}
+html body .saei-guide .guide-pick-action:hover { background: #ff9a5f; color: #102438; }
+html body .saei-guide .guide-status { flex: none; margin: 0 0 8px; padding: 0; border: 0; background: none; color: #ffcfb3; font-size: 14px; line-height: 1.7; }
+html body .saei-guide .guide-status:empty { display: none; }
+html body .saei-guide .guide-form { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; }
+html body .saei-guide .guide-form input {
+  flex: 1; min-width: 0; width: 100%; height: 50px; margin: 0; padding: 0 18px; border: 1px solid #ffffff52; border-radius: 25px;
+  background: #ffffff17; color: #fff; font: inherit; font-size: 16px;
+}
+html body .saei-guide .guide-form input::placeholder { color: #b9cddd; opacity: 1; }
+html body .saei-guide .guide-mic { width: 50px; height: 50px; }
+html body .saei-guide .guide-mic[aria-pressed=true] { border-color: #ff7a30; background: #ff7a30; color: #102438; animation: guide-mic 1.3s ease-in-out infinite; }
+html body .saei-guide .guide-send { width: 50px; height: 50px; border-color: #ff7a30; background: #ff7a30; color: #102438; }
+html body .saei-guide .guide-send:hover { background: #ff9a5f; }
+@keyframes guide-mic { 50% { box-shadow: 0 0 0 9px #ff7a3038; } }
+
+@media (max-width: 760px) {
+  html body dialog.saei-guide.saei-account-dialog {
+    width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0;
+  }
+  html body dialog.saei-guide[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(150px, 40%) minmax(0, 1fr); }
+  .saei-guide .guide-scene { grid-column: 1; grid-row: 1; }
+  .saei-guide .guide-talk {
+    grid-row: 2; padding: 14px 16px max(14px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; margin-top: -22px; z-index: 1;
+  }
+  html body .saei-guide .guide-log .guide-answer { font-size: 18px; }
+}
+@media (max-height: 520px) and (min-width: 561px) {
+  html body dialog.saei-guide[open] { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .saei-guide .guide-scene { grid-column: 2; grid-row: 1; }
+  .saei-guide .guide-talk { grid-column: 1; grid-row: 1; border-radius: 0; padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html body .saei-guide .guide-mic[aria-pressed=true] { animation: none; } }

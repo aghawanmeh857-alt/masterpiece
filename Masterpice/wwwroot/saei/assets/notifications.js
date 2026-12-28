@@ -26,7 +26,7 @@
     if (className) node.className = className;
     return node;
   };
-  const date = (value) => new Intl.DateTimeFormat('ar-JO', {
+  const date = (value) => new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman'
   }).format(new Date(value));
 
@@ -158,144 +158,13 @@
   }
 
   function mountGuide(user) {
+    const guide = import(new URL('assets/murshid-guide.js?v=1', site).href).then(module => module.mountGuide(user, { site, appRoot }));
+    guide.catch(() => {});
+    window.openSaeiGuide = () => guide.then(open => open()).catch(() => location.reload());
     const launcher = el('button', 'مرشد', 'saei-quiet-button saei-guide-trigger');
     launcher.type = 'button';
-    if (slot) slot.prepend(launcher);
-    const panel = el('dialog', '', 'saei-account-dialog saei-guide');
-    panel.dir = 'rtl';
-    panel.setAttribute('aria-label', 'مرشد سعي');
-    const head = el('div', '', 'saei-dialog-heading');
-    const close = el('button', 'إغلاق', 'saei-quiet-button');
-    close.onclick = () => panel.close();
-    head.append(el('h2', 'مرشد سعي'), close);
-    const answer = el('p', 'كيف بقدر أساعدك في سعي؟');
-    answer.setAttribute('role', 'status');
-    const listen = el('button', 'اسمع الرد', 'saei-quiet-button');
-    listen.type = 'button';
-    listen.hidden = true;
-    const form = el('form');
-    const field = el('input');
-    field.required = true;
-    field.maxLength = 300;
-    field.placeholder = 'اسأل عن سعي…';
-    field.setAttribute('aria-label', 'سؤالك');
-    const send = el('button', 'إرسال', 'saei-quiet-button');
-    const mic = el('button', '', 'saei-quiet-button');
-    mic.type = 'button';
-    mic.title = 'إملاء صوتي. قد يستخدم المتصفح خدمة خارجية لتحويل الكلام إلى نص.';
-    mic.setAttribute('aria-label', mic.title);
-    mic.setAttribute('aria-pressed', 'false');
-    mic.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-3 0h6"/></svg>';
-    const micStatus = el('p', '', 'saei-dialog-status');
-    micStatus.setAttribute('role', 'status');
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition;
-    function resetMic() {
-      recognition = null;
-      mic.setAttribute('aria-pressed', 'false');
-      mic.setAttribute('aria-label', mic.title);
-    }
-    function cancelMic() {
-      const current = recognition;
-      resetMic();
-      current?.abort();
-      micStatus.textContent = '';
-    }
-    mic.onclick = () => {
-      if (recognition) { recognition.stop(); return; }
-      if (!Recognition) {
-        micStatus.textContent = 'الإملاء الصوتي غير متاح في هذا المتصفح. اكتب سؤالك.';
-        return;
-      }
-      stopReading();
-      const current = new Recognition();
-      recognition = current;
-      current.lang = document.documentElement.lang === 'en' ? 'en-US' : 'ar-JO';
-      current.continuous = false;
-      current.interimResults = false;
-      current.onresult = event => {
-        if (recognition !== current || !panel.open) return;
-        const text = event.results[event.resultIndex]?.[0]?.transcript?.trim();
-        if (!text) return;
-        field.value = [field.value.trim(), text].filter(Boolean).join(' ').slice(0, field.maxLength);
-        micStatus.textContent = 'راجع السؤال قبل الإرسال.';
-        field.focus();
-      };
-      current.onerror = () => {
-        if (recognition !== current) return;
-        resetMic();
-        micStatus.textContent = 'تعذّر الإملاء. تأكد من إذن الميكروفون أو اكتب سؤالك.';
-      };
-      current.onend = () => {
-        if (recognition !== current) return;
-        resetMic();
-        if (micStatus.dataset.listening === micStatus.textContent) micStatus.textContent = '';
-      };
-      try {
-        current.start();
-        mic.setAttribute('aria-pressed', 'true');
-        mic.setAttribute('aria-label', 'إيقاف الاستماع');
-        micStatus.textContent = 'مرشد يسمعك الآن…';
-        micStatus.dataset.listening = micStatus.textContent;
-      } catch {
-        resetMic();
-        micStatus.textContent = 'تعذّر الإملاء. تأكد من إذن الميكروفون أو اكتب سؤالك.';
-      }
-    };
-    panel.addEventListener('close', cancelMic);
-    form.append(field, mic, send);
-    panel.append(head, answer, listen, form, micStatus);
-    document.body.append(panel);
-    let player, reading, generation = 0;
-    function stopReading() {
-      generation++;
-      player?.stop();
-      if (reading) window.speechSynthesis.cancel();
-      reading = null;
-    }
-    function browserVoice(text) {
-      if (!panel.open || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-      const phrase = reading = new SpeechSynthesisUtterance(text);
-      phrase.lang = 'ar-JO';
-      const local = speechSynthesis.getVoices().find(v => v.localService && v.lang.startsWith('ar'));
-      if (local) phrase.voice = local;
-      phrase.onend = phrase.onerror = () => { if (reading === phrase) reading = null; };
-      speechSynthesis.speak(phrase);
-    }
-    panel.addEventListener('close', stopReading);
-    field.addEventListener('input', stopReading);
-    window.openSaeiGuide = () => { if (!panel.open) panel.showModal(); field.focus(); };
     launcher.onclick = window.openSaeiGuide;
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if (!field.value.trim() || send.disabled) return;
-      stopReading();
-      cancelMic();
-      send.disabled = mic.disabled = listen.hidden = true;
-      answer.textContent = 'لحظة…';
-      try {
-        const response = await fetch(new URL('Assistant/Guide', appRoot), {
-          method: 'POST', redirect: 'error',
-          headers: { 'Content-Type': 'application/json', RequestVerificationToken: user.requestToken },
-          body: JSON.stringify({text: field.value})
-        });
-        if (!response.ok) throw Error();
-        const data = await response.json();
-        answer.textContent = data.answer;
-        listen.hidden = false;
-        listen.onclick = () => {
-          stopReading();
-          const turn = generation;
-          if (!panel.open) return;
-          import(new URL('assets/murshid-audio.js', site).href).then(({ createVoicePlayer }) => {
-            if (!panel.open || turn !== generation) return;
-            player ??= createVoicePlayer(user.requestToken, { start() {}, stop() {} }, browserVoice);
-            player.play(data.answer, data.voice);
-          }).catch(() => { if (turn === generation) browserVoice(data.answer); });
-        };
-      } catch { answer.textContent = 'تعذّر الاتصال بمرشد. حدّث الصفحة وحاول مجددًا.'; }
-      finally { send.disabled = mic.disabled = false; }
-    };
+    if (slot) slot.prepend(launcher);
   }
 
   window.SaeiAccountToolsReady = setup();

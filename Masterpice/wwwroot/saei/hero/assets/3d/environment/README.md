@@ -1,6 +1,6 @@
 # Coastal environment assets
 
-Downloaded from Sketchfab, licensed CC BY 4.0. Attribution is in ../credits.html.
+Downloaded from Sketchfab, licensed CC BY 4.0. Attribution is in /saei/3D/ATTRIBUTION.txt.
 
 - palm-tree.glb: low poly Palm tree by lucq22, 1k textures.
   https://sketchfab.com/3d-models/low-poly-palm-tree-10365d785677428291aecc4464bf0f2d

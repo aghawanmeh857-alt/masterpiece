@@ -19,16 +19,22 @@ public static class AdminNavigation
             ("التدريب", "Internships"), ("طلبات التدريب", "InternshipApplications")
         ]),
         ("الأكاديمية", [
-            ("الدورات", "Courses"), ("دروس الدورات", "CourseLessons"),
+            ("الدورات", "Courses"),
             ("التسجيل في الدورات", "CourseEnrollments"), ("تقدّم الدروس", "LessonProgress")
         ]),
         ("الفعاليات", [("الفعاليات", "Events"), ("التسجيل في الفعاليات", "EventRegistrations")]),
-        ("المعاملات", [("الطلبات", "Orders"), ("عناصر الطلبات", "OrderItems"), ("المدفوعات", "Payments")]),
-        ("المستخدمون", [
-            ("ملفات المستخدمين", "UserDocuments"), ("نشاط المستخدمين", "UserActivities"),
-            ("المتابعات", "UserFollows"), ("المفضّلة", "Favorites")
-        ])
+        ("المعاملات", [("الطلبات", "Orders"), ("المدفوعات", "Payments")]),
+        ("المستخدمون", [("المستخدمون", "Users")])
     ];
+
+    // Pages reached from inside a section keep that section highlighted in the menu.
+    public static string? SectionFor(string? controller) => controller switch
+    {
+        "CourseLessons" => "Courses",
+        "OrderItems" => "Orders",
+        "UserDocuments" or "UserActivities" or "UserFollows" or "Favorites" => "Users",
+        _ => controller
+    };
 
     public static string? TitleFor(string? controller)
     {
@@ -42,6 +48,12 @@ public static class AdminNavigation
         }
         return controller switch
         {
+            "CourseLessons" => "دروس الدورات",
+            "OrderItems" => "عناصر الطلبات",
+            "UserDocuments" => "ملفات المستخدمين",
+            "UserActivities" => "نشاط المستخدمين",
+            "UserFollows" => "المتابعات",
+            "Favorites" => "المفضّلة",
             "AdminCartItems" => "إدارة السلال",
             "Chats" => "المحادثات",
             "ChatMessages" => "الرسائل",

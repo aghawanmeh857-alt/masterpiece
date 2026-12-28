@@ -43,7 +43,7 @@ if (window.OfoqFrontend?.contentFor)
       const normalize = (value) => value.trim().toLowerCase();
 
       const money = (value) =>
-        new Intl.NumberFormat('ar-JO', {
+        new Intl.NumberFormat(window.SaeiDateLocale || 'ar-JO', {
           maximumFractionDigits: 0
         }).format(value) + ' دولار';
 
@@ -402,7 +402,11 @@ if (window.OfoqFrontend?.contentFor)
           href: projectPage.href
         };
         $('applicationForm').reset();
-        $('applicationForm').hidden = false;
+        window.SaeiOpportunityApplication.prefill($('applicationForm'));
+        const state = window.SaeiOpportunityApplication.stateFor(project, 'project');
+        $('applyGate').hidden = !state;
+        $('applyGate').textContent = state ? window.SaeiOpportunityApplication.text(state) : '';
+        $('applicationForm').hidden = Boolean(state);
         $('applicationSuccess').hidden = true;
 
         $('applyTitle').textContent = project.title;
@@ -428,7 +432,7 @@ if (window.OfoqFrontend?.contentFor)
       });
 
       $('applyModal').addEventListener('shown.bs.modal', () => {
-        $('applicantName').focus();
+        if (!$('applicationForm').hidden) $('applicantName').focus();
       });
 
       $('applyModal').addEventListener('hidden.bs.modal', () => {

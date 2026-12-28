@@ -19,7 +19,7 @@
 }
 <p class="auth-subtitle">طلب التسجيل يمر بمراجعة الأدمن قبل إنشاء حساب الشركة.</p>
 <partial name="_SaeiAccountType" />
-<form id="registerForm" method="post" asp-page="./RegisterCompany" asp-route-returnUrl="@returnTo" asp-route-theme="@theme">
+<form id="registerForm" method="post" enctype="multipart/form-data" asp-page="./RegisterCompany" asp-route-returnUrl="@returnTo" asp-route-theme="@theme">
     <div asp-validation-summary="All" class="auth-errors" role="alert"></div>
     <div class="field">
         <label asp-for="Input.CompanyName">اسم الشركة</label>
@@ -47,19 +47,16 @@
         <span asp-validation-for="Input.Phone" class="auth-errors"></span>
     </div>
     <div class="field">
-        <label asp-for="Input.WebsiteUrl">الموقع الإلكتروني (اختياري)</label>
-        <input asp-for="Input.WebsiteUrl" class="form-control" maxlength="240" type="url" dir="ltr" />
-        <span asp-validation-for="Input.WebsiteUrl" class="auth-errors"></span>
-    </div>
-    <div class="field">
-        <label asp-for="Input.ContactPerson">مسؤول التواصل</label>
-        <input asp-for="Input.ContactPerson" class="form-control" maxlength="120" required />
-        <span asp-validation-for="Input.ContactPerson" class="auth-errors"></span>
-    </div>
-    <div class="field">
         <label asp-for="Input.Description">نبذة عن الشركة</label>
         <textarea asp-for="Input.Description" class="form-control" maxlength="1200" required rows="3"></textarea>
         <span asp-validation-for="Input.Description" class="auth-errors"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.CommercialRegister">السجل التجاري الرسمي (PDF)</label>
+        <input asp-for="Input.CommercialRegister" class="form-control" type="file" accept=".pdf,application/pdf" required
+               aria-describedby="commercialRegisterHint" data-max-size="@Masterpice.CompanyDocuments.MaxFileSize" />
+        <small id="commercialRegisterHint">ملف PDF بحجم لا يتجاوز 10 ميغابايت. لا يطّلع عليه إلا الأدمن.</small>
+        <span asp-validation-for="Input.CommercialRegister" class="auth-errors"></span>
     </div>
     <div class="auth-field-pair">
         <div class="field">
@@ -82,3 +79,12 @@
     <button id="registerSubmit" class="btn btn-orange w-100" type="submit">إنشاء حساب الشركة</button>
     <p class="auth-switch">عندك حساب شركة؟ <a data-auth-switch asp-page="./Login" asp-route-company="true" asp-route-returnUrl="@returnTo">تسجيل الدخول</a></p>
 </form>
+<script>
+    document.getElementById('Input_CommercialRegister').addEventListener('change', event => {
+        const input = event.target, file = input.files[0];
+        const valid = !file || (/\.pdf$/i.test(file.name) && file.size <= Number(input.dataset.maxSize));
+        input.setCustomValidity(valid ? '' : document.documentElement.lang === 'en'
+            ? 'Choose a valid PDF file no larger than 10 MB.' : 'اختر ملف PDF صحيحًا بحجم لا يتجاوز 10 ميغابايت.');
+        input.reportValidity();
+    });
+</script>

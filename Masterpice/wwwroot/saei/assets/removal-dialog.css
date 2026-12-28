@@ -1,0 +1,24 @@
+/* Matches the removal screen in the administration area. */
+.removal-dialog{--ink:#10263f;--surface:#fff;--line:#8795aa66;box-sizing:border-box;width:min(42rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:1.25rem;overflow:auto;border:1px solid var(--line);border-radius:1rem;background:var(--surface);color:var(--ink);font-family:inherit;line-height:1.7}
+.removal-dialog[data-theme=dark]{--ink:#eef4ff;--surface:#12213a}
+.removal-dialog::backdrop{background:#10263faa}
+.removal-dialog h2,.removal-dialog h3,.removal-dialog h4{margin:0 0 .5rem;color:inherit;overflow-wrap:anywhere}
+.removal-dialog h2{font-size:1.25rem}
+.removal-dialog h3{font-size:1.15rem}
+.removal-dialog h4{font-size:1rem;margin-block-start:1rem}
+.removal-dialog p{margin:0 0 .75rem;color:inherit}
+.removal-dialog section{border-inline-start:4px solid #ff7a30;padding:14px;background:#ff7a3010;border-radius:12px;margin-block:16px}
+.removal-dialog ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:0;padding:0}
+.removal-dialog li{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.removal-dialog label{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.removal-dialog input{flex:none;width:20px;height:20px;margin:4px 0 0;accent-color:#ac2433}
+.removal-dialog [role=alert]{color:#ac2433;font-weight:700}
+.removal-dialog[data-theme=dark] [role=alert]{color:#ff9aa5}
+.removal-dialog [role=alert]:empty{display:none}
+.removal-dialog footer{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:16px}
+.removal-dialog button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.removal-dialog button[type=submit]{border-color:#ac2433;background:#ac2433;color:#fff}
+.removal-dialog button:disabled{opacity:.5;cursor:not-allowed}
+.removal-dialog :is(button,input):focus-visible{outline:3px solid #ff7a30;outline-offset:2px}
+.removal-dialog[dir=rtl] h2{text-align:right}
+.removal-dialog[dir=ltr] h2{text-align:left}

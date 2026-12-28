@@ -72,12 +72,16 @@
   certificates.id = 'profile-certificates';
   certificates.dataset.profileSection = 'certificates';
   certificates.className = 'account-panel profile-section';
-  certificates.innerHTML = '<h2>شهاداتي</h2><p role="status"></p><div class="profile-activity-list"></div>';
+  certificates.innerHTML = '<h2>شهاداتي</h2><p role="status"></p><div class="record-list"></div>';
   stack.append(certificates);
+  const issuedCertificates = document.createElement('section');
+  issuedCertificates.className = 'cv-issued-certificates';
+  issuedCertificates.innerHTML = '<h4>شهادات سعي</h4><p role="status"></p><div class="record-list"></div>';
+  document.getElementById('cvEducationList').before(issuedCertificates);
 
   async function loadCertificates() {
     const status = certificates.querySelector('[role="status"]');
-    const list = certificates.querySelector('.profile-activity-list');
+    const list = certificates.querySelector('.record-list');
     if (certificates.dataset.loading === 'true') return;
     certificates.dataset.loading = 'true';
     status.textContent = 'جارٍ تحميل الشهادات…';
@@ -89,31 +93,27 @@
       if (!response.ok) throw new Error('Certificate list unavailable');
       const rows = await response.json();
       list.replaceChildren();
+      const issuedTitles = new Map();
+      const seen = new Set();
       for (const row of rows) {
-        const card = document.createElement('article');
-        card.className = 'profile-activity-card';
-        const heading = document.createElement('h3');
-        heading.textContent = row.title || 'دورة تعليمية';
-        const link = document.createElement('a');
-        link.className = 'details-link';
-        link.href = new URL('course/' + encodeURIComponent(row.courseId) + '/certificate', checkout).href;
-        link.textContent = 'عرض الشهادة ←';
-        card.append(heading);
-        if (row.completedAt) {
-          const date = document.createElement('time');
-          date.dateTime = row.completedAt;
-          date.textContent = 'تاريخ الإكمال: ' + new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en' : 'ar-JO', {
-            dateStyle: 'medium'
-          }).format(new Date(row.completedAt));
-          card.append(date);
-        }
-        card.append(link);
-        list.append(card);
+        if (seen.has(row.courseId)) continue;
+        seen.add(row.courseId);
+        issuedTitles.set(row.courseId, row.title);
+        const certificate = new URL('course/' + encodeURIComponent(row.courseId) + '/certificate', checkout).href;
+        list.append(window.SaeiRecordCard.build({
+          kind: 'certificate', title: row.title || 'دورة تعليمية', label: 'شهادة إتمام', date: row.completedAt,
+          status: 'صادرة من سعي', actions: [window.SaeiRecordCard.action('عرض الشهادة ←', certificate, true)]
+        }).card);
       }
+      window.OfoqFrontend.issuedCertificateTitles = Array.from(issuedTitles.values()).filter(Boolean);
       status.textContent = rows.length ? '' : 'لا توجد شهادات بعد. ستظهر شهادتك هنا بعد إكمال دورة.';
     } catch {
       status.textContent = 'تعذّر تحميل الشهادات. أعد فتح التبويب للمحاولة مجددًا.';
     } finally {
+      issuedCertificates.querySelector('[role="status"]').textContent = status.textContent;
+      issuedCertificates.querySelector('.record-list').replaceChildren(
+        ...Array.from(list.children, card => card.cloneNode(true))
+      );
       delete certificates.dataset.loading;
     }
   }
@@ -214,11 +214,13 @@
   personal.append(overview);
   if (documents) {
     const documentSection = document.createElement('section');
-    documentSection.className = 'profile-fields profile-documents-section';
+    documentSection.className = 'account-panel profile-fields profile-documents-section';
+    documentSection.dataset.profileSection = 'portfolio';
+    documentSection.id = 'profile-documents';
     const documentTitle = document.createElement('h3');
     documentTitle.textContent = 'السيرة الذاتية ومعرض الأعمال';
     documentSection.append(documentTitle, documents);
-    personal.append(documentSection);
+    stack.append(documentSection);
   }
   main.append(main.querySelector('.preview-note'));
   const preview = document.getElementById('activityPreview');
@@ -226,7 +228,7 @@
     id = Object.keys(sections).find(key => sections[key].includes(id)) || id;
     if (!buttons.some((button) => button.dataset.profileTab === id)) id = 'personal';
     if (id === 'purchases') location.href = '../Dashboard/dashboard.html#profile-purchases';
-    if (id === 'courses') loadCertificates();
+    if (id === 'courses' || id === 'cv') loadCertificates();
     if (id === 'posts') loadOwnedProjects();
     preview.hidden = true;
     for (const panel of stack.querySelectorAll('[data-profile-section]'))

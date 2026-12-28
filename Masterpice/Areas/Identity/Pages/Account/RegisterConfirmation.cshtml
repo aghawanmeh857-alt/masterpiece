@@ -40,6 +40,14 @@ else if (Model.DisplayConfirmAccountLink)
 }
 else
 {
-    <p class="auth-subtitle">افتح رسالة التأكيد في بريدك الإلكتروني واضغط على الرابط لتفعيل حسابك.</p>
+    if (TempData[Masterpice.Areas.Identity.Pages.Account.RegisterModel.MailFailedKey] != null)
+    {
+        <p class="auth-errors" role="alert">تم إنشاء حسابك، لكن تعذّر إرسال رسالة التأكيد. لا تسجّل مرة ثانية؛ اطلب رابطًا جديدًا بعد قليل.</p>
+    }
+    else
+    {
+        <p class="auth-subtitle">افتح رسالة التأكيد في بريدك الإلكتروني واضغط على الرابط لتفعيل حسابك.</p>
+    }
+    <a id="resend-confirmation" class="btn btn-orange w-100" asp-page="./ResendEmailConfirmation" asp-route-email="@Model.Email">إعادة إرسال رابط التأكيد</a>
 }
 <p class="auth-switch"><a asp-page="./Login" asp-route-returnUrl="@returnTo">العودة لتسجيل الدخول</a></p>

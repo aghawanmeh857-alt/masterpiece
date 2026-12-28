@@ -301,8 +301,6 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
             return BadRequest(new { error = "راجع بيانات الطلب." });
         }
         if (input == null || (attachment != null && input.Kind is not ("job" or "project" or "internship"))) return BadRequest();
-        if (attachment == null && input.Kind is ("job" or "project" or "internship"))
-            return BadRequest(new { error = "أرفق سيرتك الذاتية لإرسال الطلب." });
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var now = DateTime.UtcNow;
         var id = input.Id;
@@ -310,6 +308,28 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
         var email = input.Email?.Trim();
         if (id <= 0 || name?.Length > 200 || email?.Length > 256 || input.Message?.Length > 5000)
             return BadRequest();
+        // Name and email are the only required fields. The CV and the rest strengthen the application.
+        if (input.Kind is "job" or "project" or "internship")
+        {
+            if (name is not { Length: >= 2 })
+                return BadRequest(new { error = "اكتب اسمك من حرفين على الأقل." });
+            if (email == null || email.Contains(' ') || !new EmailAddressAttribute().IsValid(email))
+                return BadRequest(new { error = "أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com." });
+        }
+
+        var project = input.Kind == "project"
+            ? await context.Projects.AsNoTracking().Where(row => row.Id == id)
+                .Select(row => new { row.Title, row.OwnerUserId, row.Deadline, row.Status })
+                .SingleOrDefaultAsync(cancellation)
+            : null;
+        if (input.Kind == "project")
+        {
+            if (project?.OwnerUserId == user)
+                return Conflict(new { code = "ownProjectApplication", error = "لا يمكنك التقديم على هذا المشروع لأنك صاحبه." });
+            if (project is null || project.Status != "Published" || project.Deadline < OpportunityClock.Today)
+                return NotFound();
+        }
+
 
         PublishedCovers.CoverWrite? uploaded;
         try { uploaded = await documents.Write(attachment, Request.PathBase, cancellation); }
@@ -338,10 +358,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
                 notifications.Add(job.OwnerUserId, "طلب وظيفة جديد", $"وصل طلب على «{job.Title}».", SaeiNotifications.CompanyDashboardLink);
                 break;
             case "project":
-                var project = await context.Projects.AsNoTracking()
-                    .Where(x => x.Id == id && (x.Deadline == null || x.Deadline >= OpportunityClock.Today) && x.Status == "Published" && x.OwnerUserId != user)
-                    .Select(x => new { x.Title, x.OwnerUserId }).SingleOrDefaultAsync(cancellation);
-                if (project == null) return NotFound();
+
                 var previousProject = context.ProjectApplications.Where(row => row.ProjectId == id && row.UserId == user);
                 if (await previousProject.AnyAsync(cancellation))
                 {
@@ -352,7 +369,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
                 }
                 context.ProjectApplications.Add(new ProjectApplication { ProjectId = id, UserId = user, FullName = name, Email = email,
                     Experience = input.Experience, CoverLetter = input.Message, PortfolioUrl = input.PortfolioUrl, ResumeUrl = resume?.Url, Status = "Pending", AppliedAt = now });
-                notifications.Add(project.OwnerUserId, "متقدّم جديد على مشروعك", $"وصل طلب على «{project.Title}».", SaeiNotifications.ProjectOwnerLink(id));
+                notifications.Add(project!.OwnerUserId, "متقدّم جديد على مشروعك", $"وصل طلب على «{project.Title}».", SaeiNotifications.ProjectOwnerLink(id));
                 break;
             case "internship":
             {
@@ -429,6 +446,65 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
         }
         return NoContent();
     }
+
+    /// <summary>Withdraws the member's own application while no final decision has been made on it.</summary>
+    [HttpPost("withdraw/{kind}/{id:int}")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(2048)]
+    public async Task<IActionResult> Withdraw(string kind, int id, [FromServices] ContentFiles files, CancellationToken cancellation)
+    {
+        var user = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var target = kind switch
+        {
+            "project" => await context.ProjectApplications.Where(row => row.ProjectId == id && row.UserId == user)
+                .Select(row => new { row.Id, row.ResumeUrl, row.Project.Title, Owner = row.Project.OwnerUserId }).SingleOrDefaultAsync(cancellation),
+            "job" => await context.JobApplications.Where(row => row.JobId == id && row.UserId == user)
+                .Select(row => new { row.Id, row.ResumeUrl, row.Job.Title, Owner = row.Job.Company.OwnerUserId }).SingleOrDefaultAsync(cancellation),
+            "internship" => await context.InternshipApplications.Where(row => row.InternshipId == id && row.UserId == user)
+                .Select(row => new { row.Id, row.ResumeUrl, row.Internship.Title, Owner = row.Internship.Company.OwnerUserId }).SingleOrDefaultAsync(cancellation),
+            _ => null
+        };
+        if (target == null) return NotFound();
+
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellation);
+        // The order item of a paid training stays, so the member can apply again without paying twice.
+        int removed;
+        if (kind == "project")
+        {
+            await context.UserActivities.Where(row => row.ProjectApplicationId == target.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.ProjectApplicationId, (int?)null), cancellation);
+            removed = await context.ProjectApplications.Where(row => row.Id == target.Id && row.UserId == user &&
+                (row.Status == "Pending" || row.Status == "Shortlist")).ExecuteDeleteAsync(cancellation);
+        }
+        else if (kind == "job")
+        {
+            await context.UserActivities.Where(row => row.JobApplicationId == target.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.JobApplicationId, (int?)null), cancellation);
+            removed = await context.JobApplications.Where(row => row.Id == target.Id && row.UserId == user &&
+                (row.Status == "Pending" || row.Status == "Shortlist")).ExecuteDeleteAsync(cancellation);
+        }
+        else
+        {
+            await context.UserActivities.Where(row => row.InternshipApplicationId == target.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.InternshipApplicationId, (int?)null), cancellation);
+            removed = await context.InternshipApplications.Where(row => row.Id == target.Id && row.UserId == user &&
+                (row.Status == "Pending" || row.Status == "Shortlist")).ExecuteDeleteAsync(cancellation);
+        }
+        if (removed != 1)
+        {
+            await transaction.RollbackAsync(cancellation);
+            return Conflict(new { error = "صدر قرار على هذا الطلب، لذلك لا يمكن سحبه." });
+        }
+        notifications.Add(target.Owner, "سحب طلب تقديم", $"سحب متقدّم طلبه على «{target.Title}».",
+            kind == "project" ? SaeiNotifications.ProjectOwnerLink(id) : SaeiNotifications.CompanyDashboardLink);
+        await context.SaveChangesAsync(cancellation);
+        // The row is already gone here, so any remaining reference means the file is still in use.
+        var own = await files.Unreferenced(target.ResumeUrl, cancellation);
+        await transaction.CommitAsync(CancellationToken.None);
+        files.Delete(own);
+        return NoContent();
+    }
+
     [HttpGet("project/{projectId:int}/applicants")]
     public async Task<IActionResult> ProjectApplicants(int projectId, CancellationToken cancellation)
     {
@@ -443,7 +519,9 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
             {
                 applicationId = row.Id, recipientId = row.UserId, name = row.FullName, row.Email, row.Experience,
                 message = row.CoverLetter, row.ProposedAmount, row.Status, row.PortfolioUrl, row.ResumeUrl,
-                row.InterviewAt, row.InterviewProvider, row.InterviewUrl, row.ProposedInterviewAt
+                row.InterviewAt, row.InterviewProvider, row.InterviewUrl, row.ProposedInterviewAt,
+                completeness = ApplicationCompleteness.Project(row.FullName, row.Email, row.Experience, row.CoverLetter,
+                    row.PortfolioUrl, row.ResumeUrl)
             }).ToListAsync(cancellation);
         return Json(applicants);
     }
@@ -573,7 +651,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
                 interviewUrl = x.Status == "Rejected" ? null : x.InterviewUrl,
                 proposedInterviewAt = x.Status == "Rejected" ? null : x.ProposedInterviewAt }).ToListAsync(cancellation);
         var course = await context.CourseEnrollments.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "course", id = x.CourseId, x.Course.Title, x.Status, date = x.EnrolledAt,
+            .Select(x => new { kind = "course", id = x.CourseId, x.Course.Title, x.Course.ImageUrl, x.Status, date = x.EnrolledAt,
                 totalLessons = x.Course.Lessons.Count(lesson => lesson.Title != null),
                 completedLessons = x.ProgressEntries.Count(entry => entry.IsCompleted == true &&
                     entry.Lesson.CourseId == x.CourseId && entry.Lesson.Title != null) }).ToListAsync(cancellation);

@@ -1,0 +1,76 @@
+#mainContent .record-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+#mainContent .record-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 16px; row-gap: 12px; align-items: center;
+  padding: 16px 18px; margin: 0; border: 1px solid var(--field-border, #d2dce3); border-radius: 16px;
+  background: var(--surface, #fff); color: var(--text-main, #192b3c); box-shadow: none; min-width: 0;
+  transition: border-color .16s, box-shadow .16s;
+}
+#mainContent .record-card:hover { border-color: #ff7a30a8; box-shadow: 0 6px 18px #10263f14; }
+.record-card .record-icon {
+  position: relative; display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden;
+  border-radius: 14px; background: #e3f0f1; color: #1d6065;
+}
+.record-card .record-icon svg { width: 25px; height: 25px; }
+.record-card .record-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.record-card[data-kind=project] .record-icon, .record-card[data-kind=post] .record-icon { background: #ffe8db; color: #9a3c11; }
+.record-card[data-kind=event] .record-icon { background: #e4edfb; color: #255e99; }
+.record-card[data-kind=certificate] .record-icon { background: #fbf0d3; color: #7a5410; }
+.record-card .record-body { min-width: 0; }
+#mainContent .record-card .record-title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; color: inherit; text-align: start; }
+.record-card .record-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; color: var(--text-muted, #546675); font-size: 14px; line-height: 1.7; }
+.record-card .record-kind + .record-date { padding-inline-start: 14px; border-inline-start: 1px solid var(--field-border, #d2dce3); line-height: 1.2; align-self: center; }
+.record-card .record-when { margin-inline-start: 10px; font-weight: 700; }
+.record-card .record-state {
+  justify-self: end; padding: 4px 13px; border-radius: 99px; font-size: 13.5px; font-weight: 700; line-height: 1.7; white-space: nowrap;
+  background: #fdf0d2; color: #704a06;
+}
+.record-card .record-state[data-state=good] { background: #dcf3e8; color: #126846; }
+.record-card .record-state[data-state=bad] { background: #fbe2e1; color: #9c2522; }
+.record-card .record-state[data-state=info] { background: #e0ecfa; color: #1f5389; }
+.record-card .record-progress { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 14px; font-weight: 700; }
+.record-card .record-progress progress { appearance: none; flex: 1; max-width: 340px; height: 8px; border: 0; border-radius: 9px; overflow: hidden; background: var(--field-bg, #e8edf1); }
+.record-card progress::-webkit-progress-bar { background: var(--field-bg, #e8edf1); }
+.record-card progress::-webkit-progress-value { background: #17855a; border-radius: 9px; }
+.record-card progress::-moz-progress-bar { background: #17855a; border-radius: 9px; }
+#mainContent .record-card .record-note {
+  grid-column: 2 / -1; margin: 0; padding: 9px 13px; border-radius: 11px; font-size: 14px; line-height: 1.8;
+  background: var(--field-bg, #f2f5f6); color: var(--text-main, #192b3c);
+}
+.record-card .record-actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.record-card .record-actions:empty { display: none; }
+html body #mainContent .record-card .record-action {
+  display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 40px; margin: 0; padding: 6px 16px;
+  border: 1px solid var(--field-border, #c9d5de); border-radius: 11px; background: transparent; color: var(--accent-text, #1d6065);
+  font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.5; text-decoration: none; cursor: pointer; box-shadow: none;
+}
+html body #mainContent .record-card .record-action:hover { border-color: #ff7a30; background: var(--field-bg, #f2f5f6); }
+html body #mainContent .record-card .record-action:focus-visible { outline: 3px solid #1468994d; outline-offset: 2px; }
+html body #mainContent .record-card .record-action.is-primary { background: #ff824b; border-color: #ff824b; color: #102438; }
+html body #mainContent .record-card .record-action.is-primary:hover { background: #ff986b; }
+html body #mainContent .record-card .record-action.is-danger { color: var(--ui-bad, #ae302e); }
+html body #mainContent .record-card .record-action:disabled { opacity: .55; cursor: default; }
+
+/* The count sits quietly under the section title instead of in a boxed chip. */
+html body #mainContent.profile-organized .profile-section-count { display: block; width: auto; margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--text-muted, #546675); font-size: 14px; }
+#mainContent .stats-grid .stat-card { position: relative; overflow: hidden; }
+#mainContent .stats-grid .stat-card::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: #1d6065; }
+#mainContent .stats-grid .stat-card:nth-child(2)::after { background: #ff7a30; }
+#mainContent .stats-grid .stat-card:nth-child(3)::after { background: #17855a; }
+#mainContent .stats-grid .stat-card:nth-child(4)::after { background: #255e99; }
+
+html[data-theme=dark] .record-card .record-icon { background: #1d4249; color: #a5e0e3; }
+html[data-theme=dark] .record-card:is([data-kind=project], [data-kind=post]) .record-icon { background: #4c3021; color: #ffc3a1; }
+html[data-theme=dark] .record-card[data-kind=event] .record-icon { background: #1f3b5c; color: #b4d5ff; }
+html[data-theme=dark] .record-card[data-kind=certificate] .record-icon { background: #453816; color: #f4d58b; }
+html[data-theme=dark] .record-card .record-state { background: #4a3a14; color: #ffdf9a; }
+html[data-theme=dark] .record-card .record-state[data-state=good] { background: #174634; color: #a6efcd; }
+html[data-theme=dark] .record-card .record-state[data-state=bad] { background: #56272a; color: #ffc2be; }
+html[data-theme=dark] .record-card .record-state[data-state=info] { background: #203f62; color: #c0dcff; }
+
+@media (max-width: 620px) {
+  #mainContent .record-card { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; padding: 14px; }
+  .record-card .record-icon { width: 44px; height: 44px; align-self: start; }
+  .record-card .record-state { grid-column: 2; justify-self: start; }
+  #mainContent .record-card .record-note, .record-card .record-actions { grid-column: 1 / -1; }
+  html body #mainContent .record-card .record-action { flex: 1 1 auto; }
+}

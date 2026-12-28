@@ -1,0 +1,28 @@
+@page
+@model Masterpice.Areas.Identity.Pages.Account.ResendEmailConfirmationModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "/Areas/Identity/Pages/Account/_SaeiAuthLayout.cshtml";
+    ViewData["Title"] = "إعادة إرسال رابط التأكيد";
+    ViewData["AuthPage"] = "password";
+    Response.Headers.CacheControl = "no-store";
+}
+<h1 id="formTitle">إعادة إرسال رابط التأكيد</h1>
+@if (Model.Requested)
+{
+    <p role="status" class="auth-feedback">إذا كان البريد مرتبطًا بحساب غير مؤكد، سيصلك رابط تأكيد جديد. تحقّق من البريد غير المرغوب أيضًا، وإذا لم يصلك خلال دقائق فحاول مرة أخرى.</p>
+}
+else
+{
+    <p>أدخل البريد الذي سجّلت به لنرسل لك رابط تأكيد جديد.</p>
+}
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="auth-errors" role="alert"></div>
+    <div class="field">
+        <label asp-for="Input.Email">البريد الإلكتروني</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="email" dir="ltr" required />
+        <span asp-validation-for="Input.Email" class="auth-errors"></span>
+    </div>
+    <button class="btn btn-orange w-100" type="submit">إعادة إرسال رابط التأكيد</button>
+</form>
+<p class="auth-switch"><a asp-area="Identity" asp-page="/Account/Login">العودة إلى تسجيل الدخول</a></p>

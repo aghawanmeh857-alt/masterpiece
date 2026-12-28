@@ -16,6 +16,10 @@ public sealed class CompanyRegistrationRequest
     [MaxLength(240)] public string? WebsiteUrl { get; set; }
     [MaxLength(120)] public string? ContactPerson { get; set; }
     [MaxLength(1200)] public string? Description { get; set; }
+    // Requests sent before the commercial register became mandatory have no file.
+    [MaxLength(40)] public string? CommercialRegisterFile { get; set; }
+    [MaxLength(180)] public string? CommercialRegisterName { get; set; }
+    public long? CommercialRegisterSize { get; set; }
     public string? PasswordHash { get; set; }
     public DateTime RequestedAt { get; set; }
     public DateTime? ApprovedAt { get; set; }

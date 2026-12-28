@@ -705,3 +705,45 @@ html body .shared-navbar[data-navbar-mode=auth] .language-switch{flex:none}
 html body .shared-navbar .header-actions :is(.guest-signin,.guest-register):not([hidden]){padding:7px;font-size:12px}
 html body .shared-navbar[data-navbar-mode=auth] .header-inner{gap:6px}
 }
+
+.shared-navbar .auth-nav-actions{display:flex;align-items:center;gap:.5rem;flex:none}
+.shared-navbar .auth-nav-actions .auth-home-link{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid var(--field-border);border-radius:.65rem;color:var(--text-main)}
+.shared-navbar .auth-nav-actions .auth-home-link:focus-visible{outline:2px solid #ff7a30;outline-offset:2px}
+
+/* One tidy row of guest actions on phones. */
+@media(max-width:600px){
+html body:not([data-section='hero']) .shared-navbar .header-actions:has(.guest-register:not([hidden])){flex-wrap:nowrap}
+html body:not([data-section='hero']) .shared-navbar .header-actions .theme-toggle{display:flex;align-items:center;justify-content:center;flex:none;width:36px;min-width:36px;padding:0!important;font-size:0!important;line-height:0}
+html body:not([data-section='hero']) .shared-navbar .header-actions .theme-toggle::before{content:'☾';font-size:20px;line-height:1}
+html[data-theme='dark'] body:not([data-section='hero']) .shared-navbar .header-actions .theme-toggle::before{content:'☀'}
+html body:not([data-section='hero']) .shared-navbar .header-actions .theme-toggle>*{display:none}
+html body:not([data-section='hero']) .shared-navbar .header-actions .guest-register:not([hidden]){margin-inline-start:auto}
+}
+/* Laptops: icon actions leave room for every section link. */
+@media(min-width:992px) and (max-width:1279px){
+html body .shared-navbar .header-actions{gap:6px}
+html body .shared-navbar .header-actions :is(.shopping-cart-link,.project-favorites-link,.theme-toggle){flex:none;width:40px;padding:0!important;justify-content:center;align-items:center;display:inline-flex;font-size:0!important}
+html body .shared-navbar .header-actions .shopping-cart-link span{display:none}
+html body .shared-navbar .header-actions .project-favorites-link::before{content:'♡';font-size:20px;line-height:1}
+html body .shared-navbar .header-actions .project-favorites-link>*{display:none}
+html body .shared-navbar .header-actions .theme-toggle::before{content:'☾';font-size:20px;line-height:1}
+html[data-theme='dark'] body .shared-navbar .header-actions .theme-toggle::before{content:'☀'}
+html body .shared-navbar .header-actions .theme-toggle>*{display:none}
+}
+@media(min-width:992px) and (max-width:1060px){
+html body .site-header.shared-navbar .section-nav>a{padding-inline:7px}
+html body .site-header.shared-navbar .header-inner{gap:8px;padding-inline:14px}
+html body .shared-navbar .header-actions :is(.guest-signin,.guest-register):not([hidden]){font-size:13px;padding-inline:8px}
+}
+/* Small phones: every remaining action keeps its full label. */
+@media(max-width:430px){
+html body:not([data-section='hero']) .shared-navbar .header-actions:has(.guest-register:not([hidden])) .project-favorites-link{display:none!important}
+html body .shared-navbar .header-actions :is(.guest-signin,.guest-register,.language-switch){flex:none}
+}
+@media(max-width:350px){
+html body:not([data-section='hero']) .shared-navbar .header-actions:has(.guest-register:not([hidden])) .shopping-cart-link{display:none!important}
+}
+/* Tablets show the theme name, which already starts with its own icon. */
+@media(min-width:768px) and (max-width:991px){
+html body:not([data-section='hero']) .shared-navbar .header-actions .theme-toggle::before{content:none}
+}

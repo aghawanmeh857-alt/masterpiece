@@ -88,7 +88,7 @@ const pageData = {
 
     function dateLabel(date) {
       if (!date) return 'يُحدّد لاحقًا';
-      return new Intl.DateTimeFormat('ar-JO', {
+      return new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',

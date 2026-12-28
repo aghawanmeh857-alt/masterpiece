@@ -26,13 +26,14 @@
     <link rel="stylesheet" href="../../assets/cards.css" />
     <link rel="stylesheet" href="../../assets/fonts.css" />
     <link rel="stylesheet" href="../../assets/popup-ui.css" />
-    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-6" />
-    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls1" />
-    <link rel="stylesheet" href="../../assets/saei-design.css?v=amman1" />
+    <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-10" />
+    <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls2" />
+    <link rel="stylesheet" href="../../assets/saei-design.css?v=final7" />
+    <link rel="stylesheet" href="../../assets/opportunity-application.css?v=4" />
   </head>
   <body data-section="freelance" data-kind="project">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
-    <script src="../../assets/shared-navbar.js?v=full-language" data-mode="site"></script>
+    <script src="../../assets/shared-navbar.js?v=murshid-voice" data-mode="site"></script>
     <main id="mainContent" tabindex="-1" class="container-xl account-page">
       <a class="details-link mb-4" href="../freelance.html">→ العودة إلى العمل الحر</a>
       <p class="preview-note"
@@ -42,13 +43,79 @@
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
       </section>
       <div id="detailContent">
-        <div class="account-heading">
+        <div class="account-heading opportunity-heading">
           <div
             ><p class="eyebrow mb-3">سعي / تفاصيل المشروع</p
-            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="detailDescription"></p
+            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="opportunityCompany" class="opportunity-company"></p
           ></div>
+          <div><button id="applyForProject" class="btn btn-orange" type="button">التقديم على المشروع ↓</button></div>
         </div>
-        <div id="projectDetailsPanel">
+        <div class="opportunity-layout">
+          <section class="account-panel" id="projectApplication" tabindex="-1" aria-labelledby="previewFormTitle">
+                <h2 id="previewFormTitle">التقديم على المشروع</h2>
+                <p class="opportunity-gate" role="status" hidden></p>
+                <button type="button" class="btn btn-orange opportunity-login" hidden>تسجيل الدخول</button>
+                <form autocomplete="off" id="previewForm" novalidate>
+                  <div class="field"
+                    ><label for="previewName">اسمك</label
+                    ><input
+                      id="previewName"
+                      class="form-control"
+                      dir="auto"
+                      autocomplete="name"
+                      minlength="2"
+                      maxlength="80"
+                      required
+                  /></div>
+                  <div class="field"
+                    ><label for="previewEmail">البريد الإلكتروني</label
+                    ><input
+                      id="previewEmail"
+                      class="form-control"
+                      type="email"
+                      autocomplete="email"
+                      maxlength="200"
+                      required
+                      dir="ltr"
+                  /></div>
+                  <div id="messageField" class="field"
+                    ><label for="previewMessage">الخبرات</label
+                    ><textarea
+                      id="previewMessage"
+                      class="form-control"
+                      dir="auto"
+                      rows="3"
+                      maxlength="1000"
+                      placeholder="اذكر خبراتك ومشاريعك السابقة ذات الصلة بهذا المشروع"
+                    ></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="applicantCV"
+                      >السيرة الذاتية (CV)</label
+                    >
+                    <input
+                      id="applicantCV"
+                      name="cv"
+                      class="form-control"
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      aria-describedby="applicantCVHint"
+                    />
+                    <p id="applicantCVHint" class="field-hint"
+                      >اختر ملف PDF أو Word. يُحفظ الملف مع الطلب.</p
+                    >
+                  </div>
+                  <button class="btn btn-orange w-100" type="submit">معاينة النموذج ←</button>
+                </form>
+                <div id="previewSuccess" role="status" tabindex="-1" hidden>
+                  <h3 class="fs-5">اكتملت المعاينة!</h3
+                  ><p class="demo-note"
+                    >اجتازت البيانات التحقق من الحقول ثم مُسحت. لم يُحفظ أو يُرسل أي شيء.</p
+                  ><button id="previewAgain" class="text-button" type="button">جرّب مجددًا</button>
+                </div>
+              </section>
+          <div id="projectDetailsPanel" class="opportunity-sidebar">
+            <section class="account-panel opportunity-description"><h2>وصف الفرصة</h2><p id="detailDescription"></p></section>
           <div class="detail-grid">
             <div class="account-stack">
               <section class="account-panel"
@@ -115,70 +182,9 @@
               <section class="account-panel"
                 ><h2>نظرة سريعة.</h2><dl id="detailFacts" class="detail-facts"></dl
               ></section>
-              <section class="account-panel">
-                <h2 id="previewFormTitle">معاينة الطلب</h2>
-                <form autocomplete="off" id="previewForm" novalidate>
-                  <div class="field"
-                    ><label for="previewName">اسمك</label
-                    ><input
-                      id="previewName"
-                      class="form-control"
-                      dir="auto"
-                      autocomplete="name"
-                      minlength="2"
-                      maxlength="80"
-                      required
-                  /></div>
-                  <div class="field"
-                    ><label for="previewEmail">البريد الإلكتروني</label
-                    ><input
-                      id="previewEmail"
-                      class="form-control"
-                      type="email"
-                      autocomplete="email"
-                      maxlength="200"
-                      required
-                      dir="ltr"
-                  /></div>
-                  <div id="messageField" class="field"
-                    ><label for="previewMessage">الخبرات</label
-                    ><textarea
-                      id="previewMessage"
-                      class="form-control"
-                      dir="auto"
-                      rows="3"
-                      maxlength="1000"
-                      placeholder="اذكر خبراتك ومشاريعك السابقة ذات الصلة بهذا المشروع"
-                      required
-                    ></textarea>
-                  </div>
-                  <div class="field">
-                    <label for="applicantCV"
-                      >السيرة الذاتية (CV) <span class="field-hint">— إلزامي</span></label
-                    >
-                    <input
-                      id="applicantCV"
-                      required
-                      name="cv"
-                      class="form-control"
-                      type="file"
-                      accept=".pdf,.doc,.docx"
-                      aria-describedby="applicantCVHint"
-                    />
-                    <p id="applicantCVHint" class="field-hint"
-                      >اختر ملف PDF أو Word. يُحفظ الملف مع الطلب.</p
-                    >
-                  </div>
-                  <button class="btn btn-orange w-100" type="submit">معاينة النموذج ←</button>
-                </form>
-                <div id="previewSuccess" role="status" tabindex="-1" hidden>
-                  <h3 class="fs-5">اكتملت المعاينة!</h3
-                  ><p class="demo-note"
-                    >اجتازت البيانات التحقق من الحقول ثم مُسحت. لم يُحفظ أو يُرسل أي شيء.</p
-                  ><button id="previewAgain" class="text-button" type="button">جرّب مجددًا</button>
-                </div>
-              </section>
+
             </aside>
+          </div>
           </div>
         </div>
       </div>
@@ -191,8 +197,9 @@
     </footer>
 
     <script defer src="../../assets/theme.js"></script>
-    <script type="module" src="project.js"></script>
-    <script src="../../assets/application-form.js"></script>
+    <script src="../../assets/opportunity-application.js?v=3"></script>
+    <script type="module" src="project.js?v=application-shortcut"></script>
+    <script src="../../assets/application-form.js?v=3"></script>
     <script defer src="../../assets/project-details.js"></script>
   </body>
 </html>

@@ -477,14 +477,9 @@ body .payment-dialog .payment-actions > :not([hidden]) {flex:1 1 auto; text-alig
 .saei-metrics a:hover { border-color:#ff783d; }
 [data-saei-notifications]:not([hidden]) { display:flex; gap:6px; align-items:center; }
 .saei-guide-trigger { font-size:13px; white-space:nowrap; }
-.saei-guide .guide-topics,.saei-guide form { display:flex; flex-wrap:wrap; gap:8px; margin-block:16px; }
-.saei-guide p { line-height:1.9; padding:14px; background:var(--ui-soft); border-inline-start:3px solid #f6793a; border-radius:12px; }
-.saei-guide input { flex:1; min-width:0; background:transparent; border:1px solid var(--ui-line); color:inherit; border-radius:10px; padding:12px; font:inherit; }
-.saei-guide a { color:var(--ui-blue); font-weight:bold; }
 #courseCertificate[hidden] { display:none!important; }
 #courseCertificate:not([hidden]) { display:inline-flex; margin:8px; }
-html[data-theme="dark"] :is(.saei-guide,.saei-metrics > :not(:first-child)) { color:#f2f6ff; background:#142338; }
-html[data-theme="dark"] .saei-guide p { background:#1c3249; }
+html[data-theme="dark"] :is(.saei-metrics > :not(:first-child)) { color:#f2f6ff; background:#142338; }
 @media(max-width:680px) {
   .saei-metrics { gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .saei-metrics > * { padding:12px; overflow-wrap:anywhere; }
@@ -912,3 +907,26 @@ html body .workspace .top-actions :is(.theme-toggle,.saei-notification-trigger,.
   html body .workspace .top-actions .saei-guide-trigger { padding-inline: 8px; }
   html body .workspace .top-actions .saei-guide-trigger::before { display:none; }
 }
+
+/* Small labels stay readable at every width. */
+html body #mainContent .academy-stats span { font-size: 12.5px; line-height: 1.6; }
+html body #mainContent :is(.learning-art .art-label,.learning-art .window-dots span,.results-meta span) { font-size: 12px; }
+html body #mainContent.profile-organized .profile-overview span { font-size: 12.5px; line-height: 1.5; }
+/* Table columns never break inside a word. The table scrolls when it needs more room. */
+@media (min-width: 721px) {
+  html body .table-scroll :is(th, td, td bdi) { overflow-wrap: break-word; word-break: normal; }
+}
+html body #mainContent .learning-art .art-label { color: #c4d6e6; }
+/* The filter column is narrow, so the search text gets the room of its icon. */
+@media (min-width: 721px) {
+  html body[data-section] .filter-panel #searchForm .search-field > svg { display: none; }
+  html body[data-section] .filter-panel #searchForm .search-field { padding-inline: 8px 4px; }
+  html body .workspace #main#main .table-scroll .row-actions { min-width: 0; }
+}
+@media (min-width: 721px) and (max-width: 1280px) { html body .workspace #main#main .table-scroll .row-actions { flex-wrap: wrap; } }
+/* On phones the guide has its own strip under the page, so the profile uses the whole width. */
+@media (max-width: 720px) {
+  body:has(.saei-standing) #mainContent.profile-organized { width: 100%; margin-inline: 0; }
+}
+html body #mainContent .featured-meta span { font-size: 12.5px; }
+@media (max-width: 720px) { html body .saei-standing > button { min-height: 40px; } }

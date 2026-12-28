@@ -1,0 +1,107 @@
+@using System.Globalization
+@model Masterpice.Controllers.UserDetails
+@{
+    var person = Model.Account;
+    var theme = Context.Request.Query["theme"].ToString();
+    string Text(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+    string Date(DateTime? value) => value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "—";
+    var sections = new (string Title, string Empty, IReadOnlyList<Masterpice.Controllers.UserLink> Rows)[]
+    {
+        ("المشاريع المنشورة", "لا توجد مشاريع.", Model.Projects),
+        ("طلبات التقديم", "لا توجد طلبات تقديم.", Model.Applications),
+        ("التسجيلات", "لا توجد تسجيلات.", Model.Registrations),
+        ("المستندات", "لا توجد مستندات.", Model.Documents)
+    };
+}
+<h2 class="record-title" data-user-content="@(person.Removed ? null : "")" dir="auto">@person.Label</h2>
+<dl class="record-fields">
+    <div><dt>البريد الإلكتروني</dt><dd><bdi>@Text(person.Email)</bdi></dd></div>
+    <div><dt>اسم المستخدم</dt><dd><bdi>@(string.IsNullOrEmpty(person.Handle) ? "—" : "@" + person.Handle)</bdi></dd></div>
+    <div><dt>نوع الحساب</dt><dd>@person.RoleLabel</dd></div>
+    <div><dt>الحالة</dt><dd><span class="badge @person.StatusClass">@person.StatusLabel</span></dd></div>
+    @if (Model.Profile is { } profile)
+    {
+        <div><dt>المهنة</dt><dd data-user-content dir="auto">@Text(profile.Profession)</dd></div>
+        <div><dt>الموقع</dt><dd data-user-content dir="auto">@Text(profile.Location)</dd></div>
+        <div><dt>حالة التفرّغ</dt><dd>@Text(profile.Availability)</dd></div>
+        <div><dt>المهارات</dt><dd data-user-content dir="auto">@Text(profile.Skills)</dd></div>
+        @if (!string.IsNullOrWhiteSpace(profile.Bio)) { <div class="wide"><dt>نبذة</dt><dd data-user-content dir="auto">@profile.Bio</dd></div> }
+    }
+    @foreach (var company in Model.Companies)
+    {
+        <div><dt>الشركة</dt><dd><a asp-controller="Companies" asp-action="Details" asp-route-id="@company.Id"><bdi data-user-content>@Text(company.Title)</bdi></a></dd></div>
+    }
+    <div><dt>العناصر المفضّلة</dt><dd>@Model.Favorites</dd></div>
+</dl>
+
+<div class="user-sections">
+    <section aria-labelledby="followsTitle">
+        <h2 id="followsTitle">المتابعات</h2>
+        <h3><span>يتابع</span> <bdi dir="ltr">(@Model.Following.Count)</bdi></h3>
+        @if (Model.Following.Count == 0) { <p class="muted">لا يتابع أحدًا.</p> }
+        else
+        {
+            <ul class="user-chips">@foreach (var row in Model.Following) { <li><a asp-action="Details" asp-route-id="@row.Id" data-user-content><bdi>@row.Label</bdi></a></li> }</ul>
+        }
+        <h3><span>المتابِعون</span> <bdi dir="ltr">(@Model.Followers.Count)</bdi></h3>
+        @if (Model.Followers.Count == 0) { <p class="muted">لا يوجد متابِعون.</p> }
+        else
+        {
+            <ul class="user-chips">@foreach (var row in Model.Followers) { <li><a asp-action="Details" asp-route-id="@row.Id" data-user-content><bdi>@row.Label</bdi></a></li> }</ul>
+        }
+    </section>
+    <section aria-labelledby="activityTitle">
+        <h2 id="activityTitle"><span>آخر النشاطات</span> <bdi dir="ltr">(@Model.ActivityCount)</bdi></h2>
+        @if (Model.Activity.Count == 0) { <p class="muted">لا يوجد نشاط مسجّل حاليًا.</p> }
+        else
+        {
+            <ul class="user-rows">
+                @foreach (var row in Model.Activity) { <li><a asp-controller="UserActivities" asp-action="Details" asp-route-id="@row.Id"><bdi>@Text(row.Title)</bdi></a><small dir="ltr">@Date(row.Date)</small></li> }
+            </ul>
+        }
+    </section>
+    @foreach (var (title, empty, rows) in sections)
+    {
+        <section>
+            <h2><span>@title</span> <bdi dir="ltr">(@rows.Count)</bdi></h2>
+            @if (rows.Count == 0) { <p class="muted">@empty</p> }
+            else
+            {
+                <ul class="user-rows">
+                    @foreach (var row in rows)
+                    {
+                        <li><a asp-controller="@row.Controller" asp-action="Details" asp-route-id="@row.Id"><bdi data-user-content>@Text(row.Title)</bdi></a>
+                            @if (!string.IsNullOrWhiteSpace(row.Status)) { <span class="badge">@Masterpice.ContentRemoval.Label(row.Status)</span> }
+                            <small dir="ltr">@Date(row.Date)</small></li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+    <section>
+        <h2><span>الطلبات المالية</span> <bdi dir="ltr">(@Model.Orders.Count)</bdi></h2>
+        @if (Model.Orders.Count == 0) { <p class="muted">لا توجد طلبات مالية.</p> }
+        else
+        {
+            <ul class="user-rows">
+                @foreach (var row in Model.Orders)
+                {
+                    <li><a asp-controller="Orders" asp-action="Details" asp-route-id="@row.Id">طلب #@row.Id</a>
+                        <span class="badge">@(new AdminRecordRow(row.Id, null, null, null, null, row.Status).StatusLabel)</span>
+                        <small dir="ltr">@((row.Total ?? 0).ToString("0.00", CultureInfo.InvariantCulture)) USD · @Date(row.CreatedAt)</small></li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+<div class="request-actions">
+    @if (Model.Blocker == null)
+    {
+        <a class="secondary record-delete" asp-action="Delete" asp-route-id="@person.Id" asp-route-theme="@theme">حذف المستخدم</a>
+    }
+    else
+    {
+        <p class="muted">@Model.Blocker</p>
+    }
+</div>

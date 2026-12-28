@@ -45,6 +45,10 @@ namespace Masterpice.Controllers
                 .ToListAsync(cancellation);
             ViewBag.PendingCompanies = await context.CompanyRegistrationRequests
                 .CountAsync(row => row.ApprovedAt == null && row.PasswordHash != null, cancellation);
+            ViewBag.RecentCompanyRequests = await context.CompanyRegistrationRequests.AsNoTracking()
+                .Where(row => row.ApprovedAt == null && row.PasswordHash != null)
+                .OrderByDescending(row => row.RequestedAt).ThenByDescending(row => row.Id)
+                .Select(row => row.CompanyName).Take(4).ToListAsync(cancellation);
             var userCount = await context.Users.CountAsync(cancellation);
 
             return View(new AdminDashboardViewModel(userCount, counts, recent, review));

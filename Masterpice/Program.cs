@@ -23,10 +23,14 @@ if (mailMode == "Smtp" || (builder.Environment.IsDevelopment() && mailMode == "P
     if (mailMode == "Smtp")
     {
         var host = builder.Configuration["AccountMail:PublicHost"];
-        if (string.IsNullOrWhiteSpace(host) || Uri.CheckHostName(host) == UriHostNameType.Unknown)
-            throw new InvalidOperationException("Configure AccountMail:PublicHost before enabling SMTP.");
-        builder.Services.PostConfigure<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>(options =>
-            options.AllowedHosts = new[] { host });
+        // Local development links use the current localhost address, including its port.
+        if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(host))
+        {
+            if (string.IsNullOrWhiteSpace(host) || Uri.CheckHostName(host) == UriHostNameType.Unknown)
+                throw new InvalidOperationException("Configure AccountMail:PublicHost before enabling SMTP.");
+            builder.Services.PostConfigure<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>(options =>
+                options.AllowedHosts = new[] { host });
+        }
     }
     builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, Masterpice.AccountMail>();
 }
@@ -53,10 +57,18 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.ModelMetadataDetailsProviders.Add(new AdminLabels()));
 builder.Services.AddScoped<CheckoutPricing>();
 builder.Services.AddSingleton<PublishedCovers>();
 builder.Services.AddSingleton<ApplicationDocuments>();
+builder.Services.AddSingleton<CompanyDocuments>();
+builder.Services.AddScoped<ContentFiles>();
+builder.Services.AddScoped<ContentRemoval>();
+builder.Services.AddScoped<UserRemoval>();
+builder.Services.AddScoped<Masterpice.Services.ConfirmationMail>();
+// Sign a removed or locked account out soon after the change, on every device.
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<Azure.Core.TokenCredential>(_ => new Azure.Identity.ChainedTokenCredential(
     new Azure.Identity.VisualStudioCredential(), new Azure.Identity.AzureCliCredential()));
@@ -65,6 +77,7 @@ builder.Services.AddHttpClient("MurshidSpeech")
 builder.Services.AddSingleton<MurshidSpeech>();
 builder.Services.AddSingleton<ResumeText>();
 builder.Services.AddScoped<ProjectApplicantRanking>();
+builder.Services.AddScoped<SaeiRecommendations>();
 builder.Services.AddScoped<SaeiNotifications>();
 builder.Services.AddSingleton<LessonVideos>();
 builder.Services.AddScoped<CheckoutFulfillment>();
@@ -95,7 +108,7 @@ if (!string.IsNullOrWhiteSpace(mediaRoot))
     if (root.Equals(web, StringComparison.OrdinalIgnoreCase) ||
         root.StartsWith(web + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("Saei:MediaRoot must be outside wwwroot.");
-    foreach (var key in new[] { "PublishingCovers", "MemberDocuments", "ApplicationDocuments", "LessonVideos" })
+    foreach (var key in new[] { "PublishingCovers", "MemberDocuments", "ApplicationDocuments", "LessonVideos", "CompanyDocuments" })
         builder.Configuration[key + ":Directory"] ??= Path.Combine(root, key);
 }
 
@@ -162,5 +175,12 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// Load Murshid's language model with the site, so the first question is not the slow one.
+app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
+{
+    try { await app.Services.GetRequiredService<OllamaService>().WarmAsync(app.Lifetime.ApplicationStopping); }
+    catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { }
+}));
 
 app.Run();

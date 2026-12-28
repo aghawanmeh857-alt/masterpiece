@@ -2,6 +2,7 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var overview = string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase);
+    var section = AdminNavigation.SectionFor(controller);
     var title = overview ? "نظرة عامة" : AdminNavigation.TitleFor(controller);
     var recordPage = (ViewContext.RouteData.Values["action"] as string) switch
     {
@@ -12,11 +13,15 @@
         _ => null
     };
     var dark = Context.Request.Query["theme"] == "dark";
-    var sectionIcons = new Dictionary<string, string>
+    // One icon for each menu group, keyed by the first page in the group.
+    var groupIcons = new Dictionary<string, string>
     {
-        ["Projects"] = "▣", ["Jobs"] = "▤", ["Internships"] = "◇",
-        ["Courses"] = "▧", ["Events"] = "▦", ["UserActivities"] = "↔",
-        ["ChatMessages"] = "✉", ["Chats"] = "◌", ["Favorites"] = "☆"
+        ["CompanyRequests"] = "M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 9h3a2 2 0 0 1 2 2v10M2 21h20M8 7h3M8 11h3M8 15h3",
+        ["Projects"] = "M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M12 11v3",
+        ["Courses"] = "M12 4 2 9l10 5 10-5-10-5ZM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6",
+        ["Events"] = "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 3v4M16 3v4M4 10h16M8 14h3M8 17h6",
+        ["Orders"] = "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 10h18M7 15h4",
+        ["Users"] = "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M19 14.5a6 6 0 0 1 3 5.5v1"
     };
 }
 <!doctype html>
@@ -38,6 +43,7 @@
     <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/saei/assets/saei-polish.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/saei/assets/saei-design.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/saei/assets/management-workspace.css" asp-append-version="true" />
 </head>
 <body data-section="lobby" data-dashboard="admin" class="saei-admin">
     <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -49,25 +55,42 @@
         <p class="nav-label">مساحة الإدارة</p>
         <nav id="navigation" aria-label="أقسام لوحة الإدارة">
             <a asp-area="" asp-controller="Home" asp-action="Management" aria-current="@(overview ? "page" : null)">
-                <span class="nav-icon" aria-hidden="true">◫</span> نظرة عامة
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z" /></svg>
+                <span>نظرة عامة</span>
             </a>
             @foreach (var group in AdminNavigation.Groups)
             {
-                <details class="management-nav-group" open="@(group.Links.Any(link => link.Controller == controller))">
-                    <summary style="cursor:pointer;padding:12px;font-weight:700">@group.Title</summary>
-                    @foreach (var link in group.Links)
-                    {
-                        var current = string.Equals(controller, link.Controller, StringComparison.OrdinalIgnoreCase);
-                        <a asp-area="" asp-controller="@link.Controller" asp-action="Index"
-                           aria-current="@(current ? "page" : null)">
-                            <span class="nav-icon" aria-hidden="true">@sectionIcons.GetValueOrDefault(link.Controller, "·")</span>
-                            @link.Label
-                        </a>
-                    }
+                var icon = groupIcons[group.Links[0].Controller];
+                if (group.Links.Length == 1)
+                {
+                    var only = group.Links[0];
+                    <a asp-area="" asp-controller="@only.Controller" asp-action="Index"
+                       aria-current="@(string.Equals(section, only.Controller, StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@icon" /></svg>
+                        <span>@only.Label</span>
+                    </a>
+                    continue;
+                }
+                <details class="management-nav-group" name="admin-menu"
+                         open="@(group.Links.Any(link => string.Equals(link.Controller, section, StringComparison.OrdinalIgnoreCase)))">
+                    <summary>
+                        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@icon" /></svg>
+                        <span>@group.Title</span>
+                    </summary>
+                    <div class="management-nav-links">
+                        @foreach (var link in group.Links)
+                        {
+                            var current = string.Equals(section, link.Controller, StringComparison.OrdinalIgnoreCase);
+                            <a asp-area="" asp-controller="@link.Controller" asp-action="Index"
+                               aria-current="@(current ? "page" : null)">@link.Label</a>
+                        }
+                    </div>
                 </details>
             }
         </nav>
-        <div class="sidebar-bottom"><a href="@Url.Content("~/saei/hero/userHero.html")">زيارة الموقع ↗</a></div>
+        <div class="sidebar-bottom"><a href="@Url.Content("~/saei/hero/userHero.html")">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+            <span>زيارة الموقع</span></a></div>
     </aside>
     <div class="workspace">
         <header class="topbar">

@@ -1168,3 +1168,6 @@ html[data-theme="dark"] #candidateProfile > #candidateProfileBio{color:#f0f5fa;}
 #candidatePortfolio .candidate-attachment:focus-visible{outline:2px solid #ff7a30;outline-offset:2px;}
 #candidatePortfolio .candidate-attachment-arrow{margin-inline-start:auto;}
 #candidatePortfolio > p{grid-column:1/-1;margin:0;}
+
+.candidate-completeness { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block: 14px 4px; font-size: .85rem; color: var(--text-muted); }
+.candidate-completeness progress { flex: 0 1 160px; height: 8px; accent-color: #16845f; }

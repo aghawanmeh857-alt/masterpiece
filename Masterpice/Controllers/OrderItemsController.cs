@@ -16,10 +16,9 @@ public class OrderItemsController : Controller
     }
 
     // GET: OrderItems
-    public async Task<IActionResult> Index()
-    {
-        return View(await _context.OrderItems.ToListAsync());
-    }
+    // Items are shown inside their order.
+    public IActionResult Index() =>
+        RedirectToAction("Index", "Orders", new { theme = Request.Query["theme"].ToString() });
 
     // GET: OrderItems/Details/5
     public async Task<IActionResult> Details(int? id)
@@ -67,7 +66,7 @@ public class OrderItemsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(orderItem);
@@ -126,7 +125,7 @@ public class OrderItemsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(orderItem);
             }
 

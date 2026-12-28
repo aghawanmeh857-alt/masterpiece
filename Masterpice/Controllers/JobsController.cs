@@ -80,7 +80,7 @@ public class JobsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
             }
         }
         return View(job);
@@ -148,7 +148,7 @@ public class JobsController : Controller
             }
             catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 or 2601 or 2627 })
             {
-                ModelState.AddModelError(string.Empty, "Check the related IDs and make sure this record does not already exist.");
+                ModelState.AddModelError(string.Empty, "تعذّر الحفظ. تحقق من أرقام السجلات المرتبطة وأن السجل غير موجود مسبقًا.");
                 return View(job);
             }
 
@@ -163,7 +163,7 @@ public class JobsController : Controller
         if (id == null) return NotFound();
         var model = await _context.Jobs.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id);
         if (model == null) return NotFound();
-        var preview = await new Masterpice.ContentRemoval(_context)
+        var preview = await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
             .Preview("jobs", id.Value, null, HttpContext.RequestAborted);
         if (preview == null) return NotFound();
         ViewData["Removal"] = preview;
@@ -181,7 +181,7 @@ public class JobsController : Controller
         }
         try
         {
-            if (await new Masterpice.ContentRemoval(_context)
+            if (await HttpContext.RequestServices.GetRequiredService<Masterpice.ContentRemoval>()
                 .Execute("jobs", id.Value, null, stamp, HttpContext.RequestAborted))
             {
                 TempData["RemovalNotice"] = "تم حذف المحتوى وتوابعه مع حفظ الحسابات والسجلات المالية.";

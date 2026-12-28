@@ -177,9 +177,90 @@ html:not([data-theme='dark']) .saei-admin #navigation a:is(:hover, :focus-visibl
 }
 
 
-.removal-fields{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr);gap:10px;overflow-wrap:anywhere}
-.removal-fields dd,.removal-fields dt{margin:0;padding-block:6px;border-bottom:1px solid #8998af44}
+.record-title{margin-block:0 16px;font-size:1.35rem;overflow-wrap:anywhere}
+.record-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:0;text-align:start}
+.record-fields>div{min-width:0;padding:12px 16px;border:1px solid #8795aa55;border-radius:12px;background:#8795aa12;text-align:start}
+.record-fields>.wide{grid-column:1/-1}
+.record-fields dt{margin:0 0 4px;font-size:.8rem;font-weight:600;opacity:.75}
+.record-fields dd{margin:0;font-weight:600;line-height:1.7;overflow-wrap:anywhere;}
+.record-fields .wide dd{font-weight:400}
+.record-fields dd:empty::before{content:"—"}
+.removal-impact + form label{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #ac243366;border-radius:12px;background:#ac24330d;cursor:pointer}
+.removal-impact + form input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:#ac2433}
+html[dir=rtl] :is(.record-title,.record-fields dd,.request-table strong){text-align:right}
+html[dir=ltr] :is(.record-title,.record-fields dd,.request-table strong){text-align:left}
+.request-table .cell-label{display:none}
+.request-table td:first-child strong{display:block;}
+@media (max-width:700px){
+  .request-table table,.request-table tbody,.request-table tr,.request-table td{display:block;width:100%;min-width:0}
+  .request-table thead{display:none}
+  .request-table tbody{padding:12px}
+  .request-table tr{margin-block-end:12px;padding:12px 16px;border:1px solid #8795aa55;border-radius:12px;background:#8795aa12}
+  .request-table td{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;border:0;overflow-wrap:anywhere}
+  .request-table .cell-label{display:inline;flex:none;font-size:.8rem;font-weight:600;opacity:.75}
+  .request-table td:last-child a{flex:1;text-align:center;justify-content:center}
+}
 .removal-impact{border-inline-start:4px solid #ff7a30;padding:14px;background:#ff7a3010;border-radius:12px;margin-block:16px}
+.removal-impact h3{font-size:1.05rem;margin-block:16px 6px}
+.request-document{border:1px solid #8795aa66;border-radius:12px;padding:14px;margin-block:18px;overflow-wrap:anywhere}
+.request-document.missing{border-color:#ff7a30;background:#ff7a3010}
+.request-document h2{font-size:1.1rem}
+.request-actions{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:16px}
 .removal-impact ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));padding:0;gap:8px}
 .removal-impact li{display:flex;justify-content:space-between;gap:8px;border:1px solid #8795aa66;padding:10px;border-radius:10px}
 .removal-impact + form .heading-actions{margin-block-start:16px;display:flex;flex-wrap:wrap;gap:10px}
+
+
+/* Record pages: balanced fields instead of one narrow column. */
+.saei-admin .admin-record-form .col-md-6{width:100%}
+.saei-admin .admin-record-form form:not(.publication-editor):has(>.mb-3){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;align-items:start}
+.saei-admin .admin-record-form form:not(.publication-editor)>:is(.mb-3:has(textarea,[type=file]),.text-danger,button){grid-column:1/-1}
+.saei-admin .admin-record-form form>button[type=submit]{justify-self:start;min-width:160px;min-height:44px}
+.saei-admin .admin-record-form>.mt-3{display:none}
+.saei-admin .admin-record-form [readonly]{opacity:.7;cursor:default}
+.saei-admin .admin-record-form dl.row{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);margin:0}
+.saei-admin .admin-record-form dl.row>:is(dt,dd){width:auto;max-width:none;margin:0;padding:11px 8px}
+.saei-admin .admin-record-form dl.row+*,.saei-admin .admin-record-form>div+div{margin-block-start:16px}
+.saei-admin .admin-record-form a.btn{color:var(--bs-btn-color)}
+.saei-admin .table-footer{flex-wrap:nowrap}
+.saei-admin .table-footer span{white-space:nowrap}
+@media(max-width:700px){
+  .saei-admin .admin-record-form form:not(.publication-editor):has(>.mb-3){grid-template-columns:minmax(0,1fr)}
+  .saei-admin .admin-record-form dl.row{grid-template-columns:minmax(0,1fr)}
+  .saei-admin .admin-record-form dl.row>dt{padding-block-end:0;border:0}
+  .saei-admin .admin-records .table-scroll{overflow:visible}
+  .saei-admin .admin-records :is(table,tbody,tr,td){display:block;width:100%;min-width:0!important}
+  .saei-admin .admin-records tr[hidden]{display:none}
+  .saei-admin .admin-records thead{display:none}
+  .saei-admin .admin-records tbody{padding:12px}
+  .saei-admin .admin-records tbody tr{margin-block-end:12px;padding:12px 16px;border:1px solid var(--field-border);border-radius:12px;background:var(--surface-raised)}
+  .saei-admin .admin-records tbody td{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;border:0;text-align:start}
+  .saei-admin .admin-records tbody td:first-child{display:block}
+  .saei-admin .admin-records td .cell-label{flex:none;color:var(--text-muted);font-size:.8rem}
+  .saei-admin .admin-records .row-actions{flex:1;flex-wrap:wrap}
+  .saei-admin .admin-records .row-actions>a{flex:1;justify-content:center;min-height:40px}
+}
+@media(min-width:701px){.saei-admin .admin-records .cell-label{display:none}}
+.saei-admin .record-fields dd,.saei-admin .admin-record-form dl.row>dd{unicode-bidi:plaintext}
+.saei-admin .admin-record-form a.btn{margin-inline-end:12px}
+.saei-admin .table-toolbar .filter-label{white-space:nowrap;flex-wrap:nowrap}
+.saei-admin .admin-record-form .removal-impact+form label{display:flex;flex-direction:row;align-items:center}
+.saei-admin .admin-record-form .removal-impact+form label input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0}
+.saei-admin .lower-grid>.panel:last-child:nth-child(odd){grid-column:1/-1}
+html[dir=rtl] .saei-admin .admin-record-form dl.row>dd{text-align:right}
+html[dir=ltr] .saei-admin .admin-record-form dl.row>dd{text-align:left}
+.user-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-block:20px;text-align:start}
+.user-sections>section{min-width:0;padding:16px;border:1px solid var(--field-border);border-radius:14px}
+.user-sections>.wide{grid-column:1/-1}
+.user-sections h2{margin:0 0 12px;font-size:1.05rem}
+.user-sections h3{margin:12px 0 8px;font-size:.9rem}
+.user-rows,.user-chips{list-style:none;margin:0;padding:0}
+.user-rows{max-height:340px;overflow:auto}
+.user-rows li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;border-block-end:1px solid var(--field-border)}
+.user-rows li:last-child{border:0}
+.user-rows li>:first-child{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.user-rows a{padding-block:4px}
+.user-rows small{color:var(--text-muted);font-size:.8rem}
+.user-chips{display:flex;flex-wrap:wrap;gap:8px}
+.user-chips a{display:inline-block;padding:6px 12px;border:1px solid var(--field-border);border-radius:999px}
+.removal-blocker{margin-block:20px;padding:14px 16px;border:1px solid #d97706;border-radius:12px}

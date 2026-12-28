@@ -1,13 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
-using System.Text;
-using System.Text.Encodings.Web;
 using Masterpice.Data;
+using Masterpice.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,18 +14,20 @@ namespace Masterpice.Areas.Identity.Pages.Account;
 [AllowAnonymous]
 public class RegisterModel : PageModel
 {
+    public const string MailFailedKey = "ConfirmationMailFailed";
+
     private readonly ApplicationDbContext _context;
     private readonly UserManager<IdentityUser> _users;
     private readonly SignInManager<IdentityUser> _signIn;
-    private readonly IEmailSender<IdentityUser> _emailSender;
+    private readonly ConfirmationMail _confirmation;
 
     public RegisterModel(ApplicationDbContext context, UserManager<IdentityUser> users,
-        SignInManager<IdentityUser> signIn, IEmailSender<IdentityUser> emailSender)
+        SignInManager<IdentityUser> signIn, ConfirmationMail confirmation)
     {
         _context = context;
         _users = users;
         _signIn = signIn;
-        _emailSender = emailSender;
+        _confirmation = confirmation;
     }
 
     [BindProperty]
@@ -141,15 +141,13 @@ public class RegisterModel : PageModel
             await transaction.CommitAsync();
         }
 
-        var token = await _users.GenerateEmailConfirmationTokenAsync(user);
-        var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-        var confirmationLink = Url.Page("./ConfirmEmail", null, new
+        var sent = await _confirmation.Send(user, code => Url.Page("./ConfirmEmail", null, new
         {
             userId = user.Id,
             code,
             returnUrl = destination
-        }, Request.Scheme)!;
-        await _emailSender.SendConfirmationLinkAsync(user, email, HtmlEncoder.Default.Encode(confirmationLink));
+        }, Request.Scheme));
+        if (!sent) TempData[MailFailedKey] = true;
 
         if (_users.Options.SignIn.RequireConfirmedAccount)
         {

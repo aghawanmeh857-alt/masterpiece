@@ -289,3 +289,58 @@ html[data-theme=dark] body .page-footer::before{background-image:url('branding/s
 @media(min-width:801px){
  html body.identity-auth[data-auth-page=register] #mainContent .login-guide{align-self:start;position:sticky;top:12px;height:min(78vh,720px);min-height:440px}
 }
+
+
+html[data-theme=dark]{color-scheme:dark}
+/* Member overview: activity and purchases share the wide column. */
+@media(min-width:992px){
+ #mainContent .dashboard-grid:has(>#profile-purchases){grid-template-rows:auto 1fr}
+ #mainContent .dashboard-grid>#profile-purchases{grid-column:1;grid-row:2}
+ #mainContent .dashboard-grid:has(>#profile-purchases)>aside{grid-column:2;grid-row:1/span 2}
+}
+#mainContent .settings-shell+.settings-shell{margin-block-start:18px}
+@media(min-width:801px){
+ html body.identity-auth[data-auth-page=register] #mainContent .login-guide{align-self:stretch;position:relative;top:auto;height:auto;min-height:0;justify-content:flex-start}
+ html body.identity-auth[data-auth-page=register] #mainContent .login-guide .guide-stage{position:sticky;top:16px;flex:none;height:min(62vh,560px)}
+}
+@media(max-width:800px){
+ #mainContent .login-guide .guide-stage{min-height:120px;height:16svh}
+}
+/* Event details: facts as tiles next to the registration card. */
+html body[data-section=events] #detailContent>.detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+html body[data-section=events] #detailContent>.detail-grid>div:not(:has(>section:not([hidden]))){display:none}
+html body[data-section=events] #detailContent>.detail-grid>aside{display:grid;gap:18px;align-items:start}
+@media(min-width:992px){html body[data-section=events] #detailContent>.detail-grid>aside{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+html body[data-section=events] #detailContent>.detail-grid .account-panel{margin:0}
+html body[data-section=events] #detailContent>.detail-grid>aside{order:-1}
+html body[data-section=events] #detailFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0}
+html body[data-section=events] #detailFacts>div{display:block;min-width:0;margin:0;padding:10px 14px;border:1px solid var(--field-border);border-radius:12px;background:var(--surface-raised)}
+html body[data-section=events] #detailFacts dt{font-size:.8rem;font-weight:500;color:var(--text-muted);margin:0 0 3px}
+html body[data-section=events] #detailFacts dd{font-size:.95rem;font-weight:700;margin:0;overflow-wrap:anywhere}
+/* Readable type scale and touch targets across every page. */
+html body :is(#mainContent,main) .eyebrow{font-size:13px!important;line-height:1.7}
+html body .page-footer :is(span,a,p),html body footer :is(span,a,p){font-size:13px!important}
+html body .page-footer a [data-room-name]{color:var(--accent-text)!important}
+html body #mainContent .btn{font-size:14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+html body #mainContent .btn[hidden]{display:none!important}
+html body #mainContent .text-button{font-size:13px;min-height:34px}
+html body #mainContent :is(.filter-footnote,.demo-note,.checkout-demo,.application-demo-label,.availability,.sort-field label,.learning-badge){font-size:13px}
+html body #mainContent .auth-form-panel :is(label,.form-label){font-size:14px}
+html body #mainContent .auth-form-panel small{font-size:12.5px;line-height:1.7}
+html body #mainContent :is(.profile-skill,.skill,.tag,[id$=Count]){font-size:max(12px,1em)}
+html body #mainContent .course-intro .eyebrow{color:#ffb483!important}
+html body #mainContent .course-intro .publisher-card{background:transparent;padding-inline:0}
+html body .shared-navbar .language-switch{font-size:12px!important}
+html body .saei-notification-badge{font-size:12px}
+html body #mainContent :is(.course-buy small,.course-buy p,.cart-steps span,.cart-steps li,.order-summary small,.availability,.profile-skills span,#profileSkills span,.learning-stats span){font-size:max(12.5px,.8rem)}
+@media(max-width:991px){html body[data-section] .filter-panel #searchForm{display:block}html body[data-section] .filter-panel #searchForm .search-field{width:100%;margin-block-start:6px}}
+html body:has(.saei-assistant-launcher) .page-footer{padding-block-end:120px}
+/* English layout follows its own reading direction. */
+html[dir=ltr] body :is(.applicants-panel,.interview-dialog,.payment-dialog,.card-details-dialog,.account-links,.room-nav,.room-label,.scene-caption,.guide-toast){direction:ltr}
+html[dir=ltr] body :is(.applicants-panel,.interview-dialog,.payment-dialog,.member-info,#chatRole,#chatName,.saei-metrics strong){text-align:start}
+html[data-theme=dark]{background-color:#0b1526;scrollbar-color:#3d5872 #0b1526}
+html body[data-section] .filter-panel .field .search-field svg{display:none}
+html body[data-section] .filter-panel .field .search-field input{padding-inline:12px}
+/* Phones: the guide sits in a reserved strip under the footer. */
+@media(max-width:720px){html body:has(.saei-standing) :is(.page-footer,.workspace footer){padding-block-end:64px}}
+html[data-theme=dark] body #mainContent .btn-light{background:var(--surface-raised);border-color:var(--field-border);color:var(--text-main)}

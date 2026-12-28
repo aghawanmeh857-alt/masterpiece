@@ -101,9 +101,9 @@
                                 <small><time datetime="@date" dir="ltr">@date</time></small>
                             }
                         </td>
-                        <td><bdi>@(string.IsNullOrWhiteSpace(row.Owner) ? "—" : row.Owner)</bdi></td>
-                        <td><bdi>@(string.IsNullOrWhiteSpace(row.Category) ? "—" : row.Category)</bdi></td>
-                        <td>
+                        <td><span class="cell-label">@second</span><bdi>@(string.IsNullOrWhiteSpace(row.Owner) ? "—" : row.Owner)</bdi></td>
+                        <td><span class="cell-label">@third</span><bdi>@(string.IsNullOrWhiteSpace(row.Category) ? "—" : row.Category)</bdi></td>
+                        <td><span class="cell-label">الحالة</span>
                             @if (string.IsNullOrWhiteSpace(row.StatusLabel))
                             {
                                 <span class="muted">—</span>
@@ -115,8 +115,8 @@
                         </td>
                         <td>
                             <div class="row-actions">
-                                <a class="secondary" asp-action="Details" asp-route-id="@row.Id">التفاصيل</a>
-                                <a class="secondary" asp-action="Edit" asp-route-id="@row.Id">تعديل</a>
+                                <a class="secondary" asp-action="Details" asp-route-id="@row.Id">@(controller == "Courses" ? "إدارة الدروس" : "التفاصيل")</a>
+                                <a class="secondary" asp-action="Edit" asp-route-id="@row.Id">@(controller == "Courses" ? "تعديل الدورة" : "تعديل")</a>
                                 @if (controller == "Courses" && string.Equals(row.Status, "Draft", StringComparison.OrdinalIgnoreCase))
                                 {
                                     <form asp-action="Publish" asp-route-id="@row.Id" asp-route-theme="@Context.Request.Query["theme"]" method="post">

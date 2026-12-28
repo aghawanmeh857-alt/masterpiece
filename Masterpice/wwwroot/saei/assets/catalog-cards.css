@@ -1,0 +1,68 @@
+/* Catalogue cards for projects, courses, internships, jobs and events. Loaded last on those pages. */
+html body[data-section] #mainContent .card-preview {
+  --card-line: #94abc1;
+  border: 2px solid var(--card-line); border-radius: 16px; box-shadow: 0 2px 6px #10263f12;
+}
+html[data-theme=dark] body[data-section] #mainContent .card-preview { --card-line: #64819d; }
+html body[data-section] #mainContent .card-preview:hover { border-color: #ff7a30; box-shadow: 0 8px 22px #10263f24; }
+
+/* Cover: the publisher's picture, or a plain coloured panel when there is none. */
+html body[data-section] #mainContent .card-preview > :is(.opportunity-media, .course-cover, .project-cover) {
+  position: relative; width: 100%; height: auto; aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 2px solid var(--card-line);
+}
+html body[data-section] #mainContent .card-preview .opportunity-media > .opportunity-cover { display: block; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; border-radius: 0; }
+html body[data-section] #mainContent .card-preview .cover-plain { display: grid !important; place-items: center; background: #d3e2f6; color: #1f4f86; }
+html body[data-section] #mainContent .card-preview .cover-plain[data-category=development] { background: #cfe6df; color: #0f5c4c; }
+html body[data-section] #mainContent .card-preview .cover-plain[data-category=design] { background: #e2dcf6; color: #46348a; }
+html body[data-section] #mainContent .card-preview .cover-plain[data-category=marketing] { background: #ffe0cd; color: #8a3710; }
+html[data-theme=dark] body[data-section] #mainContent .card-preview .cover-plain { background: #1f3b5c; color: #b4d5ff; }
+html[data-theme=dark] body[data-section] #mainContent .card-preview .cover-plain[data-category=development] { background: #1b443d; color: #a4e5d2; }
+html[data-theme=dark] body[data-section] #mainContent .card-preview .cover-plain[data-category=design] { background: #38305f; color: #d3c9ff; }
+html[data-theme=dark] body[data-section] #mainContent .card-preview .cover-plain[data-category=marketing] { background: #533320; color: #ffcbab; }
+#mainContent .card-preview .cover-plain svg { width: 58px; height: 58px; }
+#mainContent .card-preview .cover-category {
+  position: absolute; z-index: 3; inset-block-start: 12px; right: 12px; max-width: calc(100% - 78px); padding: 4px 12px;
+  border: 1px solid #10263f24; border-radius: 20px; background: #fff; color: #10263f; font-size: 13px; font-weight: 700; line-height: 1.6;
+}
+
+html body[data-section] #mainContent .card-preview > :is(.listing-details, .project-details, .course-body) { padding: 16px 16px 14px !important; gap: 4px; }
+html body[data-section] #mainContent .card-preview :is(.listing-details, .project-details, .course-body) > h2 {
+  font-size: 18px; line-height: 1.55; min-height: 0; overflow-wrap: anywhere;
+}
+html body[data-section] #mainContent .card-preview .card-preview-summary { display: flex; flex-direction: column; flex: 1; gap: 10px; }
+/* Each fact carries its own dot; the clip hides the dot that starts a line. */
+#mainContent .card-preview .card-facts {
+  display: flex; flex-wrap: wrap; margin: 0; margin-inline-start: -18px; padding: 0; list-style: none; clip-path: inset(0 0 0 18px);
+  color: var(--amman-muted); font-size: 14.5px; line-height: 1.75;
+}
+html[lang=ar] #mainContent .card-preview .card-facts { clip-path: inset(0 18px 0 0); }
+#mainContent .card-preview .card-facts li { position: relative; min-width: 0; margin: 0; padding-inline-start: 18px; overflow-wrap: anywhere; }
+#mainContent .card-preview .card-facts li::before { content: '·'; position: absolute; inset-inline-start: 7px; font-weight: 800; }
+html body[data-section] #mainContent .card-preview-summary .card-price { display: block; margin: auto 0 0; padding: 0; border: 0; }
+html body[data-section] #mainContent .card-preview-summary .card-price > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 0; margin: 0; border: 0; background: none; }
+html body[data-section] #mainContent .card-price > div small { font-size: 13px; color: var(--amman-muted); }
+html body[data-section] #mainContent .card-price > div span { font-size: 19px; line-height: 1.6; }
+body[data-section=internships] #mainContent .card-price > .is-stipend small { display: none; }
+html body[data-section=internships] #mainContent .card-price > .is-stipend span { font-size: 16px; }
+
+html body[data-section] #mainContent .card-preview > .card-preview-actions { padding: 12px 16px 16px; border-top: 2px solid var(--card-line); }
+html body[data-section] #mainContent .card-preview-actions .shared-card-cart { border: 2px solid var(--card-line); }
+html body[data-section] #mainContent .card-preview-actions .shared-card-favorite { border: 1px solid #10263f24; }
+
+/* Filters: the chosen option never runs under the arrow, and fields line up at every width. */
+html body[data-section] .filter-panel .field select { padding-inline: 14px 38px; text-overflow: ellipsis; }
+html body[data-section] .filter-panel .field input::placeholder { text-overflow: ellipsis; }
+@media (max-width: 991px) {
+  html body[data-section] .filter-panel #filterForm {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; align-items: end;
+  }
+  html body[data-section] .filter-panel #filterForm .field { margin: 0; }
+}
+@media (max-width: 520px) {
+  html body[data-section] .filter-panel #filterForm { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html body[data-section] .filter-panel #filterForm .field {
+    display: grid; grid-template-columns: minmax(84px, 32%) minmax(0, 1fr); gap: 12px; align-items: center;
+  }
+  html body[data-section] .filter-panel #filterForm .field label { margin: 0; line-height: 1.5; }
+  html body[data-section] .filter-panel #filterForm .field .search-field { margin: 0; }
+}

@@ -57,6 +57,7 @@ const pageData = {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const description = document.createElement('dd');
+    if (value == null || value === '') return;
     term.textContent = label;
     description.textContent =
       kind === 'event' && value === 'remote' ? 'عبر الإنترنت' : detailLabels[value] || value;
@@ -65,6 +66,8 @@ const pageData = {
   }
 
   function showList(id, values) {
+    values = (values || []).filter((value) => typeof value === 'string' && value.trim());
+    get(id).closest('section').hidden = !values.length;
     values.forEach((value) => {
       const item = document.createElement('li');
       item.textContent = value;
@@ -81,7 +84,7 @@ const pageData = {
     get('detailTitle').textContent = record.title;
     get('detailDescription').textContent = record.description;
     window.OfoqPublishing.appendCover(get('detailDescription'), record);
-    get('detailDescription').insertAdjacentHTML(
+    if (record.company || record.publisherName) get('detailDescription').insertAdjacentHTML(
       'afterend',
       window.OfoqPublishers.card(window.OfoqPublishers.forRecord(kind, record))
     );
@@ -155,14 +158,14 @@ const pageData = {
       addFact('المقابل', record.offer);
       addFact(
         kind === 'event' ? 'تاريخ الفعالية' : 'آخر موعد للتقديم',
-        record.deadline ? new Intl.DateTimeFormat('ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        record.deadline ? new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
           new Date(record.deadline + 'T12:00:00Z')
         ) : 'يُحدّد لاحقًا'
       );
       showList('detailTasks', record.details);
       showList('detailRequirements', record.requirements);
       if (kind === 'event') {
-        addFact('الوقت', record.eventTime);
+        addFact('الوقت', record.eventTime?.slice(11));
         addFact('المكان', record.venue);
         get('tasksTitle').textContent = 'برنامج الفعالية';
         get('previewFormTitle').textContent = 'التسجيل في الفعالية';
@@ -227,6 +230,10 @@ const pageData = {
     addEventListener('saei:checkout-confirmed', refreshTicket);
   }
 
+  if (window.OfoqFrontend.user.signedIn && window.OfoqFrontend.user.role === 'member') {
+    get('previewName').value = window.OfoqFrontend.profile.name || '';
+    get('previewEmail').value = window.OfoqFrontend.profile.email || '';
+  }
   const saved = window.OfoqFrontend.registrations.some(row => String(row.id) === String(record?.id));
   if (saved && !record.reward) showFreeTicket();
   get('previewForm').addEventListener('input', (event) => event.target.setCustomValidity(''));

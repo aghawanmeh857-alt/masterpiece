@@ -54,7 +54,7 @@ internal sealed class AdminLabels : IDisplayMetadataProvider, IValidationMetadat
     private static readonly Dictionary<string, string> Values = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Published"] = "منشور", ["Draft"] = "مسودة", ["Pending"] = "قيد المراجعة", ["Paused"] = "متوقف", ["Archived"] = "مؤرشف",
-        ["Accepted"] = "مقبول", ["Rejected"] = "مرفوض", ["Shortlist"] = "قائمة مختصرة", ["Hired"] = "تم التعيين",
+        ["Accepted"] = "مقبول", ["Rejected"] = "مرفوض", ["Shortlist"] = "قيد المراجعة", ["Hired"] = "تم التعيين",
         ["Started"] = "بدأ التدريب", ["Enrolled"] = "مسجّل", ["Registered"] = "مسجّل", ["Completed"] = "مكتمل",
         ["remote"] = "عن بُعد", ["onsite"] = "من مقر العمل", ["hybrid"] = "هجين", ["full-time"] = "دوام كامل",
         ["part-time"] = "دوام جزئي", ["contract"] = "عقد مؤقت", ["junior"] = "مبتدئ", ["mid"] = "متوسط الخبرة", ["senior"] = "خبير",

@@ -288,11 +288,10 @@ html body .table-scroll .row-actions { gap: 7px; }
   white-space: normal;
   text-decoration: none;
 }
-#applicantList [data-action="shortlist"] { margin-inline-start: auto; }
+#applicantList [data-action="meeting"] { margin-inline-start: auto; }
 #applicantList [data-action="accepted"],#companyJobApplicants .row-actions button:first-child { --decision: var(--ui-good); }
 #applicantList [data-action="rejected"],#companyJobApplicants .row-actions button:nth-child(2) { --decision: var(--ui-bad); }
-#applicantList [data-action="shortlist"] { --decision: var(--ui-blue); }
-#applicantList .candidate-actions :is([data-action="accepted"],[data-action="rejected"],[data-action="shortlist"]),
+#applicantList .candidate-actions :is([data-action="accepted"],[data-action="rejected"]),
 #companyJobApplicants .row-actions button:nth-child(-n+2) {
   color: var(--decision);
   border: 1px solid color-mix(in srgb,var(--decision) 24%,transparent);
@@ -317,7 +316,7 @@ html body .table-scroll .row-actions { gap: 7px; }
   #projectApplicantsPanel .applicant-ranking { grid-template-columns: minmax(0,1fr); }
   #rankApplicantsForm { grid-area: auto; margin-top: 8px; }
   #applicantList .candidate-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
-  #applicantList [data-action="shortlist"] { margin: 0; }
+  #applicantList [data-action="meeting"] { margin: 0; }
 }
 @media (max-width: 700px) {
   #projectApplicantsPanel .applicants-toolbar:not([hidden]) { grid-template-columns: minmax(0,1fr) auto; }
@@ -405,7 +404,7 @@ html body .auth-shell .auth-errors { line-height: 1.8; overflow-wrap: anywhere; 
 html body .auth-shell :is(.password-field,.form-control) { border-radius: 11px; }
 html body .auth-shell .auth-switch { margin-top: 16px; line-height: 1.8; }
 #applicantList .applicant-ranking-result-title .candidate-state { direction: ltr; }
-#applicantList .candidate-actions .btn-small-outline:not([data-action="accepted"],[data-action="rejected"],[data-action="shortlist"]) {
+#applicantList .candidate-actions .btn-small-outline:not([data-action="accepted"],[data-action="rejected"]) {
   background: var(--surface);
   color: var(--text-main);
   border-color: var(--ui-line);
@@ -635,7 +634,7 @@ html body :is(.shopping-info,.shopping-course,.order-summary,.payment-summary,.s
   html body .shopping-actions button { flex: 1 1 115px; }
   html body .card-popup-actions { flex-wrap: wrap; }
   html body .card-popup-actions > button:not([hidden]) { flex: 1 1 155px; }
-  #applicantList [data-action="shortlist"] { margin-inline-start: 0; }
+  #applicantList [data-action="meeting"] { margin-inline-start: 0; }
   #paymentDialog { padding: 18px; }
 }
 @media (max-width: 420px) {

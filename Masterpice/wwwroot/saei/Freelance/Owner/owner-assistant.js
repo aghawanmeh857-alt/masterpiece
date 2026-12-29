@@ -160,7 +160,7 @@ export function mountOwnerAssistant({ app, project, actions }) {
   const time = (value) => new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman'
   }).format(new Date(value));
-  const statuses = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Rejected: 'مرفوض' };
+  const statuses = { Pending: 'قيد المراجعة', Shortlist: 'قيد المراجعة', Accepted: 'مقبول', Rejected: 'مرفوض' };
   const endpoint = new URL('../../../assistant/project/' + encodeURIComponent(project.id) + '/chat', location.href);
 
   chatForm.addEventListener('submit', async (event) => {
@@ -204,9 +204,8 @@ export function mountOwnerAssistant({ app, project, actions }) {
         entry.append(view);
       }
 
-      if (data.action && ['schedule', 'shortlist'].includes(data.action.type)) {
-        const schedule = data.action.type === 'schedule';
-        const confirm = el('button', schedule ? 'فتح تحديد الموعد' : 'تأكيد القائمة المختصرة', 'saei-quiet-button');
+      if (data.action?.type === 'schedule') {
+        const confirm = el('button', 'فتح تحديد الموعد', 'saei-quiet-button');
         confirm.type = 'button';
         const cancel = el('button', 'إلغاء', 'saei-quiet-button');
         cancel.type = 'button';
@@ -218,13 +217,12 @@ export function mountOwnerAssistant({ app, project, actions }) {
           confirm.disabled = true;
           cancel.disabled = true;
           try {
-            if (schedule) dialog.close();
-            await actions[data.action.type](data.action.applicationId);
-            if (!schedule) entry.append(el('p', 'تم تحديث حالة الطلب.'));
+            dialog.close();
+            await actions.schedule(data.action.applicationId);
             confirm.remove();
             cancel.remove();
           } catch (error) {
-            if (schedule && !dialog.open) dialog.showModal();
+            if (!dialog.open) dialog.showModal();
             entry.append(el('p', error.message || 'تعذّر تنفيذ الإجراء.'));
             confirm.disabled = false;
             cancel.disabled = false;

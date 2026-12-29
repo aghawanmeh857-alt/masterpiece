@@ -236,7 +236,7 @@
         request.addEventListener('click', () => proposeInterview(item));
         actions.append(request);
       }
-      if (filter === 'application' && ['قيد المراجعة', 'قائمة مختصرة'].includes(item.status)) {
+      if (filter === 'application' && item.status === 'قيد المراجعة') {
         const cancel = action('سحب الطلب');
         cancel.classList.add('is-danger');
         cancel.addEventListener('click', async () => {

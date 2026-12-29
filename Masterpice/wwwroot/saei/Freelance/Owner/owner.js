@@ -2,7 +2,6 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
 (function () {
   const statuses = {
     pending: 'جديد',
-    shortlist: 'قائمة مختصرة',
     accepted: 'مقبول',
     rejected: 'مرفوض'
   };
@@ -58,7 +57,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
     }
     let rankedApplicants = null;
     let unevaluatedApplicants = [];
-    const reviewStates = { pending: 'Pending', shortlist: 'Shortlist', accepted: 'Accepted', rejected: 'Rejected' };
+    const reviewStates = { pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected' };
     async function fetchApplicants() {
       const response = await fetch(applicantsUrl, { cache: 'no-store', redirect: 'error' });
       if (!response.ok) throw new Error('تعذّر تحميل طلبات المشروع. حدّث الصفحة وحاول مجددًا.');
@@ -94,7 +93,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       return b;
     }
     function render() {
-      const statusKeys = { Pending: "pending", Shortlist: "shortlist", Accepted: "accepted", Rejected: "rejected" };
+      const statusKeys = { Pending: "pending", Accepted: "accepted", Rejected: "rejected" };
       model.records = applicants.map(row => ({
           id: String(row.applicationId),
           application: row,
@@ -234,7 +233,6 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
             button(r.meeting ? 'تعديل الموعد' : 'تحديد مقابلة', 'meeting', r, 'btn btn-orange')
           );
           for (const [value, title] of [
-            ['shortlist', 'قائمة مختصرة'],
             ['accepted', 'قبول'],
             ['rejected', 'رفض']
           ]) {
@@ -452,7 +450,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
         submit.disabled = false;
       }
     });
-    import(new URL('owner-assistant.js?v=voice-7', location.href).href).then(({ mountOwnerAssistant }) => {
+    import(new URL('owner-assistant.js?v=voice-8', location.href).href).then(({ mountOwnerAssistant }) => {
       function findRecord(id) {
         const record = model.records.find((item) => item.id === String(id));
         if (!record) throw new Error('طلب التقديم غير ظاهر. حدّث الصفحة وحاول مجددًا.');
@@ -460,7 +458,6 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       }
       mountOwnerAssistant({ app, project, actions: {
         rank: showRanking,
-        shortlist: (id) => reviewApplicant(findRecord(id), 'shortlist'),
         schedule: (id) => openInterview(findRecord(id))
       } });
     }).catch(() => {});

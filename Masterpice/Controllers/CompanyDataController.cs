@@ -111,7 +111,7 @@ public class CompanyDataController : Controller
         CancellationToken cancellation)
     {
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (input?.Status is not ("Pending" or "Shortlist" or "Accepted" or "Rejected" or "Hired" or "Started")) return BadRequest();
+        if (input?.Status is not ("Pending" or "Accepted" or "Rejected" or "Hired" or "Started")) return BadRequest();
         var target = kind switch
         {
             "job" => await _context.JobApplications.Where(x => x.Id == id && x.Job.Company.OwnerUserId == user)
@@ -147,7 +147,7 @@ public class CompanyDataController : Controller
         {
             "Hired" => "تم التعيين", "Started" => "بدأ التدريب",
             "Accepted" => "مقبول", "Rejected" => "مرفوض",
-            "Shortlist" => "ضمن القائمة القصيرة", _ => "قيد المراجعة"
+            _ => "قيد المراجعة"
         };
         notifications.Add(target.UserId, "تحديث حالة الطلب", $"طلبك على «{target.Title}» {state}.", SaeiNotifications.MyApplicationsLink);
         await _context.SaveChangesAsync(cancellation);

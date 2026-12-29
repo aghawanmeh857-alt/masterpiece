@@ -539,7 +539,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
         CancellationToken cancellation)
     {
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (input?.Status is not ("Pending" or "Shortlist" or "Accepted" or "Rejected")) return BadRequest();
+        if (input?.Status is not ("Pending" or "Accepted" or "Rejected")) return BadRequest();
         var application = await context.ProjectApplications.SingleOrDefaultAsync(row =>
             row.Id == applicationId && row.ProjectId == projectId && row.Project.OwnerUserId == user, cancellation);
         if (application == null) return NotFound();
@@ -551,7 +551,6 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
         var statusMessage = input.Status switch
         {
             "Accepted" => "تم قبول طلبك على المشروع.",
-            "Shortlist" => "أضاف صاحب المشروع طلبك إلى القائمة المختصرة.",
             "Rejected" => "حدّث صاحب المشروع حالة طلبك إلى مرفوض.",
             _ => "أعاد صاحب المشروع طلبك إلى المراجعة."
         };

@@ -760,10 +760,6 @@ html.theme-transition
   color: var(--green-text);
   background: #46d2ab18;
 }
-.candidate-state.shortlist {
-  color: var(--blue-text);
-  background: #62b5ff18;
-}
 .candidate-state.rejected {
   color: var(--text-muted);
 }

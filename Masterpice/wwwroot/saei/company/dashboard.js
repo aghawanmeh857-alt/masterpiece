@@ -463,7 +463,7 @@
         confirmed: { title: training ? 'المتدربون' : 'الموظفون', states: [confirmed] },
         accepted: {
           title: training ? 'مقبولون بانتظار تأكيد بدء التدريب' : 'مقبولون بانتظار تأكيد التعيين', states: ['مقبول'] },
-        waiting: { title: 'بانتظار موافقة الشركة', states: ['قيد المراجعة', 'قائمة مختصرة'] }
+        waiting: { title: 'بانتظار موافقة الشركة', states: ['قيد المراجعة'] }
       };
       for (const { title: heading, states } of Object.values(groups)) {
         const group = document.createElement('article');

@@ -38,7 +38,7 @@ public sealed class MurshidAccount(ApplicationDbContext db)
     private const string Dashboard = "saei/Account/Dashboard/dashboard.html?tab=";
     private static string Label(string? status) => status switch
     {
-        "Accepted" => "مقبول", "Rejected" => "مرفوض", "Shortlist" => "قائمة مختصرة", "Hired" => "تم التعيين",
+        "Accepted" => "مقبول", "Rejected" => "مرفوض", "Hired" => "تم التعيين",
         "Started" => "بدأ التدريب", _ => "قيد المراجعة"
     };
 
@@ -53,7 +53,7 @@ public sealed class MurshidAccount(ApplicationDbContext db)
         if (rows.Count == 0) return new("لسا ما قدّمت على أي وظيفة أو تدريب أو مشروع. احكيلي شو مجالك وبعرضلك المتاح.",
             "You have not applied for a job, training or project yet. Tell me your field and I will show what is open.", [], Dashboard + "application");
         var states = rows.GroupBy(row => Label(row.Status)).OrderByDescending(group => group.Count()).ToArray();
-        var english = new Dictionary<string, string> { ["مقبول"] = "accepted", ["مرفوض"] = "rejected", ["قائمة مختصرة"] = "shortlisted",
+        var english = new Dictionary<string, string> { ["مقبول"] = "accepted", ["مرفوض"] = "rejected", 
             ["تم التعيين"] = "hired", ["بدأ التدريب"] = "training started", ["قيد المراجعة"] = "under review" };
         return new($"عندك {Count(rows.Count, "طلب واحد", "طلبين", "طلبات", "طلب")}: {string.Join("، ", states.Select(group => $"{group.Count()} {group.Key}"))}.",
             $"You have {rows.Count} application{(rows.Count == 1 ? "" : "s")}: {string.Join(", ", states.Select(group => $"{group.Count()} {english[group.Key]}"))}.",

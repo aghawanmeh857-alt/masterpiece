@@ -900,10 +900,6 @@ html.theme-transition
   color: var(--green-text);
   background: #46d2ab18;
 }
-.candidate-state.shortlist {
-  color: var(--blue-text);
-  background: #62b5ff18;
-}
 .candidate-state.rejected {
   color: var(--text-muted);
 }
@@ -1131,7 +1127,7 @@ html[data-theme="dark"] #mainContent.owner-project-page .applicant-ranking :is(h
 #mainContent.owner-project-page #applicantList .applicant-heading {min-width:0;gap:10px;}
 #mainContent.owner-project-page #applicantList .applicant-heading > div {min-width:0;overflow-wrap:anywhere;}
 #mainContent.owner-project-page #applicantList :is(.candidate-message,.candidate-offer){margin:0;overflow-wrap:anywhere;}
-#mainContent.owner-project-page #applicantList .candidate-state:is(.pending,.shortlist){
+#mainContent.owner-project-page #applicantList .candidate-state.pending{
   background:#ffe8db;color:#84310f;border:1px solid #efcbb6;
 }
 #mainContent.owner-project-page #applicantList .candidate-actions{
@@ -1140,7 +1136,7 @@ html[data-theme="dark"] #mainContent.owner-project-page .applicant-ranking :is(h
 #mainContent.owner-project-page #applicantList .candidate-actions button{min-height:40px;border-radius:9px;}
 #mainContent.owner-project-page #applicantList .candidate-actions .btn-orange{background:#10263f;color:white;border-color:#486480;}
 html[data-theme="dark"] #mainContent.owner-project-page #applicantList .applicant-card{background:#16283d;}
-html[data-theme="dark"] #mainContent.owner-project-page #applicantList .candidate-state:is(.pending,.shortlist){
+html[data-theme="dark"] #mainContent.owner-project-page #applicantList .candidate-state.pending{
   background:#563321;color:#ffd1b6;border-color:#815344;
 }
 @media(max-width:540px){

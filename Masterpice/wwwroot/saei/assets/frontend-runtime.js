@@ -202,7 +202,7 @@
       },
       reviewApplication(applicationId, status, scope, projectId) {
         const row = this.applications.find((item) => item.applicationId === applicationId);
-        if (!row || !['قيد المراجعة', 'قائمة مختصرة', 'مقبول', 'مرفوض', 'تم التعيين', 'بدأ التدريب'].includes(status))
+        if (!row || !['قيد المراجعة', 'مقبول', 'مرفوض', 'تم التعيين', 'بدأ التدريب'].includes(status))
           return false;
         if (
           scope !== 'admin' &&
@@ -406,7 +406,7 @@
       });
     };
     session.readCompanyOpportunities = (kind) => catalog.read(appRoot, kind, true);
-    const reviewLabels = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Hired: 'تم التعيين', Started: 'بدأ التدريب', Rejected: 'مرفوض' };
+    const reviewLabels = { Pending: 'قيد المراجعة', Accepted: 'مقبول', Hired: 'تم التعيين', Started: 'بدأ التدريب', Rejected: 'مرفوض' };
     session.companyReviewLabels = reviewLabels;
     session.saveCompanyReview = async (kind, id, status) => {
       const endpoint = new URL('CompanyData/Review', appRoot);
@@ -521,7 +521,7 @@
         const records = [];
         for (const [kind, rows] of [['job', data.jobApplications], ['internship', data.internshipApplications]]) {
           for (const row of rows) records.push({ ...row, kind, name:row.fullName, id:String(row.postId),
-            applicationId:kind+'-'+row.applicationId, ownedByCompany:true, reviewedAt:row.reviewedAt, date:row.appliedAt, status:reviewLabels[row.status] || row.status });
+            applicationId:kind+'-'+row.applicationId, ownedByCompany:true, reviewedAt:row.reviewedAt, date:row.appliedAt, status:reviewLabels[row.status] || reviewLabels.Pending });
         }
         session.applications = records;
       } catch {}
@@ -546,7 +546,7 @@
           if (row.kind === 'course') enrollments.push({ ...saved, courseId: id });
           else if (row.kind === 'event') registrations.push(saved);
           else {
-            const labels = { Pending: 'قيد المراجعة', Shortlist: 'قائمة مختصرة', Accepted: 'مقبول', Hired: 'تم التعيين', Started: 'بدأ التدريب', Rejected: 'مرفوض' };
+            const labels = { Pending: 'قيد المراجعة', Shortlist: 'قيد المراجعة', Accepted: 'مقبول', Hired: 'تم التعيين', Started: 'بدأ التدريب', Rejected: 'مرفوض' };
             applications.push({ ...saved, applicationId: row.kind + '-' + id, status: labels[row.status] || row.status });
           }
         }

@@ -86,3 +86,14 @@ html body .saei-guide .guide-send:hover { background: #ff9a5f; }
   .saei-guide .guide-talk { grid-column: 1; grid-row: 1; border-radius: 0; padding: 10px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html body .saei-guide .guide-mic[aria-pressed=true] { animation: none; } }
+
+/* The member's own records under the answer, and the button to the page it talks about. */
+html body .saei-guide .guide-lines { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+html body .saei-guide :is(.guide-lines, .guide-open)[hidden] { display: none; }
+html body .saei-guide .guide-lines li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 10px 14px; border: 1px solid #ffffff3d; border-radius: 12px; background: #ffffff14; color: #fff; font-size: 14.5px; line-height: 1.7; }
+html body .saei-guide .guide-lines bdi { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+html body .saei-guide .guide-lines span { color: #ffd2b8; }
+html body .saei-guide .guide-open { display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-height: 42px; margin-top: 12px; padding: 6px 20px; border-radius: 22px; background: #ff8347; color: #102438; font-size: 14.5px; font-weight: 700; text-decoration: none; }
+html body .saei-guide .guide-open:hover { background: #ff9a5f; color: #102438; }
+html body .saei-guide .guide-open:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+html body .saei-guide .guide-open { margin-inline-end: 8px; }

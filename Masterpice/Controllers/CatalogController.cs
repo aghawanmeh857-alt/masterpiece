@@ -59,7 +59,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
             case "internships":
                 return Json(await Opportunities(kind).ToListAsync(cancellation));
             case "projects":
-                return Json(await Projects(viewer).ToListAsync(cancellation));
+                return Json(await Projects(viewer, null, SaeiPageAccess.RoleFor(User) == SaeiPageAccess.Member).ToListAsync(cancellation));
             case "courses":
                 return Json(await context.Courses.AsNoTracking()
                     .Where(course => course.Status == Published && course.Title != null)
@@ -84,6 +84,9 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
                     {
                         item.Id, item.Title, item.Description, item.Category, item.Price, item.StartsAt,
                         item.ImageUrl, item.CreatedAt, Venue = item.Location,
+                        SeatsLeft = item.Capacity.HasValue
+                            ? (int?)(item.Capacity.Value > item.Registrations.Count ? item.Capacity.Value - item.Registrations.Count : 0)
+                            : null,
                         DetailsPdfUrl = item.Price > 0 ? null : item.DetailsPdfUrl,
                         Company = item.Company == null ? null : item.Company.Name
                     }).ToListAsync(cancellation));
@@ -346,7 +349,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
                 item.ImageUrl, item.DetailsPdfUrl, item.PublisherDetails, item.Company.LogoUrl));
     }
 
-    private IQueryable<ProjectRow> Projects(string? viewer, int? id = null)
+    private IQueryable<ProjectRow> Projects(string? viewer, int? id = null, bool member = true)
     {
         return context.Projects.AsNoTracking().Where(item => (item.Deadline == null || item.Deadline >= OpportunityClock.Today) && item.Status == Published && item.Title != null && (!id.HasValue || item.Id == id.Value))
             .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id)
@@ -360,7 +363,12 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
                     .Select(claim => claim.ClaimValue).FirstOrDefault(),
                 context.UserClaims.Where(claim => claim.UserId == item.OwnerUserId &&
                     claim.ClaimType == MemberProfileController.AvatarClaim).OrderByDescending(claim => claim.Id)
-                    .Select(claim => claim.ClaimValue).FirstOrDefault()));
+                    .Select(claim => claim.ClaimValue).FirstOrDefault(),
+                // Only members can open and follow other members, so only they receive the id.
+                member && viewer != null && context.Users.Any(user => user.Id == item.OwnerUserId && user.EmailConfirmed) &&
+                    !context.UserRoles.Any(link => link.UserId == item.OwnerUserId && context.Roles.Any(role =>
+                        role.Id == link.RoleId && (role.NormalizedName == "ADMIN" || role.NormalizedName == "COMPANY")))
+                    ? item.OwnerUserId : null));
     }
 
     private sealed record OpportunityRow(int Id, string? Title, string? Description, string? Requirements,
@@ -370,7 +378,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
 
     private sealed record ProjectRow(int Id, string? Title, string? Description, string? Requirements,
         string? Category, string? Skills, string? ProjectType, decimal? Budget, int? DurationDays, DateTime? Deadline,
-        DateTime? CreatedAt, string? ImageUrl, string? DetailsPdfUrl, string? PublisherDetails, bool IsOwner, bool IsFollowed, string? OwnerName, string? OwnerAvatar);
+        DateTime? CreatedAt, string? ImageUrl, string? DetailsPdfUrl, string? PublisherDetails, bool IsOwner, bool IsFollowed, string? OwnerName, string? OwnerAvatar, string? OwnerId);
 
     public sealed record OpportunityInput(string Kind, int? Id, string? Title, string? Description,
         string? Requirements, string? Category, string? WorkMode, string? ItemType, string? Extra,

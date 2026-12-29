@@ -12,7 +12,7 @@ const courses = window.OfoqCourses;
     career: 'المهارات المهنية',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',
-    path: 'مسار تعلّم'
+    advanced: 'متقدم'
   };
   const requestedLibrary = new URLSearchParams(location.search).get('library');
   let library = ['overview', 'enrolled', 'wishlist'].includes(requestedLibrary)
@@ -56,11 +56,11 @@ const courses = window.OfoqCourses;
     const badge = node('span', course.price ? 'تعلّم عملي' : 'دورة مجانية', 'learning-badge');
     const meta = node(
       'p',
-      course.hours +
-        ' ساعة · ' +
-        course.syllabus.length +
-        ' دروس تفاعلية · ' +
-        labels[course.level],
+      [
+        course.hours ? course.hours + ' ساعة' : '',
+        course.syllabus.length + ' دروس تفاعلية',
+        labels[course.level] || course.level
+      ].filter(Boolean).join(' · '),
       'course-meta'
     );
     const price = node('strong', course.price ? '$' + course.price : 'مجاني', 'course-price');
@@ -171,32 +171,66 @@ const courses = window.OfoqCourses;
         node('p', 'احفظ الدورات اللي تهمّك لتعود لها لاحقًا.', 'overview-hint')
       );
   }
+  // Every filter reads the published courses, so a choice never leads to an empty page.
+  const filters = {
+    category: { all: 'كل المجالات', of: (course) => course.category },
+    level: { all: 'كل المستويات', order: ['beginner', 'intermediate', 'advanced'], of: (course) => course.level },
+    price: {
+      all: 'كل الأسعار', order: ['free', 'paid'], labels: { free: 'مجاني', paid: 'مدفوع' },
+      of: (course) => (course.price > 0 ? 'paid' : 'free')
+    },
+    duration: {
+      all: 'كل المدد', order: ['short', 'medium', 'long'],
+      labels: { short: 'أقل من ساعة', medium: 'من ساعة إلى 5 ساعات', long: 'أكثر من 5 ساعات' },
+      of: (course) => (!course.hours ? '' : course.hours < 1 ? 'short' : course.hours <= 5 ? 'medium' : 'long')
+    },
+    seats: {
+      all: 'كل الدورات', order: ['open', 'full'], labels: { open: 'مقاعد متاحة', full: 'مكتملة' },
+      of: (course) => (course.isFull && !store.has(course.id) ? 'full' : 'open')
+    }
+  };
+  function showFilters(found) {
+    for (const [id, filter] of Object.entries(filters)) {
+      const select = get(id), chosen = select.value;
+      const known = new Set(courses.map(filter.of).filter(Boolean));
+      // A filter that cannot narrow the list stays out of the way.
+      select.closest('.field').hidden =
+        !chosen && (!known.size || (known.size === 1 && courses.every((course) => filter.of(course))));
+      const others = found.filter((course) => matches(course, id));
+      const values = [...(filter.order || []).filter((value) => known.has(value)),
+        ...[...known].filter((value) => !filter.order?.includes(value))];
+      select.replaceChildren(new Option(filter.all, ''));
+      for (const value of values) {
+        const count = others.filter((course) => filter.of(course) === value).length;
+        if (!count && value !== chosen) continue;
+        const name = filter.labels?.[value] || labels[value] || value;
+        select.add(new Option(name + ' (' + count + ')', value));
+      }
+      select.value = chosen;
+    }
+  }
+  function matches(course, except) {
+    return Object.entries(filters).every(([id, filter]) =>
+      id === except || !get(id).value || filter.of(course) === get(id).value);
+  }
   function render() {
     get('academyOverview').hidden = library !== 'overview';
     get('catalogWorkspace').hidden = library === 'overview';
     if (library === 'overview') renderOverview();
-    const query = get('searchQuery').value.trim().toLowerCase(),
-      category = get('category').value,
-      level = get('level').value,
-      format = get('format').value,
-      price = get('price').value;
-    const items = courses.filter((course) => {
+    const query = get('searchQuery').value.trim().toLowerCase();
+    const found = courses.filter((course) => {
       if (library === 'enrolled' && !store.has(course.id)) return false;
       if (library === 'wishlist' && !store.state.wishlist.includes(course.id)) return false;
-      return (
-        (!query ||
-          [course.title, course.description, course.instructor, ...course.syllabus]
-            .join(' ')
-            .toLowerCase()
-            .includes(query)) &&
-        (!category || course.category === category) &&
-        (!level || course.level === level) &&
-        (!format || course.format === format) &&
-        (price !== 'free' || course.price === 0) &&
-        (price !== 'paid' || course.price > 0)
-      );
+      return !query ||
+        [course.title, course.description, course.instructor, ...course.syllabus]
+          .join(' ')
+          .toLowerCase()
+          .includes(query);
     });
-    if (get('sortBy').value === 'duration') items.sort((a, b) => a.hours - b.hours);
+    showFilters(found);
+    const items = found.filter((course) => matches(course));
+    // Courses without a stated duration come last.
+    if (get('sortBy').value === 'duration') items.sort((a, b) => (a.hours || Infinity) - (b.hours || Infinity) || 0);
     if (get('sortBy').value === 'price') items.sort((a, b) => a.price - b.price);
     get('courseList').replaceChildren(...items.map(card));
     const emptyState = get('emptyState');
@@ -230,7 +264,7 @@ const courses = window.OfoqCourses;
       event.preventDefault();
       render();
     });
-  for (const id of ['category', 'level', 'format', 'price', 'sortBy'])
+  for (const id of [...Object.keys(filters), 'sortBy'])
     get(id).addEventListener('change', render);
   get('searchQuery').addEventListener('input', render);
   get('clearFilters').addEventListener('click', clear);

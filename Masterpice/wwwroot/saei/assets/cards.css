@@ -605,7 +605,7 @@ html
   body[data-section]
   .card-preview
   :is(.project-details, .listing-details, .course-body)
-  > :not(h2):not(.card-preview-summary) {
+  > :not(h2):not(.card-preview-summary):not(.publisher-strip) {
   display: none !important;
 }
 html body[data-section] .card-preview-summary {

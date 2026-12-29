@@ -155,92 +155,10 @@
       >
     </footer>
 
-    <!-- التفاصيل ومعاينة التسجيل -->
-    <div
-      class="modal fade"
-      id="detailModal"
-      tabindex="-1"
-      aria-labelledby="detailTitle"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content panel">
-          <div class="modal-header">
-            <div
-              ><p class="eyebrow mb-2">سعي / الفعاليات</p
-              ><h2 id="detailTitle" class="modal-title fs-4"></h2
-            ></div>
-            <button
-              class="btn-close btn-close-white"
-              type="button"
-              data-bs-dismiss="modal"
-              aria-label="إغلاق"
-            ></button>
-          </div>
-          <div class="modal-body">
-            <p id="detailSummary" class="apply-summary"></p>
-            <p id="detailDescription" class="intro"></p>
-            <h3 class="detail-heading">برنامج الفعالية</h3>
-            <ul id="detailTasks" class="detail-list"></ul>
-            <h3 class="detail-heading">قبل المشاركة</h3>
-            <ul id="detailRequirements" class="detail-list"></ul>
-            <div id="previewArea">
-              <h3 class="detail-heading">معاينة تسجيلك بالفعالية</h3>
-              <form autocomplete="off" id="previewForm">
-                <div class="preview-fields">
-                  <div class="field"
-                    ><label for="visitorName">اسمك</label
-                    ><input
-                      id="visitorName"
-                      class="form-control"
-                      autocomplete="name"
-                      maxlength="100"
-                      required
-                  /></div>
-                  <div class="field"
-                    ><label for="visitorEmail">البريد الإلكتروني</label
-                    ><input
-                      id="visitorEmail"
-                      class="form-control"
-                      type="email"
-                      autocomplete="email"
-                      maxlength="200"
-                      required
-                      dir="ltr"
-                  /></div>
-                </div>
-                <div class="field"
-                  ><label for="visitorMessage">هل ترغب بإضافة ملاحظة؟ (اختياري)</label
-                  ><textarea
-                    id="visitorMessage"
-                    class="form-control"
-                    rows="3"
-                    maxlength="1500"
-                  ></textarea>
-                </div>
-                <p class="demo-note"
-                  >هذه معاينة فقط. تُمسح بياناتك عند إغلاق النافذة. لا يُرسل أي طلب ولا تُخصم أي
-                  مبالغ.</p
-                >
-                <button class="btn btn-orange" type="submit">التسجيل في الفعالية</button>
-              </form>
-            </div>
-            <div id="previewSuccess" class="application-success" role="status" hidden>
-              <span aria-hidden="true">✓</span>
-              <h3>معاينة تسجيلك جاهزة.</h3>
-              <p>لم يُرسل أي طلب أو بريد إلكتروني، ولم يحدث حجز أو دفع.</p>
-              <button class="btn btn-orange" type="button" data-bs-dismiss="modal"
-                >متابعة الاستكشاف</button
-              >
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="../assets/theme.js"></script>
-    <script src="events.js"></script>
-    <script type="module" src="../assets/card-details.js?v=cards-c1"></script>
+    <script src="events.js?v=apply-screen"></script>
+    <script type="module" src="../assets/card-details.js?v=apply-screen"></script>
   </body>
 </html>

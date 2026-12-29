@@ -36,7 +36,7 @@
       heading.querySelector('a').textContent = 'العودة إلى المشاريع ←';
       document.querySelector('.preview-note').textContent = 'حساب ناشر توضيحي ضمن معاينة الموقع.';
       if (!publisher) {
-        document.querySelector('.account-grid').hidden = true;
+        window.SaeiMemberView(requestedUser);
         return;
       }
       profile = { ...publisher };

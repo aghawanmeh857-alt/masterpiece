@@ -1,10 +1,10 @@
 // Validate and review the application before submitting it.
 (() => {
-  const form = document.querySelector('#applicationForm, #previewForm');
+  const form = document.getElementById('previewForm');
   if (!form) return;
   form.noValidate = true;
   form.classList.add('application-enhanced');
-  const name = form.querySelector('#applicantName, #previewName');
+  const name = form.querySelector('#previewName');
   const email = form.querySelector('input[type="email"]');
   const experience = form.querySelector('textarea');
   const cv = form.querySelector('input[type="file"]');
@@ -147,10 +147,7 @@
   });
   review.querySelector('[data-confirm]').addEventListener('click', async () => {
     const app = window.OfoqFrontend;
-    const selected =
-      form.id === 'applicationForm'
-        ? app.activeApplication
-        : {
+    const selected = {
             kind: 'project',
             id: new URLSearchParams(location.search).get('id'),
             title: document.getElementById('detailTitle').textContent,
@@ -166,7 +163,7 @@
     )) return;
     form.reset();
     form.hidden = true;
-    const success = document.querySelector('#applicationSuccess, #previewSuccess');
+    const success = document.getElementById('previewSuccess');
     review.hidden = true;
     success.replaceChildren();
     const message = document.createElement('p');

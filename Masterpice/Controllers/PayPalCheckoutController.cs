@@ -80,6 +80,12 @@ public sealed class PayPalCheckoutController(ApplicationDbContext db, CheckoutPr
                 if (await CourseSeats.IsFull(db, id, UserId, cancellation))
                     return Conflict(new { error = CourseSeats.Full });
             }
+            foreach (var id in order.Items.Where(i => i.EventId.HasValue).Select(i => i.EventId!.Value).Distinct().Order())
+            {
+                if (!await EventSeats.Lock(db, id, cancellation)) return StatusCode(503);
+                if (await EventSeats.IsFull(db, id, UserId, cancellation))
+                    return Conflict(new { error = EventSeats.Full });
+            }
 
             order.Status = Pending;
             var payment = new Payment { PaymentMethod = Method, Status = Pending, Amount = order.TotalAmount, Order = order };

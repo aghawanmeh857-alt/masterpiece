@@ -164,6 +164,27 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
         return NoContent();
     }
 
+    /// <summary>What a member shares with other members. Email, phone, CV and location stay private.</summary>
+    [HttpGet("profile")]
+    public async Task<IActionResult> PublicProfile(string? user, CancellationToken cancellation)
+    {
+        if (string.IsNullOrWhiteSpace(user) || await Member(user, cancellation) is not { } member) return NotFound();
+        var details = await db.MemberProfiles.AsNoTracking().Where(row => row.UserId == user)
+            .Select(row => new { row.Profession, row.Bio, row.Skills, row.PortfolioUrl, row.Availability })
+            .SingleOrDefaultAsync(cancellation);
+        var projects = await db.Projects.AsNoTracking().Where(row => row.OwnerUserId == user && row.Status == "Published" &&
+                row.Title != null && (row.Deadline == null || row.Deadline >= OpportunityClock.Today))
+            .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).Take(30)
+            .Select(row => new { row.Id, row.Title }).ToListAsync(cancellation);
+        return Json(new
+        {
+            member.Id, member.Name, member.Username, member.Avatar, member.Following, mine = user == Me,
+            role = details?.Profession ?? "", bio = details?.Bio ?? "", skills = details?.Skills ?? "",
+            portfolioUrl = details?.PortfolioUrl ?? "", availability = details?.Availability ?? "متاح للعمل الحر",
+            followers = await db.UserFollows.CountAsync(row => row.FollowedUserId == user, cancellation), projects
+        });
+    }
+
     [HttpPost("follow")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(2048)]

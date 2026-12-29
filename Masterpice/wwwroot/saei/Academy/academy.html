@@ -180,37 +180,24 @@
           </div>
           <form autocomplete="off" id="filterForm">
             <div class="field">
-              <label for="category"> المجال </label>
-              <select id="category" class="form-select">
-                <option value=""> كل المجالات </option>
-                <option value="development"> التطوير </option>
-                <option value="design"> التصميم </option>
-                <option value="marketing"> التسويق </option>
-                <option value="career"> مهارات مهنية </option>
-              </select>
+              <label for="category">المجال</label>
+              <select id="category" class="form-select"></select>
             </div>
             <div class="field">
-              <label for="level"> المستوى </label>
-              <select id="level" class="form-select">
-                <option value=""> كل المستويات </option>
-                <option value="beginner"> مبتدئ </option>
-                <option value="intermediate"> متوسط </option>
-              </select>
+              <label for="level">المستوى</label>
+              <select id="level" class="form-select"></select>
             </div>
             <div class="field">
-              <label for="format"> طريقة التعلّم </label>
-              <select id="format" class="form-select">
-                <option value=""> كل الطرق </option>
-                <option value="path"> مسار تعلّم </option>
-              </select>
+              <label for="price">السعر</label>
+              <select id="price" class="form-select"></select>
             </div>
             <div class="field">
-              <label for="price"> السعر </label>
-              <select id="price" class="form-select">
-                <option value=""> كل الأسعار </option>
-                <option value="free"> مجاني </option>
-                <option value="paid"> مدفوع </option>
-              </select>
+              <label for="duration">المدة</label>
+              <select id="duration" class="form-select"></select>
+            </div>
+            <div class="field">
+              <label for="seats">المقاعد</label>
+              <select id="seats" class="form-select"></select>
             </div>
           </form>
           <p class="filter-footnote">
@@ -242,7 +229,7 @@
             <div class="sort-field">
               <label for="sortBy"> الترتيب حسب </label>
               <select id="sortBy" class="form-select">
-                <option value="recommended"> موصى به </option>
+                <option value="newest"> الأحدث </option>
                 <option value="duration"> الأقصر مدة </option>
                 <option value="price"> الأقل سعرًا </option>
               </select>
@@ -274,7 +261,7 @@
     <script src="catalog.js"></script>
     <script src="learning.js"></script>
     <script src="../assets/theme.js"></script>
-    <script src="academy.js?v=nav3"></script>
-    <script type="module" src="../assets/card-details.js?v=cards-c1"></script>
+    <script src="academy.js?v=filters"></script>
+    <script type="module" src="../assets/card-details.js?v=apply-screen"></script>
   </body>
 </html>

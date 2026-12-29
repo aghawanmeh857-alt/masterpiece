@@ -124,8 +124,7 @@ const pageData = {
         <div class="listing-offer">
           <strong>${safeText(item.offer)}</strong>
           <button type="button" class="btn btn-orange"
-            ${item.reward > 0 ? `data-payment-title="${safeText(item.title)}" data-payment-id="${item.id}" data-payment-kind="تذكرة فعالية"` : ''}
-            aria-label="${item.reward > 0 ? 'دفع ثمن تذكرة' : 'عرض'} ${safeText(item.title)}">${item.reward > 0 ? 'دفع ←' : pageData.action + ' ↗'}</button>
+            aria-label="احجز مقعدك: ${safeText(item.title)}">احجز مقعدك ←</button>
           <a class="details-link" href="${detailFile}?id=${encodeURIComponent(item.id)}">التفاصيل الكاملة ←</a>
         </div>
       </article>`;
@@ -137,38 +136,11 @@ const pageData = {
       renderItems();
     }
 
-    // 2) التفاصيل ومعاينة النموذج. لا تُرسل أي بيانات.
-    function resetPreview() {
-      get('previewForm').reset();
-      get('previewArea').hidden = false;
-      get('previewSuccess').hidden = true;
-    }
-
-    let selectedItem = null;
-    function openDetails(item) {
-      selectedItem = item;
-      resetPreview();
-      get('detailTitle').textContent = item.title;
-      get('detailDescription').textContent = item.description;
-      const summary = [item.company, labels[item.location], labels[item.itemType], item.offer];
-      if (pageData.section === 'events')
-        summary.push(dateLabel(item.deadline), item.eventTime, item.venue);
-      else summary.push('آخر موعد للتقديم: ' + dateLabel(item.deadline));
-      get('detailSummary').textContent = summary.join(' · ');
-      get('detailTasks').innerHTML = item.details
-        .map((text) => '<li>' + safeText(text) + '</li>')
-        .join('');
-      get('detailRequirements').innerHTML = item.requirements
-        .map((text) => '<li>' + safeText(text) + '</li>')
-        .join('');
-      bootstrap.Modal.getOrCreateInstance(get('detailModal')).show();
-    }
-
     get('itemList').addEventListener('click', (event) => {
       const button = event.target.closest('button');
-      if (!button || button.hasAttribute('data-payment-title')) return;
+      if (!button) return;
       const id = button.closest('.listing-card').dataset.item;
-      openDetails(pageData.items.find((item) => item.id === id));
+      location.assign('Event/event.html?apply=1&id=' + encodeURIComponent(id));
     });
 
     get('filterForm').addEventListener('change', renderItems);
@@ -185,23 +157,6 @@ const pageData = {
     get('sortBy').addEventListener('change', renderItems);
     get('clearFilters').addEventListener('click', clearFilters);
     get('resetEmpty').addEventListener('click', clearFilters);
-
-    get('previewForm').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (!get('previewForm').reportValidity()) return;
-      if (!selectedItem || selectedItem.reward > 0) return;
-      if (!await window.OfoqFrontend.register(
-        selectedItem.id,
-        selectedItem.title,
-        new URL('Event/event.html?id=' + selectedItem.id, location.href).href
-      )) return;
-      get('previewSuccess').textContent = 'تم التسجيل في الفعالية خلال هذه الزيارة.';
-      get('previewArea').hidden = true;
-      get('previewSuccess').hidden = false;
-      get('previewSuccess').setAttribute('tabindex', '-1');
-      get('previewSuccess').focus();
-    });
-    get('detailModal').addEventListener('hidden.bs.modal', resetPreview);
 
     get('year').textContent = new Date().getFullYear();
     renderItems();

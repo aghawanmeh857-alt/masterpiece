@@ -26,11 +26,11 @@ const courses = window.OfoqCourses;
     get('learningOutcomes').replaceChildren();
     get('learningOutcomes').closest('.outcomes').hidden = !course.syllabus.length && !course.project;
     get('courseFacts').textContent =
-      course.hours +
-      ' ساعة في المسار · ' +
-      course.syllabus.length +
-      ' دروس تفاعلية · ' +
-      (course.level === 'beginner' ? 'مبتدئ' : 'متوسط');
+      [
+        course.hours ? course.hours + ' ساعة في المسار' : '',
+        course.syllabus.length + ' دروس تفاعلية',
+        { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم' }[course.level] || course.level
+      ].filter(Boolean).join(' · ');
     course.syllabus.forEach((title) => {
       const item = document.createElement('li');
       item.textContent = '✓ ' + title;

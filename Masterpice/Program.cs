@@ -78,6 +78,7 @@ builder.Services.AddSingleton<MurshidSpeech>();
 builder.Services.AddSingleton<ResumeText>();
 builder.Services.AddScoped<ProjectApplicantRanking>();
 builder.Services.AddScoped<SaeiRecommendations>();
+builder.Services.AddScoped<MurshidAccount>();
 builder.Services.AddScoped<SaeiNotifications>();
 builder.Services.AddSingleton<LessonVideos>();
 builder.Services.AddScoped<CheckoutFulfillment>();

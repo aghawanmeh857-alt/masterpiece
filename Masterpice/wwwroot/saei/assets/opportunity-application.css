@@ -69,18 +69,14 @@ body[data-kind='internship'] .opportunity-layout > .internship-application {
 }
 
 @media (min-width: 521px) {
-  #projectApplication .application-enhanced, #applyModal .application-enhanced {
+  #projectApplication .application-enhanced {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 14px;
   }
   #projectApplication .application-enhanced > :not(.field),
-  #applyModal .application-enhanced > :not(.field),
-  #projectApplication .application-enhanced > #messageField,
-  #applyModal .application-enhanced > .field:has(textarea) { grid-column: 1 / -1; }
-  #applyModal .modal-dialog { max-width: 680px; }
+  #projectApplication .application-enhanced > #messageField { grid-column: 1 / -1; }
 }
-#applyModal .application-enhanced[hidden] { display: none !important; }
 
 /* Details lead in the wide column; the form stays beside them. */
 .opportunity-layout > .opportunity-sidebar { order: -1; }
@@ -132,3 +128,13 @@ body[data-kind='internship'] .opportunity-layout > .internship-application {
 .application-enhanced > .field:has(#applicantPortfolio),
 .application-enhanced > .field:has(input[type='file']) { grid-column: 1 / -1; }
 .opportunity-layout .field :is(.field-hint, small) { font-size: .8rem; line-height: 1.7; color: var(--text-muted); }
+
+/* The application and booking screen: the form leads, the key facts stay beside it. */
+.apply-screen :is(.opportunity-description, .opportunity-heading button, .application-shortcut, .preview-note, .detail-grid > div.account-stack) { display: none !important; }
+.apply-screen #mainContent { max-width: 1140px; }
+.apply-screen .opportunity-layout { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.apply-screen .opportunity-layout > .opportunity-sidebar { order: 0; }
+.apply-screen .opportunity-layout > .account-panel:first-child { position: static; }
+@media (max-width: 991px) {
+  .apply-screen .opportunity-layout { grid-template-columns: minmax(0, 1fr); }
+}

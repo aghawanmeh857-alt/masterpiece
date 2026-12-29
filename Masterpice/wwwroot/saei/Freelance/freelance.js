@@ -127,7 +127,6 @@ if (window.OfoqFrontend?.contentFor)
         image.height = 450;
         image.loading = 'lazy';
         cover.append(image);
-        const publisher = window.OfoqPublishers.forRecord('project', project);
 
         const details = document.createElement('div');
         details.className = 'project-details';
@@ -146,7 +145,7 @@ if (window.OfoqFrontend?.contentFor)
           ] || 'خدمات مهنية') +
           ' / ' +
           project.skills.join('، ');
-        details.append(title, category);
+        details.append(window.SaeiPublisher.strip(project), title, category);
         const description = document.createElement('p');
         description.className = 'project-summary';
         description.textContent = project.description;
@@ -158,11 +157,6 @@ if (window.OfoqFrontend?.contentFor)
           skills.append(tag);
         }
         details.append(description, skills);
-        const owner = document.createElement('a');
-        owner.className = 'project-owner';
-        if (publisher.id) owner.href = window.OfoqPublishers.url('Profile', publisher.id);
-        owner.textContent = publisher.name;
-        details.append(owner);
 
         const offer = document.createElement('div');
         offer.className = 'project-offer';
@@ -183,7 +177,7 @@ if (window.OfoqFrontend?.contentFor)
         apply.setAttribute('aria-label', `قدّم على المشروع: ${project.title}`);
 
         apply.addEventListener('click', () => {
-          openApplication(project);
+          location.assign('Project/project.html?apply=1&id=' + encodeURIComponent(project.id));
         });
 
         const detailsLink = document.createElement('a');
@@ -390,57 +384,12 @@ if (window.OfoqFrontend?.contentFor)
         render();
       });
 
-      function openApplication(project) {
-        const projectPage = new URL('Project/project.html', location.href);
-        projectPage.searchParams.set('id', project.id);
-        if (!window.OfoqFrontend.requireLogin(projectPage.href)) return;
-
-        window.OfoqFrontend.activeApplication = {
-          kind: 'project',
-          id: project.id,
-          title: project.title,
-          href: projectPage.href
-        };
-        $('applicationForm').reset();
-        window.SaeiOpportunityApplication.prefill($('applicationForm'));
-        const state = window.SaeiOpportunityApplication.stateFor(project, 'project');
-        $('applyGate').hidden = !state;
-        $('applyGate').textContent = state ? window.SaeiOpportunityApplication.text(state) : '';
-        $('applicationForm').hidden = Boolean(state);
-        $('applicationSuccess').hidden = true;
-
-        $('applyTitle').textContent = project.title;
-
-        $('applySummary').textContent =
-          `${money(project.budget)} · ` +
-          `${project.weeks === 1 ? 'أسبوع واحد' : project.weeks === 2 ? 'أسبوعان' : project.weeks + ' أسابيع'} · ` +
-          `${project.type === 'fixed' ? 'بسعر ثابت' : 'مشروع مستمر'}`;
-
-        bootstrap.Modal.getOrCreateInstance($('applyModal')).show();
-      }
-
-      $('applicationForm').addEventListener('submit', (event) => {
-        event.preventDefault();
-
-        if (!$('applicationForm').reportValidity()) return;
-
-        $('applicationForm').hidden = true;
-        $('applicationSuccess').hidden = false;
-
-        $('applicationSuccess').setAttribute('tabindex', '-1');
-        $('applicationSuccess').focus();
+      // Following a publisher moves their projects at once when followed publishers come first.
+      addEventListener('saei:follow-changed', (event) => {
+        for (const project of projects)
+          if (project.ownerId === event.detail.id) project.isFollowed = event.detail.following;
+        if (state.sort === 'recommended') render();
       });
-
-      $('applyModal').addEventListener('shown.bs.modal', () => {
-        if (!$('applicationForm').hidden) $('applicantName').focus();
-      });
-
-      $('applyModal').addEventListener('hidden.bs.modal', () => {
-        $('applicationForm').reset();
-        $('applicationForm').hidden = false;
-        $('applicationSuccess').hidden = true;
-      });
-
       addEventListener('ofoq:projects-changed', () => {
         projects.splice(
           0,

@@ -35,7 +35,7 @@ namespace Masterpice.Controllers
             return NoContent();
         }
 
-        public sealed record Question(string Text);
+        public sealed record Question(string Text, string? Previous = null, string? Language = null);
         private const string SuggestTopic = "suggest";
 
         private const string GuideInstructions = """
@@ -61,23 +61,47 @@ namespace Masterpice.Controllers
         [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(4096)]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Guide([FromServices] MurshidSpeech speech, [FromServices] SaeiRecommendations recommendations,
-            [FromServices] IMemoryCache cache, [FromBody] Question? input, CancellationToken cancellation)
+            [FromServices] MurshidAccount account, [FromServices] IMemoryCache cache, [FromBody] Question? input, CancellationToken cancellation)
         {
             var question = input?.Text?.Trim();
             if (string.IsNullOrEmpty(question) || question.Length > 300) return BadRequest();
+            var english = input!.Language == "en";
+            // "How do I apply for it?" keeps the subject of the question before it.
+            if (input.Previous is { Length: > 0 and <= 300 } previous && SaeiRecommendations.NamedKinds(question).Length == 0 &&
+                System.Text.RegularExpressions.Regex.IsMatch(MurshidAccount.Normalize(question), @"(?:^|\s)(?:عليها|عليه|عليهم|فيها|فيه|منها|منه|عنها|عنه|سعرها|سعره|موعدها|الها|اله|it|them)(?:\W|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                question += SaeiRecommendations.KindWord(previous);
+            var plainText = MurshidAccount.Normalize(question);
             const string fallback = "هذا ليس من صلاحياتي";
             var role = SaeiPageAccess.RoleFor(User);
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var topics = SaeiGuide.For(role);
-            async Task<IActionResult> Suggest(string[] kinds)
+            async Task<IActionResult> Suggest(string[] kinds, bool lookup = false)
             {
-                var found = await recommendations.FindAsync(userId!, question, kinds, cancellation);
-                return Json(new { answer = found.Answer, voice = speech.Register(userId, found.Answer),
-                    picks = found.Picks.Select(pick => pick with { Path = Url.Content("~/" + pick.Path) }) });
+                var found = lookup ? await recommendations.LookupAsync(plainText, kinds, cancellation)
+                    : await recommendations.FindAsync(userId!, question, kinds, cancellation);
+                return Json(new { answer = english ? found.English ?? found.Answer : found.Answer, voice = speech.Register(userId, found.Answer),
+                    lines = found.Lines, picks = found.Picks.Select(pick => pick with { Path = Url.Content("~/" + pick.Path) }) });
             }
             var canSuggest = role == SaeiPageAccess.Member && userId != null;
+            async Task<IActionResult> Own(string id)
+            {
+                var found = id == "applicants" ? await account.ApplicantsAsync(userId!, cancellation) : await account.AnswerAsync(id, userId!, cancellation);
+                return Json(new { answer = english ? found.English : found.Answer, voice = speech.Register(userId, found.Answer),
+                    lines = found.Lines, link = Url.Content("~/" + found.Path) });
+            }
+            if (SaeiGuide.Courtesy(plainText) is { } courtesy) return Json(new { answer = courtesy, voice = speech.Register(userId, courtesy) });
+            if (SaeiGuide.IsChore(plainText)) return Reply(null, false);
+            if (canSuggest)
+            {
+                // Exact subjects come first, then the member's own records, then what the site offers now.
+                if (SaeiGuide.ForExact(plainText) is { } exact) return Reply(exact, true);
+                if (MurshidAccount.Asked(plainText) is { } own) return await Own(own);
+            }
+            if (role == SaeiPageAccess.Company && userId != null && !System.Text.RegularExpressions.Regex.IsMatch(plainText, "كيف|وين|how|where") &&
+                MurshidAccount.AsksApplicants(plainText)) return await Own("applicants");
             // A clear request for suggestions needs no language model.
             if (canSuggest && SaeiRecommendations.KindsIn(question) is { } named) return await Suggest(named);
+            if (canSuggest && SaeiRecommendations.LookupKinds(plainText) is { } wanted) return await Suggest(wanted, true);
             if (SaeiGuide.ForPhrase(question, topics) is { } plain) return Reply(plain, true);
             // The same question gets the same answer, so it is worked out once.
             var known = $"murshid:guide:{role}:{question}";
@@ -87,7 +111,7 @@ namespace Masterpice.Controllers
             IActionResult Reply(SaeiGuide? topic, bool insideSite)
             {
                 var text = topic?.Answer ?? (insideSite ? "سؤالك عن سعي، بس وضّحلي أكثر: عن أي قسم بتسأل؟ مثل الدورات أو الوظائف أو المشاريع." : fallback);
-                return Json(new { answer = text, voice = speech.Register(userId, text), link = topic == null ? null : Url.Content("~/" + topic.Path) });
+                return Json(new { answer = text, voice = speech.Register(userId, text), link = topic == null || topic.Path == "saei/index.html" ? null : Url.Content("~/" + topic.Path) });
             }
             SaeiGuide? choice = null;
             var inside = false;
@@ -113,7 +137,7 @@ namespace Masterpice.Controllers
                 inside = result.RootElement.GetProperty("inside").GetBoolean();
                 var topicId = inside && result.RootElement.TryGetProperty("topic", out var topic) ? topic.GetString() : null;
                 choice = topics.FirstOrDefault(t => t.Id == topicId);
-                if (!canSuggest && topicId == SuggestTopic) topicId = null;
+                if (topicId == SuggestTopic && (!canSuggest || !SaeiRecommendations.AsksForAdvice(question) && SaeiRecommendations.NamedKinds(question).Length == 0)) topicId = null;
                 cache.Set(known, topicId == SuggestTopic ? SuggestTopic : choice?.Id ?? (inside ? "unclear" : "outside"), TimeSpan.FromHours(1));
                 if (topicId == SuggestTopic) return await Suggest(SaeiRecommendations.NamedKinds(question));
             }

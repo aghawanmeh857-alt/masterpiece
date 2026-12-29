@@ -9,10 +9,10 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
 {
     public sealed record Pick(string Kind, int Id, string Title, string? Cover, string? By, decimal? Price,
         DateTime? Date, string[] Skills, bool SameField, string Path);
-    public sealed record Result(string Answer, Pick[] Picks);
+    public sealed record Result(string Answer, Pick[] Picks, string? English = null, MurshidAccount.Line[]? Lines = null);
 
     private sealed record Item(string Kind, int Id, string Title, string? Category, string? Skills, string? Text,
-        string? Cover, string? By, decimal? Price, DateTime? Date, DateTime? Created);
+        string? Cover, string? By, decimal? Price, DateTime? Date, DateTime? Created, int? Seats = null);
 
     private const RegexOptions Plain = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
     private static readonly (string Kind, Regex Words)[] Kinds =
@@ -24,7 +24,7 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
         ("event", new(@"فعالي|ورشة|ورشات|event|workshop", Plain))
     ];
     private static readonly Regex Asks = new(
-        @"[أا]فضل|[أا]حسن|[أا]نسب|ناسبني|مناسب|رشح|[أا]نصح|[أا]قترح|[أا]عطيني|جيبلي|جبلي|هات|ورجيني|[أا]عرض|recommend|suggest|suit|best|show me|find me", Plain);
+        @"[أا]فضل|[أا]حسن|[أا]نسب|ناسبني|مناسب|رشح|[أا]نصح|[أا]قترح|[أا]عطيني|جيبلي|جبلي|(?<!\p{L})هات(?!\p{L})|ورجيني|[أا]عرض|recommend|suggest|suit|best|show me|find me", Plain);
     // Questions about using the site, or about records the member already has, belong to the guide.
     private static readonly Regex OtherRequest = new(
         @"كيف|وين|طلباتي|دوراتي|وظائفي|تدريباتي|مشاريعي|مشروعي|فعالياتي|شهاد|[أا]نشر|[أا]نشئ|[أا]ضيف|[أا]كتب|[أا]حذف|[أا]لغي|[أا]سحب|خطة|\bhow\b|where|\bmy\b|write|delete", Plain);
@@ -48,8 +48,123 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
         return kinds.Length > 0 ? kinds : null;
     }
 
+    // The word that carries the subject of one question into the next.
+    public static string KindWord(string previous) => NamedKinds(previous).FirstOrDefault() switch
+    {
+        "course" => " (دورة)", "job" => " (وظيفة)", "internship" => " (تدريب)", "project" => " (مشروع)", "event" => " (فعالية)", _ => ""
+    };
+
     public static string[] NamedKinds(string question)
         => Kinds.Where(kind => kind.Words.IsMatch(question)).Select(kind => kind.Kind).ToArray();
+
+    // Questions about what is on the site now: what is open, on which subject, for how much, when, and how many seats are left.
+    private static readonly Regex LooksUp = new(
+        @"(?:^|\s)(?:شو في|شو فيه|في|فيه|هل|يوجد|عندكم|متوفر\S*|متاح\S*|كم|سعر\S*|بكم|قديش|اديش|متي|امتي|اقرب|الجاي\S*|القادم\S*|بدي|ابي|اريد|بدور|دورلي|ابحث|شو (?:ال)?(?:دورات|وظائف|مشاريع|تدريبات|فعاليات)|اعطيني|ورجيني|available|any|how many|how much|price|cost|when|next|what|looking for|i want)(?:\s|$)", Plain);
+    private static readonly Regex NotALookup = new(
+        @"كيف|وين|ليش|يعني|الفرق|لازم|اشرح|احكيلي|عندي|انشر|انشئ|اضيف|اكتب|احذف|الغي|اسحب|شركة|شركه|شهاد|طلب|خطه|راتب|\bhow (?:do|can|to)\b|where|why|\bmy\b|write|delete|publish|difference|salary", Plain);
+    private static readonly Regex Single = new(@"^\W*(?:ال)?(?:دورات?|دورة|كورسات?|وظائف|وظيفة|مشاريع|مشروع|تدريبات?|فعاليات|فعالية|ورشات|ورشة|courses?|jobs?|projects?|events?|internships?)\W*$", Plain);
+    // "وظائف هجينة", "دورات تصميم": a section and its subject, with nothing else.
+    private static readonly Regex Short = new(@"^\W*(?:دورات?|دورة|كورسات?|وظائف|وظيفة|مشاريع|تدريبات?|تدريب|فعاليات|ورشات)\s+\S+(?:\s+\S+)?\W*$", Plain);
+    private static readonly HashSet<string> Filler = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "شو","في","فيه","هل","يوجد","عندكم","كم","بكم","قديش","اديش","متي","امتي","بدي","ابي","اريد","بدور","ابحث","دورلي","اقرب","سعر","سعرها","سعره","ثمن","رسوم",
+        "مقعد","مقاعد","مقاعدها","ضايل","باقي","باقيه","ضل","ظل","عدد","هلا","هلق","حاليا","اليوم","موعد","تاريخ","الموقع","سعي","عن","علي","من","مع","او","و","هي","هو","ها","لو","سمحت",
+        "مجال","مجالي","اشي","شي","ممكن","لي","الي","اقدم","اقدّم","اسجل","احجز","اتعلم","اشتغل","جديد","جديده","اللي","يلي","مدتها","مدته","قصيره","قصير","طويله","ادرس","كيف","بقدر","نفسي","حاب","حابب","بسرعه","بسهوله","learn","like","available","any","there","are","is","do","you","have","what","which","how","many","much","the","for","in","on","at","of","does","cost","price",
+        "when","next","seats","left","i","want","looking","a","an","to","about","me","show","open","now","site"
+    };
+    private static readonly (Regex Word, string Same)[] Synonyms =
+    [
+        (new("^(?:بايثون|بايثن|بيثون)$", Plain), "python"), (new("^(?:جافاسكربت|جافا سكربت|جافاسكريبت)$", Plain), "javascript"), (new("^جافا$", Plain), "java"),
+        (new("^(?:رياكت|ريأكت)$", Plain), "react"), (new("^(?:فيجما|فقما|فيغما)$", Plain), "figma"), (new("^(?:اكسل|إكسل)$", Plain), "excel"),
+        (new("^(?:فوتوشوب)$", Plain), "photoshop"), (new("^(?:php|بي اتش بي)$", Plain), "php"), (new("^(?:ويب)$", Plain), "web")
+    ];
+
+    public static string[]? LookupKinds(string normalized)
+    {
+        var kinds = NamedKinds(normalized);
+        // "I want to learn design" is a request for courses.
+        if (kinds.Length == 0 && Regex.IsMatch(normalized, @"(?:بدي|حابب?ه?|كيف|ممكن|بقدر|نفسي)\s+(?:بقدر\s+)?(?:اتعلم|ادرس)\s+\p{L}|(?:want|like) to learn", Plain)) return ["course"];
+        return kinds.Length > 0 && !NotALookup.IsMatch(normalized) && (LooksUp.IsMatch(normalized) || Single.IsMatch(normalized) || Short.IsMatch(normalized)) ? kinds : null;
+    }
+
+    public async Task<Result> LookupAsync(string normalized, string[] kinds, CancellationToken stop)
+    {
+        var items = (await Available("", kinds, stop, true)).ToArray();
+        var subjects = Regex.Matches(normalized, @"[\p{L}\p{N}#+.]{2,}").Select(match => match.Value.Trim('.'))
+            .Where(word => !Filler.Contains(word) && !Asks.IsMatch(word) && !Regex.IsMatch(word, @"^متاح|^متوفر|^الجاي|^جاي|^القادم|^قادم|^مجاني|^free$|^اقرب|^ضايل|^مدفوع", Plain) &&
+                !Kinds.Any(kind => kind.Words.IsMatch(word))).Select(word => Regex.Replace(word, @"^(?:بال|لل|وال|ال)(?=\p{L}{2})", "")).ToArray();
+        // "بتصميم" may be a word with a preposition, or a word such as "بايثون" that starts with the same letter.
+        bool About(Item item, string word) => Names(item, word) || word.Length > 3 && (word[0] is 'ب' or 'ل' or 'و') && Names(item, word[1..]);
+        bool Names(Item item, string word)
+        {
+            var text = MurshidAccount.Normalize($"{item.Title} {item.Skills} {item.Category} {item.Text}");
+            return Regex.IsMatch(text, @"(?<![\p{L}\p{N}])(?:و|ب|ل)?(?:ال|ل)?" + Regex.Escape(word) + @"(?![\p{L}\p{N}#+])", Plain) ||
+                Synonyms.Any(pair => pair.Word.IsMatch(word) && Has(text, pair.Same)) ||
+                Fields.Any(field => field.Words.IsMatch(word) && string.Equals(item.Category, field.Name, StringComparison.OrdinalIgnoreCase));
+        }
+        // A word of the title says more than a word of the description.
+        double Points(Item item) => subjects.Sum(word => About(item, word) ? Has(MurshidAccount.Normalize(item.Title), word) ? 3.0 : 1.0 : 0);
+        var free = Regex.IsMatch(normalized, @"مجاني|ببلاش|\bfree\b", Plain);
+        var soon = Regex.IsMatch(normalized, @"متي|امتي|اقرب|الجاي|القادم|when|next", Plain);
+        var pool = items.Where(item => !free || item.Kind is "job" or "project" || item.Price is null or 0).ToArray();
+        var scored = pool.Select(item => (Item: item, Score: Points(item))).ToArray();
+        var top = scored.Length == 0 ? 0 : scored.Max(row => row.Score);
+        var found = (subjects.Length == 0 ? pool : scored.Where(row => row.Score > 0 && (subjects.Length == 1 || row.Score >= top - 1)).OrderByDescending(row => row.Score).Select(row => row.Item)).ToArray();
+        if (soon) found = found.OrderBy(item => item.Date == null).ThenBy(item => item.Date).ToArray();
+        var (one, two, few, many, plural, english) = kinds.Length > 1 ? ("خيار واحد", "خيارين", "خيارات", "خيار", "خيارات", "option") : kinds[0] switch
+        {
+            "course" => ("دورة وحدة", "دورتين", "دورات", "دورة", "دورات", "course"),
+            "job" => ("وظيفة وحدة", "وظيفتين", "وظائف", "وظيفة", "وظائف", "job"),
+            "internship" => ("فرصة تدريب وحدة", "فرصتين تدريب", "فرص تدريب", "فرصة تدريب", "فرص تدريب", "training opportunity"),
+            "project" => ("مشروع واحد", "مشروعين", "مشاريع", "مشروع", "مشاريع", "project"),
+            _ => ("فعالية وحدة", "فعاليتين", "فعاليات", "فعالية", "فعاليات", "event")
+        };
+        string Many(int n) => MurshidAccount.Count(n, one, two, few, many);
+        string Eng(int n) => n == 1 ? "1 " + english : n + " " + (english.EndsWith('y') ? english[..^1] + "ies" : english + "s");
+        if (Regex.IsMatch(normalized, @"مقعد|مقاعد|seats?", Plain) && found.Any(item => item.Seats != null))
+        {
+            var rows = found.Take(6).Select(item => new MurshidAccount.Line(item.Title, item.Seats is not { } left ? "بدون حد"
+                : left <= 0 ? "اكتملت المقاعد" : "باقي " + MurshidAccount.Count(left, "مقعد واحد", "مقعدين", "مقاعد", "مقعد"))).ToArray();
+            if (found.Length > 1) return new("هاي المقاعد الباقية:", Picks(found.Take(3)), "Here are the seats left:", rows);
+        }
+        var freeWord = free ? " مجانية" : "";
+        var freeEnglish = free ? " free" : "";
+        if (items.Length == 0) return new($"ما في {plural} متاحة حاليًا. جرّب قسم ثاني أو ارجع بعدين.", [], $"There are no open {english}s right now.");
+        if (found.Length == 0)
+        {
+            var rest = Picks(items.Take(3));
+            var subject = string.Join(" ", subjects);
+            return new(subject.Length > 0 ? $"ما لقيت {plural}{freeWord} عن «{subject}» حاليًا. هاي {plural} ثانية متاحة:" : $"ما في {plural}{freeWord} حاليًا. هاي المتاح:",
+                rest, $"I found no{freeEnglish} {english}s on that subject. Here is what is open:");
+        }
+        if (soon && found[0].Date is { } when) return new($"أقرب {(kinds.Length == 1 && kinds[0] == "event" ? "فعالية" : "موعد")}: «{found[0].Title}» يوم {when:dd/MM/yyyy}.",
+            Picks(found.Take(3)), $"The nearest is “{found[0].Title}” on {when:dd/MM/yyyy}.");
+        // One clear match gets its facts in the sentence itself.
+        if (found.Length == 1 && subjects.Length > 0)
+        {
+            var item = found[0];
+            var price = item.Kind switch
+            {
+                "job" => item.Price > 0 ? $"راتبها {item.Price:0.##} دولار بالشهر" : "الراتب مش محدد",
+                "project" => item.Price > 0 ? $"ميزانيته {item.Price:0.##} دولار" : "الميزانية مش محددة",
+                _ => item.Price > 0 ? $"السعر {item.Price:0.##} دولار" : "مجاني"
+            };
+            var priceEnglish = item.Price > 0 ? $"{item.Price:0.##} USD" : item.Kind is "job" or "project" ? "amount not set" : "free";
+            var seats = item.Seats is not { } left ? "" : left <= 0 ? "، والمقاعد اكتملت" : $"، وباقي {MurshidAccount.Count(left, "مقعد واحد", "مقعدين", "مقاعد", "مقعد")}";
+            var seatsEnglish = item.Seats is not { } open ? "" : open <= 0 ? ", fully booked" : $", {open} seat{(open == 1 ? "" : "s")} left";
+            return new($"«{item.Title}»: {price}{seats}.", Picks(found), $"“{item.Title}”: {priceEnglish}{seatsEnglish}.");
+        }
+        var about = subjects.Length > 0 ? " عن اللي طلبته" : " متاحة هلأ";
+        return new($"في {Many(found.Length)}{freeWord}{about}." + (found.Length > 6 ? " هاي أحدثها:" : ""), Picks(found.Take(6)),
+            $"There {(found.Length == 1 ? "is" : "are")} {Eng(found.Length)}{(free ? " that cost nothing" : "")}{(subjects.Length > 0 ? " on that subject" : " open now")}.");
+    }
+
+    // A full event or course is mentioned in the answer, but gets no card with a button to join.
+    private static Pick[] Picks(IEnumerable<Item> items) => items.Where(item => item.Seats is null or > 0).Select(item => new Pick(item.Kind, item.Id, item.Title, item.Cover, item.By,
+        item.Price, item.Date, [], false, PathFor(item))).ToArray();
+
+    // Whether a question really asks for advice on what to choose.
+    public static bool AsksForAdvice(string question) => Asks.IsMatch(question);
 
     public async Task<Result> FindAsync(string userId, string question, string[] kinds, CancellationToken stop)
     {
@@ -105,30 +220,30 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
     };
 
     // Published items the member can still join: open, not their own and not already joined.
-    private async Task<List<Item>> Available(string userId, string[] kinds, CancellationToken stop)
+    private async Task<List<Item>> Available(string userId, string[] kinds, CancellationToken stop, bool includeFull = false)
     {
         var today = OpportunityClock.Today;
         var items = new List<Item>();
         if (kinds.Contains("course"))
             items.AddRange(await db.Courses.AsNoTracking()
                 .Where(row => row.Status == "Published" && row.Title != null && !row.Enrollments.Any(entry => entry.UserId == userId) &&
-                    (!row.Capacity.HasValue || row.Enrollments.Count < row.Capacity.Value))
+                    (includeFull || !row.Capacity.HasValue || row.Enrollments.Count < row.Capacity.Value))
                 .OrderByDescending(row => row.CreatedAt).Take(200)
                 .Select(row => new Item("course", row.Id, row.Title!, row.Category, row.Skills, row.Description, row.ImageUrl,
-                    row.InstructorName, row.Price, null, row.CreatedAt)).ToListAsync(stop));
+                    row.InstructorName, row.Price, null, row.CreatedAt, row.Capacity == null ? null : row.Capacity - row.Enrollments.Count)).ToListAsync(stop));
         if (kinds.Contains("job"))
             items.AddRange(await db.Jobs.AsNoTracking()
                 .Where(row => row.Status == "Published" && row.Title != null && (row.Deadline == null || row.Deadline >= today) &&
                     !db.JobApplications.Any(entry => entry.JobId == row.Id && entry.UserId == userId))
                 .OrderByDescending(row => row.CreatedAt).Take(200)
-                .Select(row => new Item("job", row.Id, row.Title!, row.Category, row.Skills, row.Requirements + " " + row.Description,
+                .Select(row => new Item("job", row.Id, row.Title!, row.Category, row.Skills, row.Requirements + " " + row.Description + " " + (row.WorkMode == "remote" ? "remote عن بعد" : row.WorkMode == "hybrid" ? "hybrid هجين هجينه" : row.WorkMode == "onsite" ? "onsite حضوري حضوريه" : ""),
                     row.ImageUrl, row.Company.Name, row.Salary, row.Deadline, row.CreatedAt)).ToListAsync(stop));
         if (kinds.Contains("internship"))
             items.AddRange(await db.Internships.AsNoTracking()
                 .Where(row => row.Status == "Published" && row.Title != null && (row.Deadline == null || row.Deadline >= today) &&
                     !db.InternshipApplications.Any(entry => entry.InternshipId == row.Id && entry.UserId == userId))
                 .OrderByDescending(row => row.CreatedAt).Take(200)
-                .Select(row => new Item("internship", row.Id, row.Title!, row.Category, row.Skills, row.Requirements + " " + row.Description,
+                .Select(row => new Item("internship", row.Id, row.Title!, row.Category, row.Skills, row.Requirements + " " + row.Description + " " + (row.WorkMode == "remote" ? "remote عن بعد" : row.WorkMode == "hybrid" ? "hybrid هجين هجينه" : row.WorkMode == "onsite" ? "onsite حضوري حضوريه" : ""),
                     row.ImageUrl, row.Company.Name, row.Price ?? 0, row.Deadline, row.CreatedAt)).ToListAsync(stop));
         if (kinds.Contains("project"))
             items.AddRange(await db.Projects.AsNoTracking()
@@ -141,10 +256,11 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
         if (kinds.Contains("event"))
             items.AddRange(await db.Events.AsNoTracking()
                 .Where(row => row.Status == "Published" && row.Title != null && (row.StartsAt == null || row.StartsAt >= today) &&
+                    (includeFull || !row.Capacity.HasValue || row.Registrations.Count < row.Capacity.Value) &&
                     !db.EventRegistrations.Any(entry => entry.EventId == row.Id && entry.UserId == userId))
                 .OrderByDescending(row => row.CreatedAt).Take(200)
                 .Select(row => new Item("event", row.Id, row.Title!, row.Category, null, row.Description, row.ImageUrl,
-                    row.Location, row.Price, row.StartsAt, row.CreatedAt)).ToListAsync(stop));
+                    row.Location, row.Price, row.StartsAt, row.CreatedAt, row.Capacity == null ? null : row.Capacity - row.Registrations.Count)).ToListAsync(stop));
         return items;
     }
 }

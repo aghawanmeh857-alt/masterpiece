@@ -5,8 +5,24 @@
     applied: ['سبق أن قدّمت على هذه الفرصة.', 'You have already applied for this opportunity.'],
     closed: ['انتهى التقديم على هذه الفرصة.', 'Applications for this opportunity are closed.'],
     guest: ['سجّل الدخول لتقديم طلبك.', 'Sign in to apply.'],
-    role: ['التقديم متاح لحسابات الأفراد.', 'Applications are available to member accounts.']
+    role: ['التقديم متاح لحسابات الأفراد.', 'Applications are available to member accounts.'],
+    full: ['اكتملت مقاعد هذه الفعالية.', 'This event is fully booked.'],
+    ended: ['انتهى موعد الفعالية.', 'This event has ended.'],
+    bookGuest: ['سجّل الدخول لحجز مقعدك.', 'Sign in to book your seat.'],
+    bookRole: ['حجز المقاعد متاح لحسابات الأفراد.', 'Booking is available to member accounts.']
   };
+
+  // ?apply=1 turns the details page into a screen for the form alone, with the key facts beside it.
+  const address = new URL(location.href);
+  if (address.searchParams.get('apply') === '1') {
+    const event = document.body.dataset.kind === 'event';
+    document.body.classList.add('apply-screen');
+    address.searchParams.delete('apply');
+    const back = document.querySelector('#mainContent > .details-link');
+    back.href = address.href;
+    back.textContent = '→ العودة إلى التفاصيل';
+    document.querySelector('.opportunity-heading .eyebrow').textContent = event ? 'سعي / حجز مقعد' : 'سعي / تقديم طلب';
+  }
 
   function stateFor(record, kind) {
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Amman' }).format(new Date());
@@ -25,15 +41,16 @@
   }
 
   function gate(record, kind, panel, form, shortcut) {
-    const status = stateFor(record, kind);
+    const state = stateFor(record, kind);
+    const status = kind === 'event' ? state !== 'closed' && record.seatsLeft === 0 ? 'full' : { closed: 'ended', guest: 'bookGuest', role: 'bookRole' }[state] : state;
     const notice = panel.querySelector('.opportunity-gate');
     const login = panel.querySelector('.opportunity-login');
     if (status) {
       form.hidden = true;
       notice.hidden = false;
       notice.textContent = text(status);
-      login.hidden = status !== 'guest';
-      if (status === 'guest') login.addEventListener('click', () => app.requireLogin());
+      login.hidden = !['guest', 'bookGuest'].includes(status);
+      if (!login.hidden) login.addEventListener('click', () => app.requireLogin());
     }
     if (shortcut) shortcut.addEventListener('click', (event) => {
       event.preventDefault();
@@ -43,7 +60,7 @@
       panel.scrollIntoView({ block: 'start' });
     });
     if (!status) {
-      enhance(form);
+      if (kind !== 'event') enhance(form);
       prefill(form);
     }
     return !status;
@@ -110,7 +127,8 @@
   function summary(record, labels) {
     const header = document.getElementById('opportunityCompany');
     const publisher = record.company || record.publisherName;
-    if (publisher) header.append(document.createTextNode(publisher));
+    if (window.SaeiPublisher) header.append(window.SaeiPublisher.strip(record));
+    else if (publisher) header.append(document.createTextNode(publisher));
     for (const value of [record.location, record.itemType]) {
       if (!value) continue;
       const badge = document.createElement('span');

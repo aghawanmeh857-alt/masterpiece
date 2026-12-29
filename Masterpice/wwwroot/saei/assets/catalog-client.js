@@ -3,7 +3,7 @@
   const date = (value) => value?.slice(0, 10) || '';
   const split = (value, separator) => String(value || '').split(separator).map((entry) => entry.trim()).filter(Boolean);
   const categories = { التطوير: 'development', التصميم: 'design', التسويق: 'marketing', أخرى: 'career',
-    'برمجة وتطوير': 'development', 'تسويق رقمي': 'marketing' };
+    'برمجة وتطوير': 'development', Web: 'development', 'تسويق رقمي': 'marketing' };
   const levels = { مبتدئ: 'beginner', متوسط: 'intermediate', متقدم: 'advanced' };
 
   function link(value) {
@@ -43,7 +43,7 @@
       return {
         ...common, budget: item.budget || 0, rawCategory: item.category,
         weeks: item.durationDays ? Math.ceil(item.durationDays / 7) : 0,
-        ownerAvatar: item.ownerAvatar, publisherName: item.ownerName || 'صاحب المشروع', isOwner: item.isOwner, isFollowed: item.isFollowed === true,
+        ownerAvatar: item.ownerAvatar, ownerId: item.ownerId || null, publisherName: item.ownerName || 'صاحب المشروع', isOwner: item.isOwner, isFollowed: item.isFollowed === true,
         type: item.projectType || 'fixed', icon: 'code', color: 'orange'
       };
     }
@@ -51,13 +51,13 @@
       return {
         ...common, isFull: item.isFull === true, instructor: item.instructor || '', syllabus: item.syllabus || [], price: item.price || 0,
         hours: Math.round((item.durationMinutes || 0) / 6) / 10, sessions: item.syllabus?.length || 0,
-        level: levels[item.level] || item.level || 'beginner', format: 'path'
+        level: levels[item.level] || item.level || '', format: 'path'
       };
     }
     return {
       ...common, itemType: '', location: '', extra: item.price > 0 ? 'paid' : 'free',
       publishedAt: item.createdAt, deadline: date(item.startsAt), eventTime: item.startsAt?.replace('T', ' ').slice(0, 16) || '',
-      venue: item.venue || '', reward: item.price || 0, offer: item.price > 0 ? money(item.price) : 'مجاني'
+      seatsLeft: item.seatsLeft ?? null, venue: item.venue || '', reward: item.price || 0, offer: item.price > 0 ? money(item.price) : 'مجاني'
     };
   }
 

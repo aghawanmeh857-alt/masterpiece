@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="../../assets/shared-navbar.css?v=account-dropdown-10" />
     <link rel="stylesheet" href="../../assets/saei-polish.css?v=controls2" />
     <link rel="stylesheet" href="../../assets/saei-design.css?v=final7" />
+    <link rel="stylesheet" href="../../assets/opportunity-application.css?v=5" />
   </head>
   <body data-section="events" data-kind="event">
     <a class="skip-content" href="#mainContent">انتقل إلى المحتوى</a>
@@ -41,12 +42,52 @@
         <h1>لم نعثر على هذا العنصر.</h1><p>استخدم الرابط بالأعلى لاختيار عنصر من القائمة.</p>
       </section>
       <div id="detailContent">
-        <div class="account-heading">
+        <div class="account-heading opportunity-heading">
           <div
             ><p class="eyebrow mb-3">سعي / تفاصيل الفعالية</p
-            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="detailDescription"></p
+            ><h1 id="detailTitle">جارٍ تحميل التفاصيل…</h1><p id="opportunityCompany" class="opportunity-company"></p
           ></div>
+          <div><button id="bookSeat" class="btn btn-orange" type="button">احجز مقعدك ↓</button></div>
         </div>
+        <div class="opportunity-layout">
+          <section class="account-panel" id="eventBooking" tabindex="-1" aria-labelledby="previewFormTitle">
+            <h2 id="previewFormTitle">حجز مقعد</h2>
+            <p class="opportunity-gate" role="status" hidden></p>
+            <button type="button" class="btn btn-orange opportunity-login" hidden>تسجيل الدخول</button>
+            <form autocomplete="off" id="previewForm" novalidate>
+              <div class="field"
+                ><label for="previewName">الاسم الكامل</label
+                ><input
+                  id="previewName"
+                  class="form-control"
+                  dir="auto"
+                  autocomplete="name"
+                  minlength="2"
+                  maxlength="80"
+                  required
+              /></div>
+              <div class="field"
+                ><label for="previewEmail">البريد الإلكتروني</label
+                ><input
+                  id="previewEmail"
+                  class="form-control"
+                  type="email"
+                  autocomplete="email"
+                  maxlength="200"
+                  required
+                  dir="ltr"
+              /></div>
+              <button class="btn btn-orange w-100" type="submit">تأكيد الحجز ←</button>
+            </form>
+            <div id="previewSuccess" role="status" tabindex="-1" hidden>
+              <h3 class="fs-5">تم حجز مقعدك</h3
+              ><p class="demo-note"
+                >تجد تفاصيل الفعالية في لوحة المتابعة.</p
+              ><a class="btn btn-orange" href="../../Account/Dashboard/dashboard.html?tab=event">لوحة المتابعة ←</a>
+            </div>
+          </section>
+          <div class="opportunity-sidebar">
+            <section class="account-panel opportunity-description"><h2>وصف الفعالية</h2><p id="detailDescription"></p></section>
         <div class="detail-grid">
           <div class="account-stack">
             <section class="account-panel"
@@ -109,56 +150,13 @@
               </form>
             </section>
           </div>
-          <aside class="account-stack" aria-label="التفاصيل والتسجيل">
+          <aside class="account-stack" aria-label="تفاصيل الفعالية">
             <section class="account-panel"
               ><h2>نظرة سريعة.</h2><dl id="detailFacts" class="detail-facts"></dl
             ></section>
-            <section class="account-panel">
-              <h2 id="previewFormTitle">التسجيل في الفعالية</h2>
-              <form autocomplete="off" id="previewForm" novalidate>
-                <div class="field"
-                  ><label for="previewName">اسمك</label
-                  ><input
-                    id="previewName"
-                    class="form-control"
-                    dir="auto"
-                    autocomplete="name"
-                    minlength="2"
-                    maxlength="80"
-                    required
-                /></div>
-                <div class="field"
-                  ><label for="previewEmail">البريد الإلكتروني</label
-                  ><input
-                    id="previewEmail"
-                    class="form-control"
-                    type="email"
-                    autocomplete="email"
-                    maxlength="200"
-                    required
-                    dir="ltr"
-                /></div>
-                <div id="messageField" class="field"
-                  ><label for="previewMessage">خطة عملك</label
-                  ><textarea
-                    id="previewMessage"
-                    class="form-control"
-                    dir="auto"
-                    rows="3"
-                    maxlength="1000"
-                    required
-                  ></textarea>
-                </div>
-                <button class="btn btn-orange w-100" type="submit">تأكيد التسجيل ←</button>
-              </form>
-              <div id="previewSuccess" role="status" tabindex="-1" hidden>
-                <h3 class="fs-5">تم التسجيل</h3
-                ><p class="demo-note"
-                  >تجد تفاصيل الفعالية في لوحة المتابعة.</p
-                ><a class="btn btn-orange" href="../../Account/Dashboard/dashboard.html?tab=event">لوحة المتابعة ←</a>
-              </div>
-            </section>
           </aside>
+        </div>
+          </div>
         </div>
       </div>
     </main>
@@ -171,6 +169,7 @@
 
     <script src="../../assets/theme.js"></script>
     <script src="../../assets/payment.js?v=paypal4"></script>
-    <script src="event.js"></script>
+    <script src="../../assets/opportunity-application.js?v=4"></script>
+    <script src="event.js?v=booking"></script>
   </body>
 </html>

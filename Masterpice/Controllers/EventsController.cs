@@ -61,6 +61,8 @@ public class EventsController : Controller
         ModelState.Remove(nameof(Event.CartItems));
         ModelState.Remove(nameof(Event.Favorites));
         ModelState.Remove(nameof(Event.Activities));
+        if (eventRecord.Capacity is null or < 1)
+            ModelState.AddModelError(nameof(Event.Capacity), "حدّد عدد المقاعد، مقعد واحد على الأقل.");
 
         if (ModelState.IsValid)
         {
@@ -133,6 +135,8 @@ public class EventsController : Controller
         ModelState.Remove(nameof(Event.CartItems));
         ModelState.Remove(nameof(Event.Favorites));
         ModelState.Remove(nameof(Event.Activities));
+        if (eventRecord.Capacity is null or < 1)
+            ModelState.AddModelError(nameof(Event.Capacity), "حدّد عدد المقاعد، مقعد واحد على الأقل.");
 
         if (ModelState.IsValid)
         {

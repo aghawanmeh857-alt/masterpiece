@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json?v=final-16', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-20', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 
@@ -260,7 +260,7 @@
       "اسأل عن سعي…": "Ask about Saei…",
       "سؤالك": "Your question",
       "إرسال": "Send",
-      "متابعة": "Continue",
+      "متابعة": "Follow",
       "تمّ تسجيل الدخول بنجاح": "Signed in successfully",
       "لغة الواجهة": "Interface language"
     }));
@@ -282,6 +282,10 @@
       if (maxLength) return 'Maximum length: ' + maxLength[1] + ' characters.';
       const fileSize = /^(.+) · ([\d.]+) ميغابايت$/.exec(text);
       if (fileSize) return fileSize[1] + ' · ' + fileSize[2] + ' MB';
+      const counted = /^(.+) \((\d+)\)$/.exec(text);
+      if (counted && translations.has(counted[1])) return translations.get(counted[1]) + ' (' + counted[2] + ')';
+      const seat = /^احجز مقعدك · ([\d,.]+) دولار$/.exec(text);
+      if (seat) return 'Book your seat · $' + seat[1];
       const fee = /^التقديم والدفع · ([\d,.]+) دولار$/.exec(text);
       if (fee) return 'Apply and pay · $' + fee[1];
       const applied = /^تم التقديم · (.+)$/.exec(text);
@@ -311,7 +315,7 @@
         [/^(\d+) من (\d+) دروس$/, m => m[1] + ' of ' + m[2] + ' lessons'],
         [/^(\d+) من (\d+) مختارة$/, m => m[1] + ' of ' + m[2] + ' selected'],
         [/^الدرس (\d+) \/ (\d+)$/, m => 'Lesson ' + m[1] + ' / ' + m[2]],
-        [/^([\d.]+) ساعة(?: في المسار)? · (\d+) دروس تفاعلية · (.+)$/, m => m[1] + ' hours · ' + m[2] + ' interactive lessons · ' + (translations.get(m[3]) || m[3])],
+        [/^(?:([\d.]+) ساعة(?: في المسار)? · )?(\d+) دروس تفاعلية(?: · (.+))?$/, m => (m[1] ? m[1] + ' hours · ' : '') + m[2] + ' interactive lessons' + (m[3] ? ' · ' + (translations.get(m[3]) || m[3]) : '')],
         [/^(وظيفة|تدريب) · (.+)$/, m => ({وظيفة:'Job',تدريب:'Internship'})[m[1]] + ' · ' + m[2].split(' · ').map(part => translations.get(part) || part).join(' · ')],
         [/^صفحة (\d+) من (\d+)$/, m => 'Page ' + m[1] + ' of ' + m[2]],
         [/^([\d.,]+) دولار · (?:(\d+) أسابيع|(أسبوع واحد)|أسبوعان) · (بسعر ثابت|مشروع مستمر)$/, m => '$' + m[1] + ' · ' + (m[2] ? m[2] + ' weeks' : m[3] ? '1 week' : '2 weeks') + ' · ' + (m[4] === 'بسعر ثابت' ? 'Fixed price' : 'Ongoing project')],
@@ -344,11 +348,13 @@
       if (count) return count[1] + ' ' + ({دورات:'courses', وظائف:'jobs', مشاريع:'projects', فعاليات:'events', فرص:'opportunities'})[count[2]];
       const price = /^([\d,.]+)\s*دولار$/.exec(text);
       if (price) return '$' + price[1];
+      const seatsLeft = /^باقي (\d+) (?:مقاعد|مقعد)$/.exec(text);
+      if (seatsLeft) return seatsLeft[1] + " seats left";
       const posted = /^نُشر في\s+(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)$/.exec(text);
       if (posted) return 'Published ' + posted[1];
-      const duration = /^(\d+(?:\.\d+)?)\s*(أيام|أسبوع|أسابيع|أشهر|ساعة|ساعات|دقيقة|دقائق|دروس)$/.exec(text);
+      const duration = /^(\d+(?:\.\d+)?)\s*(أيام|أسبوع|أسابيع|أسبوعًا|أشهر|ساعة|ساعات|دقيقة|دقائق|دروس)$/.exec(text);
       if (duration) {
-        const units = { أسبوع: 'week', أيام: 'day', أسابيع: 'week', أشهر: 'month', ساعة: 'hour', ساعات: 'hour', دقيقة: 'minute', دقائق: 'minute', دروس: 'lesson' };
+        const units = { أسبوع: 'week', أيام: 'day', أسابيع: 'week', 'أسبوعًا': 'week', أشهر: 'month', ساعة: 'hour', ساعات: 'hour', دقيقة: 'minute', دقائق: 'minute', دروس: 'lesson' };
         return duration[1] + ' ' + units[duration[2]] + (duration[1] === '1' ? '' : 's');
       }
       return null;

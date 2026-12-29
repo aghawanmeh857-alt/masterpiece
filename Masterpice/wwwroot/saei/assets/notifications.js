@@ -158,7 +158,7 @@
   }
 
   function mountGuide(user) {
-    const guide = import(new URL('assets/murshid-guide.js?v=1', site).href).then(module => module.mountGuide(user, { site, appRoot }));
+    const guide = import(new URL('assets/murshid-guide.js?v=2', site).href).then(module => module.mountGuide(user, { site, appRoot }));
     guide.catch(() => {});
     window.openSaeiGuide = () => guide.then(open => open()).catch(() => location.reload());
     const launcher = el('button', 'مرشد', 'saei-quiet-button saei-guide-trigger');

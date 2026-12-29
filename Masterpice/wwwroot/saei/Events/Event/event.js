@@ -82,6 +82,7 @@ const pageData = {
   } else {
     document.title = record.title + ' — SAEI';
     get('detailTitle').textContent = record.title;
+    window.SaeiOpportunityApplication.summary(record, detailLabels);
     get('detailDescription').textContent = record.description;
     window.OfoqPublishing.appendCover(get('detailDescription'), record);
     if (record.company || record.publisherName) get('detailDescription').insertAdjacentHTML(
@@ -149,8 +150,6 @@ const pageData = {
           read + ' من أصل ' + record.syllabus.length + ' وحدات مقروءة';
       });
       get('previewFormTitle').textContent = 'معاينة التسجيل بالمسار';
-      get('messageField').hidden = true;
-      get('previewMessage').required = false;
     } else {
       addFact('الجهة', record.company);
       addFact('الموقع', record.location);
@@ -167,10 +166,9 @@ const pageData = {
       if (kind === 'event') {
         addFact('الوقت', record.eventTime?.slice(11));
         addFact('المكان', record.venue);
+        addFact('المقاعد المتبقية', record.seatsLeft);
         get('tasksTitle').textContent = 'برنامج الفعالية';
-        get('previewFormTitle').textContent = 'التسجيل في الفعالية';
-        get('messageField').hidden = true;
-        get('previewMessage').required = false;
+        get('previewFormTitle').textContent = 'حجز مقعد';
       }
     }
   }
@@ -190,16 +188,22 @@ const pageData = {
 
   async function showFreeTicket() {
     get('previewForm').hidden = true;
+    get('bookSeat').hidden = true;
     get('previewSuccess').hidden = false;
     try {
       const ticket = await OfoqPayment.access('events', record.id);
       if (ticket.granted) showEventLinks(ticket);
     } catch {
-      get('previewSuccess').querySelector('p').textContent = 'تم التسجيل. حدّث الصفحة لتحميل تفاصيل اللقاء.';
+      get('previewSuccess').querySelector('p').textContent = 'تم حجز مقعدك. حدّث الصفحة لتحميل تفاصيل اللقاء.';
     }
   }
 
-  // Paid items open the shared payment-method popup; free registration stays available.
+  if (!record) return;
+  const saved = window.OfoqFrontend.registrations.some(row => String(row.id) === String(record.id));
+  if (saved) get('bookSeat').hidden = true;
+  else if (!window.SaeiOpportunityApplication.gate(record, 'event', get('eventBooking'), get('previewForm'), get('bookSeat'))) return;
+
+  // Paid events pay on this screen; the seat is booked once the payment is confirmed.
   if (record && kind === 'event' && record.reward > 0) {
     const form = get('previewForm');
     form.hidden = true;
@@ -230,11 +234,6 @@ const pageData = {
     addEventListener('saei:checkout-confirmed', refreshTicket);
   }
 
-  if (window.OfoqFrontend.user.signedIn && window.OfoqFrontend.user.role === 'member') {
-    get('previewName').value = window.OfoqFrontend.profile.name || '';
-    get('previewEmail').value = window.OfoqFrontend.profile.email || '';
-  }
-  const saved = window.OfoqFrontend.registrations.some(row => String(row.id) === String(record?.id));
   if (saved && !record.reward) showFreeTicket();
   get('previewForm').addEventListener('input', (event) => event.target.setCustomValidity(''));
   get('previewForm').addEventListener('submit', async (event) => {

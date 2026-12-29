@@ -399,6 +399,8 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
             }
             case "event":
             {
+                await using var seats = await context.Database.BeginTransactionAsync(cancellation);
+                if (!await EventSeats.Lock(context, id, cancellation)) return StatusCode(503);
                 var item = await context.Events.Where(x => x.Id == id && x.Status == "Published").Select(x => new { x.Price }).SingleOrDefaultAsync(cancellation);
                 if (item == null) return NotFound();
                 int? orderItem = null;
@@ -408,9 +410,13 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
                     if (!orderItem.HasValue) return Forbid();
                 }
                 if (await context.EventRegistrations.AnyAsync(x => x.EventId == id && x.UserId == user, cancellation)) return NoContent();
+                if (!orderItem.HasValue && await EventSeats.IsFull(context, id, user, cancellation))
+                    return Conflict(new { error = EventSeats.Full });
                 context.EventRegistrations.Add(new EventRegistration { EventId = id, UserId = user, OrderItemId = orderItem,
                     Status = "Registered", RegisteredAt = now });
-                break;
+                await context.SaveChangesAsync(cancellation);
+                await seats.CommitAsync(cancellation);
+                return NoContent();
             }
             case "course":
             {

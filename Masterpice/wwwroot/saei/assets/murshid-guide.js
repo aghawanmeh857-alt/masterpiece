@@ -70,7 +70,7 @@ function suggestion(pick) {
 export function mountGuide(user, { appRoot }) {
   const style = el('link');
   style.rel = 'stylesheet';
-  style.href = new URL('murshid-guide.css?v=1', import.meta.url).href;
+  style.href = new URL('murshid-guide.css?v=2', import.meta.url).href;
   document.head.append(style);
 
   const panel = el('dialog', 'saei-account-dialog saei-guide');
@@ -105,7 +105,10 @@ export function mountGuide(user, { appRoot }) {
   listen.innerHTML = icon(icons.sound);
   listen.append(el('span', '', 'اسمع الرد'));
   const picks = el('div', 'guide-picks');
-  log.append(asked, answer, listen, picks);
+  const lines = el('ul', 'guide-lines');
+  const open = el('a', 'guide-open', 'افتح الصفحة');
+  open.hidden = lines.hidden = true;
+  log.append(asked, answer, lines, open, listen, picks);
 
   const status = el('p', 'guide-status');
   status.setAttribute('role', 'status');
@@ -240,6 +243,7 @@ export function mountGuide(user, { appRoot }) {
   });
 
   let turn = 0;
+  let previous = '';
   form.onsubmit = async event => {
     event.preventDefault();
     const question = field.value.trim();
@@ -247,7 +251,7 @@ export function mountGuide(user, { appRoot }) {
     const current = ++turn;
     stopReading();
     stopListening();
-    send.disabled = mic.disabled = listen.hidden = true;
+    send.disabled = mic.disabled = listen.hidden = open.hidden = lines.hidden = true;
     status.textContent = '';
     asked.textContent = question;
     asked.hidden = false;
@@ -258,7 +262,7 @@ export function mountGuide(user, { appRoot }) {
       const response = await fetch(new URL('Assistant/Guide', appRoot), {
         method: 'POST', redirect: 'error',
         headers: { 'Content-Type': 'application/json', RequestVerificationToken: user.requestToken },
-        body: JSON.stringify({ text: question })
+        body: JSON.stringify({ text: question, previous, language: document.documentElement.lang })
       });
       if (!response.ok) throw Error();
       const data = await response.json();
@@ -267,6 +271,18 @@ export function mountGuide(user, { appRoot }) {
       field.value = '';
       answer.textContent = data.answer;
       picks.append(...(data.picks || []).map(suggestion));
+      lines.replaceChildren(...(data.lines || []).map(row => {
+        const item = el('li');
+        const title = el('bdi', '', row.title);
+        title.dataset.userContent = '';
+        item.append(title, el('span', '', row.note));
+        return item;
+      }));
+      lines.hidden = !lines.children.length;
+      open.hidden = !data.link;
+      if (data.link) open.href = data.link;
+      // A follow-up such as "how do I apply for it" needs the last question that named a subject.
+      if (/دور|كورس|وظ|شغل|تدريب|مشروع|مشاريع|فعالي|ورش|course|job|intern|training|project|event/i.test(question)) previous = question;
       log.scrollTop = 0;
       listen.hidden = false;
       listen.onclick = () => {

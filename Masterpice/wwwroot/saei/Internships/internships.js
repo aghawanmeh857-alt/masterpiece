@@ -181,41 +181,6 @@ const pageData = {
       renderItems();
     }
 
-    // 2) التفاصيل ومعاينة النموذج. لا تُرسل أي بيانات.
-    function resetPreview() {
-      get('previewForm').reset();
-      get('previewArea').hidden = false;
-      get('previewSuccess').hidden = true;
-    }
-
-    let selectedItem = null;
-    function openDetails(item) {
-      if (Number(item.applicationFee || 0) > 0) {
-        window.OfoqPayment.open({
-          title: item.title,
-          kind: 'رسوم التدريب',
-          items: [{ kind: 'internships', id: item.id }]
-        });
-        return;
-      }
-      selectedItem = item;
-      resetPreview();
-      get('detailTitle').textContent = item.title;
-      get('detailDescription').textContent = item.description;
-      const summary = [item.company, labels[item.location], labels[item.itemType], item.offer];
-      if (pageData.section === 'events')
-        summary.push(dateLabel(item.deadline), item.eventTime, item.venue);
-      else summary.push('آخر موعد للتقديم: ' + dateLabel(item.deadline));
-      get('detailSummary').textContent = summary.join(' · ');
-      get('detailTasks').innerHTML = item.details
-        .map((text) => '<li>' + safeText(text) + '</li>')
-        .join('');
-      get('detailRequirements').innerHTML = item.requirements
-        .map((text) => '<li>' + safeText(text) + '</li>')
-        .join('');
-      bootstrap.Modal.getOrCreateInstance(get('detailModal')).show();
-    }
-
     get('itemList').addEventListener('click', (event) => {
       const cartButton = event.target.closest('button[data-cart-id]');
       if (cartButton) {
@@ -259,7 +224,7 @@ const pageData = {
       const button = event.target.closest('button');
       if (!button) return;
       const id = button.closest('.listing-card').dataset.item;
-      openDetails(pageData.items.find((item) => item.id === id));
+      location.assign('Internship/internship.html?apply=1&id=' + encodeURIComponent(id));
     });
 
     get('filterForm').addEventListener('change', renderItems);
@@ -311,25 +276,6 @@ const pageData = {
         renderItems();
       }
     });
-
-    get('previewForm').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (!get('previewForm').reportValidity()) return;
-      if (!selectedItem || Number(selectedItem.applicationFee || 0) > 0) return;
-      if (!await window.OfoqFrontend.apply(
-        'internship',
-        selectedItem.id,
-        selectedItem.title,
-        new URL('Internship/internship.html?id=' + selectedItem.id, location.href).href,
-        window.OfoqFrontend.applicationDetails?.(event.currentTarget) || {}
-      )) return;
-      get('previewSuccess').textContent = 'أُضيف طلبك إلى لوحة المتابعة. الحالة: قيد المراجعة.';
-      get('previewArea').hidden = true;
-      get('previewSuccess').hidden = false;
-      get('previewSuccess').setAttribute('tabindex', '-1');
-      get('previewSuccess').focus();
-    });
-    get('detailModal').addEventListener('hidden.bs.modal', resetPreview);
 
     get('year').textContent = new Date().getFullYear();
     renderItems();

@@ -70,7 +70,8 @@
             </div>
             <div class="mb-3">
                 <label asp-for="Capacity" class="form-label">عدد المقاعد</label>
-                <input asp-for="Capacity" class="form-control" />
+                <input asp-for="Capacity" class="form-control" type="number" min="1" step="1" required />
+                <small class="form-text">يُغلق الحجز تلقائيًا عند اكتمال المقاعد.</small>
                 <span asp-validation-for="Capacity" class="text-danger"></span>
             </div>
             <button type="submit" class="btn btn-primary">نشر الفعالية</button>

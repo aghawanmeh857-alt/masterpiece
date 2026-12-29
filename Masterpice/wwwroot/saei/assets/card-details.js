@@ -3,11 +3,25 @@ const dialog = document.createElement('dialog');
 dialog.className = 'card-details-dialog';
 dialog.setAttribute('aria-labelledby', 'cardPopupTitle');
 dialog.innerHTML =
-  '<div class="card-popup-toolbar"><span>سعي / التفاصيل</span><button type="button" class="card-popup-close" aria-label="إغلاق التفاصيل">×</button></div><div class="card-popup-content"></div><div class="card-popup-actions"><button type="button" class="card-popup-pdf">تنزيل التفاصيل PDF ↓</button><button type="button" class="card-popup-primary"></button></div><p class="card-popup-status" role="status"></p>';
+  '<div class="card-popup-toolbar"><span>سعي / التفاصيل</span><button type="button" class="card-popup-close" aria-label="إغلاق التفاصيل">×</button></div><div class="card-popup-content"></div><div class="card-popup-actions"><button type="button" class="card-popup-pdf">تنزيل التفاصيل PDF ↓</button><button type="button" class="card-popup-primary"></button><button type="button" class="card-popup-view" hidden>عرض الفعالية</button></div><p class="card-popup-status" role="status"></p>';
 document.body.append(dialog);
 const content = dialog.querySelector('.card-popup-content'),
   pdf = dialog.querySelector('.card-popup-pdf'),
-  action = dialog.querySelector('.card-popup-primary');
+  action = dialog.querySelector('.card-popup-primary'),
+  view = dialog.querySelector('.card-popup-view');
+// Applying and booking open their own screen instead of a popup.
+const screens = {
+  freelance: 'Project/project.html',
+  jobs: 'Job/job.html',
+  internships: 'Internship/internship.html',
+  events: 'Event/event.html'
+};
+function screenFor(id, apply) {
+  const url = new URL(screens[document.body.dataset.section], location.href);
+  if (apply) url.searchParams.set('apply', '1');
+  url.searchParams.set('id', id);
+  return url.href;
+}
 let source = null,
   activeTitle = '',
   activeSections = [];
@@ -66,7 +80,7 @@ function sectionsFor(card, data) {
       if (values.length) sections.push({ heading, items: values });
     };
   add('نبذة', [data.description]);
-  add('الجهة الناشرة', [data.publisherName || data.owner || data.company || data.instructor]);
+  if (!window.SaeiPublisher) add('الجهة الناشرة', [data.publisherName || data.owner || data.company || data.instructor]);
   const metadata = [];
   const course = card.matches('.course-card'),
     project = card.matches('.project-card');
@@ -98,14 +112,16 @@ function sectionsFor(card, data) {
           : document.body.dataset.section === 'events' && key === 'extra'
             ? 'رسوم الحضور'
             : label;
-      metadata.push(`${fieldLabel}: ${labels[data[key]] || data[key]}`);
+      const paidEvent = document.body.dataset.section === 'events' && data[key] === 'paid';
+      metadata.push(`${fieldLabel}: ${paidEvent ? 'مدفوع' : labels[data[key]] || data[key]}`);
     }
   }
   if (data.budget !== undefined) metadata.push(`الميزانية: ${data.budget} دولار`);
-  if (data.weeks) metadata.push(`مدة التنفيذ: ${data.weeks} أسبوع`);
+  if (data.weeks) metadata.push('مدة التنفيذ: ' + (data.weeks === 1 ? 'أسبوع واحد' : data.weeks === 2 ? 'أسبوعان' : data.weeks + (data.weeks > 10 ? ' أسبوعًا' : ' أسابيع')));
   if (data.price !== undefined)
     metadata.push(`السعر: ${data.price ? data.price + ' دولار' : 'مجاني'}`);
   if (data.hours) metadata.push(`المدة: ${data.hours} ساعة`);
+  if (data.seatsLeft != null) metadata.push(`المقاعد المتبقية: ${data.seatsLeft}`);
   if (data.sessions) metadata.push(`عدد الجلسات: ${data.sessions}`);
   add('المعلومات الأساسية', metadata);
   for (const [key, label] of [
@@ -161,6 +177,7 @@ function open(card) {
   title.id = 'cardPopupTitle';
   title.dataset.userContent = '';
   content.append(title);
+  if (window.SaeiPublisher) content.append(window.SaeiPublisher.strip(data));
   for (const section of activeSections) {
     const block = node('section');
     block.append(node('h3', section.heading));
@@ -196,6 +213,21 @@ function open(card) {
   action.disabled = primary?.disabled || false;
   if (document.body.dataset.section === 'internships' && Number(data.applicationFee || 0) > 0)
     action.textContent = 'التقديم والدفع · ' + data.applicationFee + ' دولار';
+  view.hidden = document.body.dataset.section !== 'events';
+  if (!view.hidden) {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Amman' }).format(new Date());
+    const booked = window.OfoqFrontend.registrations?.some((row) => String(row.id) === String(data.id));
+    const ended = data.deadline && data.deadline.slice(0, 10) < today;
+    const full = data.seatsLeft === 0;
+    action.disabled = Boolean(booked || ended || full);
+    action.textContent = booked
+      ? 'مقعدك محجوز'
+      : ended
+        ? 'انتهى موعد الفعالية'
+        : full
+          ? 'اكتملت المقاعد'
+          : 'احجز مقعدك' + (data.reward > 0 ? ' · ' + data.reward + ' دولار' : '');
+  }
   const applicationKind = { internships: 'internship', jobs: 'job', freelance: 'project' }[
     document.body.dataset.section
   ];
@@ -265,7 +297,7 @@ function factsFor(data) {
   switch (document.body.dataset.section) {
     case 'events': return [byUser(eventDay(data)), byUser(data.venue)];
     case 'academy': return [byUser(data.instructor), text('level'), data.hours ? data.hours + ' ساعة' : ''];
-    case 'freelance': return [byUser(data.publisherName || data.owner), weeks];
+    case 'freelance': return [weeks];
     default: return [byUser(data.company || data.publisherName), text('location'), text('itemType')];
   }
 }
@@ -512,7 +544,7 @@ document.addEventListener(
     if (!card || passthrough.has(card)) return;
     if (
       event.target.closest(
-        '.project-favorite-button,.learn-wish,.save-internship,.shared-card-favorite,.shared-card-cart'
+        '.project-favorite-button,.learn-wish,.save-internship,.shared-card-favorite,.shared-card-cart,.publisher-strip'
       )
     )
       return;
@@ -530,22 +562,15 @@ action.addEventListener('click', () => {
       '.project-offer>.btn,.listing-offer>.btn,.course-actions>.learn-primary'
     );
   if (!card || !primary) return;
+  if (screens[document.body.dataset.section]) {
+    const href = screenFor(dataFor(card).id, true);
+    if (!window.OfoqFrontend.requireLogin(href)) return;
+    dialog.close();
+    location.assign(href);
+    return;
+  }
   const details = card.querySelector('a.details-link');
   if (!window.OfoqFrontend.requireLogin(details?.href || location.href)) return;
-
-  if (document.body.dataset.section === 'internships') {
-    const data = dataFor(card);
-    const fee = Number(data.applicationFee || 0);
-    if (fee > 0) {
-      dialog.close();
-      window.OfoqPayment.open({
-        title: data.title,
-        kind: 'رسوم التدريب',
-        items: [{ kind: 'internships', id: data.id }]
-      });
-      return;
-    }
-  }
   dialog.close();
   passthrough.add(card);
   try {
@@ -553,6 +578,9 @@ action.addEventListener('click', () => {
   } finally {
     passthrough.delete(card);
   }
+});
+view.addEventListener('click', () => {
+  if (source) location.assign(screenFor(dataFor(source).id));
 });
 dialog.querySelector('.card-popup-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => {

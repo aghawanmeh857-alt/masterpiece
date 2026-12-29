@@ -64,6 +64,11 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       if (!response.ok) throw new Error('تعذّر تحميل طلبات المشروع. حدّث الصفحة وحاول مجددًا.');
       return response.json();
     }
+    const requestRanking = body => fetch(applicantsUrl.href + '/rank', {
+      method: 'POST', redirect: 'error',
+      headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
+      body: JSON.stringify(body)
+    });
     async function loadApplicants() {
       try {
         applicants = await fetchApplicants();
@@ -72,6 +77,8 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
         rankingButton.disabled = applicants.length === 0;
         if (applicants.length) rankingCount.value = Math.min(Number(rankingCount.value), applicants.length);
         render();
+        // The resumes are read ahead, so the comparison is ready when it is asked for.
+        if (applicants.length) requestRanking({ count: 1, prepare: true }).catch(() => {});
       } catch {
         notice('تعذّر تحميل طلبات المشروع. حدّث الصفحة وحاول مجددًا.');
       }
@@ -281,11 +288,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       rankingForm.setAttribute('aria-busy', 'true');
       rankingStatus.textContent = 'جاري قراءة السير ومقارنتها بمتطلبات المشروع…';
       try {
-        const response = await fetch(applicantsUrl.href + '/rank', {
-          method: 'POST', redirect: 'error',
-          headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
-          body: JSON.stringify({ count })
-        });
+        const response = await requestRanking({ count });
         const data = await response.json().catch(() => null);
         if (!response.ok || !data) throw new Error(data?.error || window.SaeiRefusal(response.status) || 'تعذّر تحليل السير. حاول مجددًا.');
         await showRanking(data, count);

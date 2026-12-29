@@ -1,16 +1,50 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Masterpice.Controllers;
 
-public sealed record RankingInput(int Count);
+// Prepare reads the resumes ahead of time, so the comparison is ready when it is asked for.
+public sealed record RankingInput(int Count, bool Prepare = false);
 
 // The same comparison and answers for projects, jobs and training. Each controller checks who owns the post first.
 public abstract class ApplicantRankingBase(ProjectApplicantRanking ranking, ILogger logger) : Controller
 {
+    private static readonly ConcurrentDictionary<(string Kind, int Id), bool> Preparing = new();
+
+    // Continues after the answer, so it uses its own scope. A failure here is reported when the comparison is asked for.
+    private void Prepare(ProjectApplicantRanking.ProjectBrief post, List<ProjectApplicantRanking.Resume> applicants)
+    {
+        var key = (GetType().Name + Request.Query["kind"], post.Id);
+        if (applicants.All(row => row.Url == null) || !Preparing.TryAdd(key, true)) return;
+        var services = HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>();
+        var stopping = HttpContext.RequestServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = services.CreateScope();
+                await scope.ServiceProvider.GetRequiredService<ProjectApplicantRanking>().AnalyzeAsync(post, applicants, stopping);
+            }
+            catch (Exception error)
+            {
+                logger.LogInformation("Resumes were not prepared for post {PostId}: {ErrorType}.", post.Id, error.GetType().Name);
+            }
+            finally
+            {
+                Preparing.TryRemove(key, out _);
+            }
+        });
+    }
+
     protected async Task<IActionResult> RankAsync(ProjectApplicantRanking.ProjectBrief post,
         List<ProjectApplicantRanking.Resume> applicants, RankingInput? input, string place, CancellationToken cancellation)
     {
+        if (input is { Prepare: true })
+        {
+            Prepare(post, applicants);
+            return Accepted();
+        }
         if (input == null || input.Count < 1 || input.Count > applicants.Count)
             return BadRequest(new { error = $"اختر عددًا من 1 إلى {applicants.Count} حسب عدد طلبات {place}." });
 

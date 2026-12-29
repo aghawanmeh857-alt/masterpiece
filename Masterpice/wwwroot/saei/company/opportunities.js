@@ -241,6 +241,7 @@
 
   // The comparison stays on the page while the list is refreshed, one for jobs and one for training.
   const comparisons = { job: {}, internship: {} };
+  const prepared = new Set();
   function rankingPanel(rows, state, openRequest) {
     const kind = applicantKind;
     const saved = comparisons[kind];
@@ -261,6 +262,14 @@
       count.value = Math.min(saved.count || 5, count.max);
     };
     limit();
+    // The comparison starts before it is asked for, once for each list of applicants.
+    const prepare = () => {
+      const key = kind + '-' + select.value + '-' + posts.get(select.value)?.count;
+      if (!select.value || prepared.has(key)) return;
+      prepared.add(key);
+      app.rankCompanyApplicants(kind, select.value, 1, true).catch(() => prepared.delete(key));
+    };
+    prepare();
     const field = (label, control) => {
       const wrap = node('label', label);
       wrap.append(control);
@@ -308,6 +317,7 @@
     results.hidden = !results.children.length;
     select.onchange = () => {
       limit();
+      prepare();
       saved.post = select.value;
       saved.result = null;
       saved.message = status.textContent = '';

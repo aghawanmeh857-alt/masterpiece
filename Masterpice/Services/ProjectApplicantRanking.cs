@@ -10,6 +10,8 @@ public sealed class ProjectApplicantRanking(
     ResumeText resumeText, OllamaService ollama, IMemoryCache cache)
 {
     private static readonly SemaphoreSlim AnalysisGate = new(1);
+    // The key holds the full text that was assessed, so a kept answer can never be out of date.
+    private static readonly TimeSpan KeepFor = TimeSpan.FromHours(12);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -60,61 +62,52 @@ public sealed class ProjectApplicantRanking(
     public async Task<Analysis> AnalyzeAsync(ProjectBrief project, IReadOnlyList<Resume> applicants, CancellationToken cancellation)
     {
         var fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { project, applicants })));
-        var cacheKey = "saei-project-rank-v3:" + fingerprint;
+        var cacheKey = "saei-project-rank-v4:" + fingerprint;
         if (cache.TryGetValue(cacheKey, out Analysis? cached) && cached != null) return cached;
 
-        await AnalysisGate.WaitAsync(cancellation);
-        try
+        var readable = new List<Candidate>();
+        var unevaluated = new List<UnevaluatedApplicant>();
+        foreach (var applicant in applicants)
         {
-            if (cache.TryGetValue(cacheKey, out cached) && cached != null) return cached;
-
-            var readable = new List<Candidate>();
-            var unevaluated = new List<UnevaluatedApplicant>();
-            foreach (var applicant in applicants)
+            cancellation.ThrowIfCancellationRequested();
+            // Without a CV there is nothing to assess. The application stays in the list without a score.
+            if (string.IsNullOrWhiteSpace(applicant.Url))
             {
-                cancellation.ThrowIfCancellationRequested();
-                // Without a CV there is nothing to assess. The application stays in the list without a score.
-                if (string.IsNullOrWhiteSpace(applicant.Url))
-                {
-                    unevaluated.Add(new(applicant.Id, applicant.Name ?? "متقدّم", "noResume", applicant.Completeness));
-                    continue;
-                }
-                var lines = resumeText.Read(applicant.Url, applicant.Name, cancellation);
-                if (lines.Length == 0)
-                {
-                    unevaluated.Add(new(applicant.Id, applicant.Name ?? "متقدّم", "unreadable", applicant.Completeness));
-                    continue;
-                }
-
-                var (start, end) = resumeText.SkillSection(lines);
-                var work = Enumerable.Range(0, lines.Length).Where(index => index < start || index >= end).ToArray();
-                readable.Add(new Candidate(applicant, lines, resumeText.SkillLines(lines), work));
+                unevaluated.Add(new(applicant.Id, applicant.Name ?? "متقدّم", "noResume", applicant.Completeness));
+                continue;
+            }
+            var lines = resumeText.Read(applicant.Url, applicant.Name, cancellation);
+            if (lines.Length == 0)
+            {
+                unevaluated.Add(new(applicant.Id, applicant.Name ?? "متقدّم", "unreadable", applicant.Completeness));
+                continue;
             }
 
-            var requiredSkills = (project.Skills ?? "").Split([',', '،', '\n'],
-                StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                .Distinct(StringComparer.OrdinalIgnoreCase).Take(20).ToArray();
-            var scores = new List<RankedApplicant>();
-            foreach (var batch in readable.Chunk(1))
-            {
-                var assessments = await AssessAsync(project, batch, cancellation);
-                foreach (var candidate in batch)
-                    scores.Add(Score(candidate, assessments[candidate.Resume.Id], requiredSkills));
-            }
+            var (start, end) = resumeText.SkillSection(lines);
+            var work = Enumerable.Range(0, lines.Length).Where(index => index < start || index >= end).ToArray();
+            readable.Add(new Candidate(applicant, lines, resumeText.SkillLines(lines), work));
+        }
 
-            // Suitability decides the order. Completeness only separates equal scores.
-            var result = new Analysis(scores.OrderByDescending(row => row.Score)
-                .ThenByDescending(row => row.Completeness)
-                .ThenByDescending(row => row.ExperienceLevel)
-                .ThenBy(row => row.ApplicationId).ToArray(),
-                unevaluated.OrderByDescending(row => row.Completeness).ThenBy(row => row.ApplicationId).ToArray());
-            cache.Set(cacheKey, result, TimeSpan.FromMinutes(15));
-            return result;
-        }
-        finally
+        var requiredSkills = (project.Skills ?? "").Split([',', '،', '\n'],
+            StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Take(20).ToArray();
+        var scores = new List<RankedApplicant>();
+        foreach (var batch in readable.Chunk(1))
         {
-            AnalysisGate.Release();
+            var assessments = await AssessAsync(project, batch, cancellation);
+            foreach (var candidate in batch)
+                scores.Add(Score(candidate, assessments[candidate.Resume.Id], requiredSkills));
         }
+
+        // Whoever did not finish the application form comes after everyone who did. Suitability decides the rest.
+        var result = new Analysis(scores.OrderByDescending(row => row.Completeness >= 100)
+            .ThenByDescending(row => row.Score)
+            .ThenByDescending(row => row.Completeness)
+            .ThenByDescending(row => row.ExperienceLevel)
+            .ThenBy(row => row.ApplicationId).ToArray(),
+            unevaluated.OrderByDescending(row => row.Completeness).ThenBy(row => row.ApplicationId).ToArray());
+        cache.Set(cacheKey, result, KeepFor);
+        return result;
     }
 
     private async Task<Dictionary<int, Assessment>> AssessAsync(
@@ -142,6 +135,23 @@ public sealed class ProjectApplicantRanking(
         if (cache.TryGetValue(batchKey, out Dictionary<int, Assessment>? prior) && prior != null)
             return prior;
 
+        // One question at a time, so a comparison and one being prepared share their answers.
+        await AnalysisGate.WaitAsync(cancellation);
+        try
+        {
+            if (cache.TryGetValue(batchKey, out prior) && prior != null) return prior;
+            var assessments = await AskAsync(prompt, batch, cancellation);
+            cache.Set(batchKey, assessments, KeepFor);
+            return assessments;
+        }
+        finally
+        {
+            AnalysisGate.Release();
+        }
+    }
+
+    private async Task<Dictionary<int, Assessment>> AskAsync(string prompt, Candidate[] batch, CancellationToken cancellation)
+    {
         for (var attempt = 0; attempt < 2; attempt++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -161,11 +171,7 @@ public sealed class ProjectApplicantRanking(
                         break;
                 }
 
-                if (assessments.Count == batch.Length)
-                {
-                    cache.Set(batchKey, assessments, TimeSpan.FromMinutes(15));
-                    return assessments;
-                }
+                if (assessments.Count == batch.Length) return assessments;
             }
             catch (JsonException) when (attempt == 0)
             {
@@ -208,6 +214,8 @@ public sealed class ProjectApplicantRanking(
         reasonParts.Add(experienceReason);
         if (review.Length > 0)
             reasonParts.Add($"مهارات تحتاج تحقق: {string.Join("، ", review)}.");
+        if (candidate.Resume.Completeness < 100)
+            reasonParts.Add($"الطلب غير مكتمل ({candidate.Resume.Completeness}%)، وترتيبه بعد الطلبات المكتملة.");
         var evidence = assessment.EvidenceLine > 0 ? candidate.Lines[assessment.EvidenceLine - 1] : null;
         return new RankedApplicant(candidate.Resume.Id, candidate.Resume.Name ?? "متقدّم",
             skillPoints + experiencePoints, assessment.Level, string.Join(" ", reasonParts), evidence,

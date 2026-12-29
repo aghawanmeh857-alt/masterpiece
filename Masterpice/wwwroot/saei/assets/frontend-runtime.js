@@ -405,14 +405,16 @@
       }
       session.reviewApplication(kind + '-' + id, reviewLabels[status], 'company');
     };
-    session.rankCompanyApplicants = async (kind, id, count) => {
+    // With prepare, the server starts reading the resumes and answers at once.
+    session.rankCompanyApplicants = async (kind, id, count, prepare = false) => {
       const endpoint = new URL('CompanyData/Rank', appRoot);
       endpoint.search = new URLSearchParams({ kind, id });
       const reply = await fetch(endpoint, {
         method: 'POST', redirect: 'error',
         headers: { 'Content-Type': 'application/json', RequestVerificationToken: session.user.requestToken },
-        body: JSON.stringify({ count })
+        body: JSON.stringify({ count, prepare })
       });
+      if (prepare) return null;
       const result = await reply.json().catch(() => null);
       if (!reply.ok || !result) throw new Error(result?.error || window.SaeiRefusal(reply.status) || 'تعذّر تحليل السير. حاول مجددًا.');
       return result;

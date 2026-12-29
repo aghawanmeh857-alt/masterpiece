@@ -215,9 +215,9 @@
       if (item.description && !rows[filter].length) body.append(note(item.description));
       if (filter === 'application' && item.interviewAt && item.interviewUrl) {
         const date = note('');
-        const provider = item.interviewProvider === 'zoom' ? 'Zoom' : 'Jitsi';
+        const provider = item.interviewProvider === 'zoom' ? 'Zoom' : 'غرفة سعي';
         date.append('موعد المقابلة عبر ' + provider, dateText(item.interviewAt));
-        const join = action('الانضمام إلى مقابلة ' + provider + ' ↗', item.interviewUrl, true);
+        const join = action(provider === 'Zoom' ? 'الانضمام إلى مقابلة Zoom ↗' : 'الدخول إلى غرفة المقابلة', item.interviewUrl, true);
         if (provider === 'Zoom') {
           join.target = '_blank';
           join.rel = 'noopener noreferrer';

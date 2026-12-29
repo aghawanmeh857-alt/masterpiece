@@ -7,6 +7,7 @@ internal static class SaeiPageAccess
     public const string Admin = "admin";
     public const string Company = "company";
     public const string Member = "member";
+    public const string SignedIn = "signed-in";
     public const string DisplayNameClaim = "saei:display-name";
 
     public static string RoleFor(ClaimsPrincipal user)
@@ -34,12 +35,12 @@ internal static class SaeiPageAccess
 
         if (path.StartsWithSegments("/saei/Account") ||
             path.StartsWithSegments("/saei/Academy/Cart") ||
-            path.StartsWithSegments("/saei/Freelance/Owner") ||
-            path.StartsWithSegments("/saei/Meeting"))
+            path.StartsWithSegments("/saei/Freelance/Owner"))
         {
             return Member;
         }
 
-        return null;
+        // Both sides of an interview use the same room.
+        return path.StartsWithSegments("/saei/Meeting") ? SignedIn : null;
     }
 }

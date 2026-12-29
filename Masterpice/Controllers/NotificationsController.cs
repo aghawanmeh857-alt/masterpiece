@@ -9,7 +9,7 @@ namespace Masterpice.Controllers;
 [Authorize]
 [Route("notifications")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class NotificationsController(ApplicationDbContext db, SaeiNotifications notificationsService) : Controller
+public sealed class NotificationsController(ApplicationDbContext db, SaeiNotifications notificationsService, InterviewReminders reminders) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellation)
@@ -21,6 +21,7 @@ public sealed class NotificationsController(ApplicationDbContext db, SaeiNotific
         {
             var profile = await db.MemberProfiles.AsNoTracking().SingleOrDefaultAsync(row => row.UserId == userId, cancellation);
             await notificationsService.RefreshPreferencesAsync(userId, profile, cancellation);
+            await reminders.AddDueAsync(userId, cancellation);
             var notifications = db.UserNotifications.AsNoTracking().Where(row => row.UserId == userId);
             if (profile?.ProjectUpdates == false)
                 notifications = notifications.Where(row => row.Title != SaeiNotifications.ProjectApplicantTitle && row.Title != SaeiNotifications.ProjectStatusTitle);

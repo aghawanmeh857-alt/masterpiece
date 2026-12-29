@@ -56,51 +56,10 @@
     }
   };
 
-  // An appointment sent by the site when an interview is set. Its lines are "label: value".
-  function interviewCard(message, replaced) {
-    const card = element('div', '', message.mine ? 'chat-bubble chat-interview mine' : 'chat-bubble chat-interview');
-    const [heading, ...lines] = message.text.split('\n');
-    card.append(element('strong', heading));
-    const facts = element('dl', '');
-    let startsAt;
-    for (const line of lines) {
-      const at = line.indexOf(': ');
-      const value = element('bdi', line.slice(at + 2));
-      const when = value.textContent.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d) /);
-      if (when) startsAt = new Date(when[1] + 'T' + when[2] + ':00+03:00');
-      if (when) value.textContent = new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman'
-      }).format(startsAt);
-      else value.dataset.userContent = '';
-      const item = element('div', '');
-      const detail = element('dd', '');
-      detail.append(value);
-      if (when) detail.append(element('small', 'بتوقيت عمّان'));
-      item.append(element('dt', line.slice(0, at)), detail);
-      facts.append(item);
-    }
-    card.append(facts);
-    if (replaced) {
-      card.append(element('small', 'تغيّر هالموعد. التفاصيل الجديدة بالرسالة الأحدث.'));
-      return card;
-    }
-    const link = new URL(message.link || '', location.href);
-    const zoom = link.protocol === 'https:' && /(^|\.)zoom\.us$/i.test(link.hostname);
-    if (zoom || (link.origin === location.origin && link.pathname.endsWith('/saei/Meeting/meeting.html'))) {
-      const join = element('a', zoom ? 'الانضمام إلى مقابلة Zoom ↗' : 'الانضمام إلى مقابلة Jitsi ↗', 'btn btn-orange');
-      join.href = link.href;
-      if (zoom) {
-        join.target = '_blank';
-        join.rel = 'noopener noreferrer';
-      }
-      card.append(window.SaeiInterviewGate(join, startsAt));
-    }
-    return card;
-  }
-
-  const companyNote = element('p', 'هاي رسالة تلقائية من الشركة. لتغيير الموعد اقترح موعد ثاني من طلباتي.', 'chat-company-note');
+  const companyNote = element('p', 'ما بتقدر ترد لأنه ما عندك طلب على فرص هالشركة.', 'chat-company-note');
   companyNote.hidden = true;
   form.after(companyNote);
+  const meeting = window.SaeiMeetingBar(get('chatMeeting'), () => refreshThread(selected.id).catch(() => {}));
 
   function updateIdentity(peer) {
     const photo = get('chatAvatar');
@@ -118,37 +77,19 @@
     get('chatRole').textContent = peer.company ? 'حساب شركة' : '@' + peer.username;
     get('followMember').textContent = peer.following ? 'إلغاء المتابعة' : 'متابعة المشاريع';
     get('followMember').setAttribute('aria-pressed', String(peer.following));
-    form.hidden = peer.company;
-    companyNote.hidden = !peer.company;
+    form.hidden = !peer.canSend;
+    companyNote.hidden = peer.canSend;
   }
 
   async function refreshThread(id) {
     const result = await request('thread?recipient=' + encodeURIComponent(id));
     if (selected?.id !== id) return;
     updateIdentity(result.member);
+    meeting.show(result.interviews);
     const last = result.messages.at(-1)?.id || 0;
     if (lastMessageId === last) return;
     lastMessageId = last;
-    log.replaceChildren();
-    if (!result.messages.length) log.append(element('p', 'ابدأ المحادثة بإرسال أول رسالة.', 'chat-empty'));
-    // Only the latest message about an opportunity holds its appointment.
-    const subject = message => message.mine + message.text.split('\n')[1];
-    const current = new Map(result.messages.filter(message => message.interview).map(message => [subject(message), message.id]));
-    for (const message of result.messages) {
-      const row = element('div', '', message.mine ? 'chat-message-row mine' : 'chat-message-row');
-      const bubble = message.interview ? interviewCard(message, current.get(subject(message)) !== message.id)
-        : element('p', message.text, message.mine ? 'chat-bubble mine' : 'chat-bubble');
-      if (!message.interview) bubble.dir = 'auto';
-      const timestamp = Date.parse(message.sentAt);
-      if (Number.isFinite(timestamp)) {
-        const time = element('time', new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { hour: '2-digit', minute: '2-digit' }).format(timestamp), 'chat-message-meta');
-        time.dateTime = new Date(timestamp).toISOString();
-        bubble.append(time);
-      }
-      row.append(element('small', message.mine ? 'أنت' : selected.name, 'chat-message-sender'), bubble);
-      log.append(row);
-    }
-    log.scrollTop = log.scrollHeight;
+    window.SaeiChatThread.render(log, result.messages, selected.name);
   }
 
   async function openPeer(peer) {
@@ -164,6 +105,7 @@
       button.setAttribute('aria-current', String(button.dataset.peer === peer.id));
     }
     lastMessageId = null;
+    meeting.clear();
     form.reset();
     form.hidden = true;
     companyNote.hidden = true;

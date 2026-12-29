@@ -80,7 +80,9 @@ builder.Services.AddScoped<ProjectApplicantRanking>();
 builder.Services.AddScoped<SaeiRecommendations>();
 builder.Services.AddScoped<MurshidAccount>();
 builder.Services.AddScoped<SaeiNotifications>();
+builder.Services.AddSingleton<Masterpice.MeetingRooms>();
 builder.Services.AddScoped<Masterpice.MemberChats>();
+builder.Services.AddScoped<Masterpice.InterviewReminders>();
 builder.Services.AddSingleton<LessonVideos>();
 builder.Services.AddScoped<CheckoutFulfillment>();
 builder.Services.AddScoped<PayPalConfirmation>();
@@ -149,7 +151,7 @@ app.Use(async (context, next) =>
             return;
         }
 
-        if (SaeiPageAccess.RoleFor(context.User) != requiredRole)
+        if (requiredRole != SaeiPageAccess.SignedIn && SaeiPageAccess.RoleFor(context.User) != requiredRole)
         {
             await context.ForbidAsync();
             return;
@@ -167,6 +169,10 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthorization();
+app.UseWebSockets(new WebSocketOptions
+{
+    KeepAliveInterval = TimeSpan.FromSeconds(15), KeepAliveTimeout = TimeSpan.FromSeconds(20)
+});
 
 app.MapStaticAssets();
 

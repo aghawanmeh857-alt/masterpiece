@@ -42,7 +42,7 @@ public sealed class CompanyInterviewsController(ApplicationDbContext db, SaeiNot
         var first = application.InterviewAt == null;
         var error = Interviews.Schedule(application, input, Request.PathBase, kind, out var changed);
         if (error != null) return BadRequest(new { error });
-        if (changed && !await chats.SaveInterviewAsync(notifications, application, user, recipient, kind, title, first, cancellation))
+        if (changed && !await chats.SaveInterviewAsync(application, user, recipient, kind, title, first, cancellation))
             return StatusCode(503, new { error = "تعذّر حفظ موعد المقابلة." });
         return Json(Interviews.View(application));
     }

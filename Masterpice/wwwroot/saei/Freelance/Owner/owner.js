@@ -202,7 +202,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
             meeting.append(
               el(
                 'strong',
-                (r.meeting.provider === 'jitsi' ? 'Jitsi' : 'Zoom') +
+                (r.meeting.provider === 'jitsi' ? 'غرفة سعي' : 'Zoom') +
                   ' · ' +
                   new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
                     dateStyle: 'medium',

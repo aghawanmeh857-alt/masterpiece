@@ -42,7 +42,7 @@
     if (!document.querySelector('link[data-saei-assistant-style]')) {
       const stylesheet = el('link');
       stylesheet.rel = 'stylesheet';
-      stylesheet.href = new URL('assets/account-assistant.css?v=1', site).href;
+      stylesheet.href = new URL('assets/account-assistant.css?v=2', site).href;
       stylesheet.dataset.saeiAssistantStyle = 'true';
       document.head.append(stylesheet);
     }
@@ -89,6 +89,7 @@
         badge.textContent = result.unread > 99 ? '99+' : result.unread;
         trigger.setAttribute('aria-label', result.unread ? 'الإشعارات، ' + result.unread + ' غير مقروءة' : 'الإشعارات');
         readAll.disabled = result.unread === 0;
+        remind(result.items);
         list.replaceChildren();
         status.textContent = result.items.length ? '' : 'ما عندك إشعارات حاليًا.';
         for (const item of result.items) {
@@ -98,25 +99,7 @@
           if (!item.readAt) button.classList.add('is-unread');
           button.append(el('strong', item.title), el('span', item.message), el('small', date(item.createdAt)));
           if (item.meetingAt) button.append(el('span', 'الموعد: ' + date(item.meetingAt)));
-          button.addEventListener('click', async () => {
-            button.disabled = true;
-            try {
-              await markRead(item.id + '/read');
-              const target = new URL(item.link, appRoot);
-              const safe = target.origin === site.origin && target.pathname.startsWith(site.pathname);
-              if (safe) {
-                const theme = document.documentElement.dataset.theme || new URL(location.href).searchParams.get('theme');
-                if (theme) target.searchParams.set('theme', theme);
-                dialog.close();
-                if (app?.navigate) app.navigate(target.href);
-                else location.assign(target.href);
-              } else await update();
-            } catch {
-              status.textContent = 'تعذّر تحديث الإشعار. حاول مجددًا.';
-            } finally {
-              button.disabled = false;
-            }
-          });
+          button.addEventListener('click', () => openItem(item, button));
           row.append(button);
           list.append(row);
         }
@@ -125,6 +108,54 @@
       } finally {
         refreshing = false;
       }
+    }
+
+    async function openItem(item, button) {
+      button.disabled = true;
+      try {
+        await markRead(item.id + '/read');
+        const target = new URL(item.link, appRoot);
+        const safe = target.origin === site.origin && target.pathname.startsWith(site.pathname);
+        if (safe) {
+          const theme = document.documentElement.dataset.theme || new URL(location.href).searchParams.get('theme');
+          if (theme) target.searchParams.set('theme', theme);
+          dialog.close();
+          if (app?.navigate) app.navigate(target.href);
+          else location.assign(target.href);
+        } else await update();
+      } catch {
+        status.textContent = 'تعذّر تحديث الإشعار. حاول مجددًا.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // An interview reminder also appears on the page itself, once in each tab.
+    function remind(items) {
+      const titles = ['تذكير: عندك مقابلة خلال ساعة', 'مقابلتك بتبدأ خلال دقائق'];
+      const item = items.find(row => titles.includes(row.title) && !row.readAt && new Date(row.meetingAt) > Date.now());
+      if (!item) return;
+      try {
+        const key = 'saei.reminder.' + item.id;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch {
+        if (document.querySelector('.saei-meeting-reminder')) return;
+      }
+      document.querySelector('.saei-meeting-reminder')?.remove();
+      const banner = el('div', '', 'saei-meeting-reminder');
+      banner.setAttribute('role', 'alert');
+      const text = el('div');
+      text.append(el('strong', item.title), el('span', item.message), el('small', date(item.meetingAt)));
+      const open = el('button', 'فتح', 'saei-reminder-open');
+      open.type = 'button';
+      open.addEventListener('click', () => { banner.remove(); openItem(item, open); });
+      const hide = el('button', '×', 'saei-reminder-close');
+      hide.type = 'button';
+      hide.setAttribute('aria-label', 'إغلاق');
+      hide.addEventListener('click', () => banner.remove());
+      banner.append(text, open, hide);
+      document.body.append(banner);
     }
 
     async function markRead(action) {

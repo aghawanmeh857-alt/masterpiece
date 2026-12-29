@@ -119,3 +119,22 @@ html body.saei-admin #sidebar #navigation{scrollbar-width:thin;scrollbar-color:#
 .interview-editor { overflow-x: hidden; }
 .interview-editor .dialog-heading > div { flex: 1; min-width: 0; text-align: start; }
 @media (max-width: 700px) { .interview-editor .dialog-actions { margin-inline: 0; } }
+
+/* AI comparison of the applicants of one job or training post. */
+.company-ranking { margin-bottom: 1rem; padding: 18px; }
+.company-ranking h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.company-ranking > p { margin: 0 0 12px; font-size: .9rem; }
+.company-ranking > p:empty { display: none; }
+.company-ranking form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 12px; }
+.company-ranking-results > .is-unrated { list-style: none; }
+.company-ranking form > :is(label, button) { margin: 0; }
+.company-ranking label { display: grid; flex: 1 1 14rem; gap: 6px; min-width: 0; font-size: .85rem; }
+.company-ranking label + label { flex: 0 1 7rem; }
+.company-ranking :is(select, input) { width: 100%; min-width: 0; min-height: 44px; }
+.company-ranking form button { min-height: 44px; }
+.company-ranking-results { display: grid; gap: 10px; margin: 0; padding-inline-start: 1.6rem; }
+.company-ranking-results > li { padding: 12px 14px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--surface-raised); overflow-wrap: anywhere; }
+.company-ranking-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.company-ranking-head button { margin-inline-start: auto; min-height: 44px; }
+.company-ranking-results p { margin: 6px 0 0; }
+.company-ranking-results blockquote { margin: 8px 0 0; padding-inline-start: 10px; border-inline-start: 3px solid #ff7a30; font-size: .88rem; }

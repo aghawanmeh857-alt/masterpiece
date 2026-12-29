@@ -180,7 +180,7 @@ public class CompanyDataController : Controller
         var jobApplications = await _context.JobApplications.AsNoTracking()
             .Where(application => companyIds.Contains(application.Job.CompanyId))
             .OrderByDescending(application => application.AppliedAt)
-            .Select(application => new { postId = application.JobId, applicationId = application.Id, application.Email, application.FullName,
+            .Select(application => new { postId = application.JobId, applicationId = application.Id, recipientId = application.UserId, application.Email, application.FullName,
                 avatar = _context.UserClaims.Where(c => c.UserId == application.UserId && c.ClaimType == MemberProfileController.AvatarClaim)
                     .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Job.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl,
                 application.Phone, application.Location, application.ExperienceYears, application.CoverLetter, application.PortfolioUrl,
@@ -190,7 +190,7 @@ public class CompanyDataController : Controller
         var internshipApplications = await _context.InternshipApplications.AsNoTracking()
             .Where(application => companyIds.Contains(application.Internship.CompanyId))
             .OrderByDescending(application => application.AppliedAt)
-            .Select(application => new { postId = application.InternshipId, applicationId = application.Id, application.Email, application.FullName,
+            .Select(application => new { postId = application.InternshipId, applicationId = application.Id, recipientId = application.UserId, application.Email, application.FullName,
                 avatar = _context.UserClaims.Where(c => c.UserId == application.UserId && c.ClaimType == MemberProfileController.AvatarClaim)
                     .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Internship.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl, application.Experience,
                 application.CoverLetter,

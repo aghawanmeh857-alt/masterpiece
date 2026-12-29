@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Text.Json;
 using Masterpice.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +12,7 @@ namespace Masterpice.Controllers;
 public sealed class ProjectApplicantRankingController(
     ApplicationDbContext context,
     ProjectApplicantRanking ranking,
-    ILogger<ProjectApplicantRankingController> logger) : Controller
+    ILogger<ProjectApplicantRankingController> logger) : ApplicantRankingBase(ranking, logger)
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -37,35 +36,6 @@ public sealed class ProjectApplicantRankingController(
                 ApplicationCompleteness.Project(row.FullName, row.Email, row.Experience, row.CoverLetter, row.PortfolioUrl, row.ResumeUrl)))
             .ToListAsync(cancellation);
 
-        if (input == null || input.Count < 1 || input.Count > applicants.Count)
-            return BadRequest(new { error = $"اختر عددًا من 1 إلى {applicants.Count} حسب عدد طلبات المشروع." });
-
-        try
-        {
-            var result = await ranking.AnalyzeAsync(project, applicants, cancellation);
-            return Json(new
-            {
-                total = applicants.Count,
-                analyzed = result.Results.Count,
-                unevaluated = result.Unevaluated,
-                applicants = result.Results.Take(input.Count)
-            });
-        }
-        catch (HttpRequestException error)
-        {
-            logger.LogWarning(error, "Ollama was unavailable while ranking project {ProjectId}.", projectId);
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "تعذّر الاتصال بمودل Ollama. تأكّد أنه شغّال وحاول مجددًا." });
-        }
-        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
-        {
-            return StatusCode(StatusCodes.Status504GatewayTimeout, new { error = "انتهت مهلة تحليل السير. حاول مجددًا." });
-        }
-        catch (Exception error) when (error is JsonException or InvalidDataException or TimeoutException)
-        {
-            logger.LogWarning(error, "Ollama could not produce a valid ranking for project {ProjectId}.", projectId);
-            return StatusCode(StatusCodes.Status502BadGateway, new { error = "تعذّر إكمال الترتيب من نتائج المودل. حاول مجددًا." });
-        }
+        return await RankAsync(project, applicants, input, "المشروع", cancellation);
     }
-
-    public sealed record RankingInput(int Count);
 }

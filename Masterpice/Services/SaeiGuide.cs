@@ -76,6 +76,8 @@ internal sealed record SaeiGuide(string Id, string Hint, string[] Keywords, stri
         ],
         SaeiPageAccess.Company => [
             new("applicants", "reviewing applicants, accepting or rejecting them, setting an interview", ["متقدم","طلبات","قبول","رفض","مقابل"], "من لوحة الشركة اختر المتقدمون، ثم فلتر حسب الفرصة وافتح التفاصيل لتحدد حالة الطلب أو موعد مقابلة.", "saei/company/dashboard.html"),
+            new("company-ranking", "comparing or ranking applicants with AI", ["ترتيب","رتب","قارن","مقارن","افضل","أفضل"], "من المتقدمون اختر الفرصة واكتب عدد النتائج واضغط رتّب المتقدمين. بقرأ السير الذاتية وبقارنها بمتطلبات الفرصة ومهاراتها مع سبب كل نتيجة، والقرار بيضل إلك.", "saei/company/dashboard.html#applicants"),
+            new("company-messages", "messages and chat with applicants, joining an interview", ["رسال","رسائل","مراسل","محادث"], "من الرسائل في لوحة الشركة بتراسل أي شخص قدّم على فرصك، ومن نفس المحادثة بتحدد المقابلة وبتنضم إلها وقت الموعد.", "saei/company/dashboard.html#messages"),
             new("publish", "publishing or editing jobs and training opportunities", ["نشر","وظيف","وظائف","تدريب","فرصة"], "افتح الوظائف أو فرص التدريب، أضف الفرصة وحدد آخر موعد ثم انشرها. رسوم التدريب صفر للتدريب المجاني.", "saei/company/dashboard.html"),
             new("account", "company profile details, password, sign in, sign out", ["كلمة المرور","كلمة السر","حساب"], "عدّل بيانات الشركة من الملف الشخصي في لوحة الشركة. لتغيير كلمة المرور استخدم «نسيت كلمة المرور» في صفحة الدخول.", "saei/company/dashboard.html")
         ],

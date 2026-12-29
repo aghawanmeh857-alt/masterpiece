@@ -587,7 +587,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
         if (changed)
         {
             var title = await context.Projects.Where(row => row.Id == projectId).Select(row => row.Title).SingleAsync(cancellation);
-            if (!await chats.SaveInterviewAsync(notifications, application, user!, application.UserId, "project", title, first, cancellation))
+            if (!await chats.SaveInterviewAsync(application, user!, application.UserId, "project", title, first, cancellation))
                 return StatusCode(503, new { error = "تعذّر حفظ موعد المقابلة." });
         }
         return Json(Interviews.View(application));

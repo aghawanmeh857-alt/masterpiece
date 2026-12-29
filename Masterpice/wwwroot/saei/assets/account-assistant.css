@@ -129,3 +129,15 @@
 .saei-assistant-message button + button {
   margin-inline-start: 6px;
 }
+
+.saei-meeting-reminder {
+  position: fixed; z-index: 1200; inset-block-start: 16px; inset-inline: 0; margin-inline: auto;
+  display: flex; align-items: center; gap: 12px; width: min(520px, calc(100% - 24px)); padding: 14px 16px;
+  border: 1px solid #ff7a30; border-inline-start-width: 5px; border-radius: 14px;
+  background: var(--surface, #fff); color: var(--text-main, #17263a); box-shadow: 0 14px 40px #00000030;
+}
+.saei-meeting-reminder > div { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.saei-meeting-reminder small { opacity: .75; }
+.saei-meeting-reminder button { min-height: 40px; min-width: 40px; padding: 6px 14px; border: 0; border-radius: 10px; font: inherit; cursor: pointer; }
+.saei-reminder-open { background: #ff7a30; color: #17263a; font-weight: 700 !important; }
+.saei-reminder-close { background: transparent; color: inherit; }

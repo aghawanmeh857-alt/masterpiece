@@ -355,13 +355,13 @@
       else if (page.startsWith('company/')) role = 'company';
       else if ((page.startsWith('account/') && !publisherProfile) ||
                page === 'academy/cart/cart.html' || page === 'freelance/owner/owner.html' ||
-               page === 'meeting/meeting.html') role = 'member';
+               page === 'meeting/meeting.html') role = page === 'meeting/meeting.html' ? 'any' : 'member';
 
       if (role && !session.user.signedIn) {
         window.location.replace(identityPage('Login', url.href).href);
         return null;
       }
-      if (role && session.user.role !== role) {
+      if (role && role !== 'any' && session.user.role !== role) {
         showLoginForDifferentRole(url.href);
         return null;
       }
@@ -399,6 +399,18 @@
         throw new Error(result?.error || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
       }
       session.reviewApplication(kind + '-' + id, reviewLabels[status], 'company');
+    };
+    session.rankCompanyApplicants = async (kind, id, count) => {
+      const endpoint = new URL('CompanyData/Rank', appRoot);
+      endpoint.search = new URLSearchParams({ kind, id });
+      const reply = await fetch(endpoint, {
+        method: 'POST', redirect: 'error',
+        headers: { 'Content-Type': 'application/json', RequestVerificationToken: session.user.requestToken },
+        body: JSON.stringify({ count })
+      });
+      const result = await reply.json().catch(() => null);
+      if (!reply.ok || !result) throw new Error(result?.error || 'تعذّر تحليل السير. حاول مجددًا.');
+      return result;
     };
     session.saveCompanyInterview = async (request, values) => {
       const endpoint = new URL('CompanyData/Interview', appRoot);
@@ -490,6 +502,8 @@
         session.applications = records;
       } catch {}
     }
+
+    session.refreshCompanyRecords = loadCompanyRecords;
 
     async function loadParticipation() {
       if (!session.user.signedIn || session.user.role !== 'member') return;

@@ -121,7 +121,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
         var description = input.Description?.Trim() ?? "";
         var requirements = input.Requirements?.Trim() ?? "";
         if (title.Length is < 3 or > 140 || description.Length is < 20 or > 3000 ||
-            requirements.Length is < 1 or > 3000 || input.PublisherDetails?.Length > 10000 || input.Deadline == null ||
+            requirements.Length is < 1 or > 3000 || input.Skills?.Length > 300 || input.PublisherDetails?.Length > 10000 || input.Deadline == null ||
             (input.Id == null && input.Deadline < DateOnly.FromDateTime(OpportunityClock.Today)) ||
             input.Amount is < 0 or > 100000000 || input.ApplicationFee is < 0 or > 100000 ||
             input.Category is not ("development" or "design" or "marketing" or "career") ||
@@ -166,6 +166,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
             job.Title = title;
             job.Description = description;
             job.Requirements = requirements;
+            if (input.Skills != null) job.Skills = input.Skills.Trim();
             job.Category = input.Category;
             job.WorkMode = input.WorkMode;
             job.EmploymentType = input.ItemType;
@@ -207,6 +208,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
             internship.Title = title;
             internship.Description = description;
             internship.Requirements = requirements;
+            if (input.Skills != null) internship.Skills = input.Skills.Trim();
             internship.Category = input.Category;
             internship.WorkMode = input.WorkMode;
             internship.DurationMonths = months;
@@ -382,7 +384,7 @@ public class CatalogController(ApplicationDbContext context, PublishedCovers cov
 
     public sealed record OpportunityInput(string Kind, int? Id, string? Title, string? Description,
         string? Requirements, string? Category, string? WorkMode, string? ItemType, string? Extra,
-        decimal? Amount, decimal? ApplicationFee, DateOnly? Deadline, string? PublisherDetails);
+        decimal? Amount, decimal? ApplicationFee, DateOnly? Deadline, string? PublisherDetails, string? Skills);
     public sealed record OpportunityStatusInput(string Kind, int Id, string Status);
     public sealed record ProjectInput(int? Id, string? Title, string? Description, string? Category,
         string? Skills, int Weeks, decimal Budget, string? PublisherDetails);

@@ -14,7 +14,7 @@ namespace Masterpice.Controllers;
 [Authorize(Policy = "SaeiMember")]
 [Route("social")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifications notifications, MemberChats chats) : Controller
+public sealed class MemberSocialController(ApplicationDbContext db, MemberChats chats) : Controller
 {
     private string Me => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -115,15 +115,8 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
         if (string.IsNullOrEmpty(recipient) || recipient == Me) return NotFound();
         var member = await Member(recipient, cancellation) ?? (await CompanyPeers([recipient], cancellation)).FirstOrDefault();
         if (member == null) return NotFound();
-        var messages = await db.ChatMessages.AsNoTracking()
-            .Where(row => (row.Chat.FirstUserId == Me && row.Chat.SecondUserId == recipient)
-                || (row.Chat.SecondUserId == Me && row.Chat.FirstUserId == recipient))
-            .Where(row => (row.SenderUserId == Me || row.SenderUserId == recipient) && (row.MessageType == "Text" || row.MessageType == MemberChats.Interview))
-            .OrderByDescending(row => row.Id).Take(100)
-            .Select(row => new { row.Id, text = row.MessageContent, mine = row.SenderUserId == Me, row.SentAt,
-                interview = row.MessageType == MemberChats.Interview, link = row.MessageType == MemberChats.Interview ? row.CallRoomUrl : null }).ToListAsync(cancellation);
-        messages.Reverse();
-        return Json(new { member, messages });
+        var messages = await chats.ReadAsync(Me, recipient, cancellation);
+        return Json(new { member, messages, interviews = await chats.InterviewsAsync(Me, recipient, cancellation) });
     }
 
     [HttpPost("send")]
@@ -135,20 +128,17 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
         var peer = input?.Recipient;
         if (message == null || message.Length is < 1 or > 1000 || string.IsNullOrWhiteSpace(peer) || peer == Me)
             return BadRequest(new { error = "اكتب رسالة من 1 إلى 1000 حرف." });
-        if (await Member(peer, cancellation) == null) return NotFound();
+        var company = false;
+        if (await Member(peer, cancellation) == null)
+        {
+            // A member answers a company that wrote first, while an application to it still exists.
+            company = (await CompanyPeers([peer], cancellation)).Any(row => row.CanSend);
+            if (!company) return NotFound();
+        }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
-        var chat = await chats.OpenAsync(Me, peer, cancellation);
-        if (chat == null) return StatusCode(503);
-        db.ChatMessages.Add(new ChatMessage { Chat = chat, SenderUserId = Me, MessageContent = message,
-            MessageType = "Text", SentAt = DateTime.UtcNow });
-        db.UserActivities.Add(new UserActivity { UserId = Me, ActivityType = "message",
-            Chat = chat, Title = "إرسال رسالة", CreatedAt = DateTime.UtcNow });
-        notifications.Add(peer, "رسالة جديدة", "وصلتك رسالة خاصة على سعي.",
-            $"saei/Account/Messages/messages.html?recipient={Uri.EscapeDataString(Me)}");
-        await db.SaveChangesAsync(cancellation);
-        await transaction.CommitAsync(cancellation);
-        return NoContent();
+        return await chats.SendAsync(Me, peer, message, company ? "وصلك رد من متقدّم على فرص شركتك." : "وصلتك رسالة خاصة على سعي.",
+            company ? SaeiNotifications.CompanyChatLink(Me) : SaeiNotifications.MemberChatLink(Me), cancellation)
+            ? NoContent() : StatusCode(503);
     }
 
     /// <summary>What a member shares with other members. Email, phone, CV and location stay private.</summary>
@@ -239,15 +229,17 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
         return member == null ? null : Card(member);
     }
 
-    // A company appears only to a member it already wrote to. It is not in the member search and cannot be written to.
+    // A company appears only to a member it already wrote to. It is not in the member search.
     private async Task<List<MemberCard>> CompanyPeers(List<string> ids, CancellationToken cancellation)
     {
         var rows = await db.Companies.AsNoTracking().Where(row => ids.Contains(row.OwnerUserId) &&
                 db.ChatMessages.Any(message => message.SenderUserId == row.OwnerUserId &&
                     (message.Chat.FirstUserId == Me || message.Chat.SecondUserId == Me)))
-            .OrderBy(row => row.Id).Select(row => new { row.OwnerUserId, row.Name, row.LogoUrl }).ToListAsync(cancellation);
+            .OrderBy(row => row.Id).Select(row => new { row.OwnerUserId, row.Name, row.LogoUrl,
+                Applied = db.JobApplications.Any(a => a.UserId == Me && a.Job.Company.OwnerUserId == row.OwnerUserId) ||
+                    db.InternshipApplications.Any(a => a.UserId == Me && a.Internship.Company.OwnerUserId == row.OwnerUserId) }).ToListAsync(cancellation);
         return rows.DistinctBy(row => row.OwnerUserId)
-            .Select(row => new MemberCard(row.OwnerUserId, row.Name ?? "شركة", "", false, row.LogoUrl, true)).ToList();
+            .Select(row => new MemberCard(row.OwnerUserId, row.Name ?? "شركة", "", false, row.LogoUrl, true, row.Applied)).ToList();
     }
 
     private static string DefaultHandle(string id) =>
@@ -255,5 +247,5 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
     public sealed record HandleInput(string? Username);
     public sealed record MessageInput(string? Recipient, string? Text);
     public sealed record FollowInput(string? Recipient, bool Following);
-    private sealed record MemberCard(string Id, string Name, string Username, bool Following, string? Avatar, bool Company = false);
+    private sealed record MemberCard(string Id, string Name, string Username, bool Following, string? Avatar, bool Company = false, bool CanSend = true);
 }

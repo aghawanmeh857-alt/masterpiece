@@ -790,3 +790,18 @@ a:focus-visible {
     margin-left: auto;
   }
 }
+
+/* Interview room: the other person fills the stage and this person sits in the corner. */
+#meet { position: relative; overflow: hidden; }
+#peerVideo { width: 100%; height: 100%; object-fit: contain; }
+#peerCard { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #111e30; color: #f4f6fb; text-align: center; overflow-wrap: anywhere; }
+#peerInitial { display: grid; place-items: center; width: 110px; height: 110px; border-radius: 50%; background: #ff783d; color: #111e30; font-size: 44px; font-weight: 800; }
+#peerMuted { position: absolute; inset-block-start: 14px; inset-inline-start: 14px; padding: 6px 12px; border-radius: 20px; background: #000000a8; color: #fff; font-size: 12px; }
+#selfVideo { position: absolute; inset-block-end: 14px; inset-inline-end: 14px; width: min(200px, 32%); aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid #ffffffb0; border-radius: 12px; background: #000; transform: scaleX(-1); }
+.stage-footer { flex-wrap: wrap; }
+.stage-footer > div:first-child { flex: 1 1 220px; min-width: 0; }
+#callButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+#callButtons button { min-height: 44px; }
+.stage-footer #meetingStatus { font-size: 14px; }
+#inviteBox button { width: 100%; margin-top: 12px; }
+@media (max-width: 600px) { #callButtons, #callButtons button { flex: 1 1 auto; } }

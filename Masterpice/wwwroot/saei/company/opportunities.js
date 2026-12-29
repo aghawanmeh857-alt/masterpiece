@@ -1,7 +1,7 @@
 (() => {
   const app = window.OfoqFrontend,
     sources = { jobs: (app.companyJobs ||= []), internships: (app.companyInternships ||= []) };
-  const labels = { jobs: 'الوظائف', internships: 'فرص التدريب', applicants: 'المتقدمون' };
+  const labels = { jobs: 'الوظائف', internships: 'فرص التدريب', applicants: 'المتقدمون', messages: 'الرسائل' };
   const node = (tag, text, cls) => {
     const el = document.createElement(tag);
     if (text !== undefined) el.textContent = String(text);
@@ -20,7 +20,7 @@
   panel.id = 'companyJobsPanel';
   panel.hidden = true;
   panel.innerHTML =
-    '<div class="company-opportunity-toolbar"><div><h2 id="companyOpportunityTitle"></h2><p id="companyOpportunitySummary" role="status"></p></div><button type="button" class="primary" id="newCompanyOpportunity">+ إضافة فرصة</button></div><div id="companyJobList" class="company-opportunity-grid"></div><div id="companyJobApplicants" class="company-applicant-list"></div>';
+    '<div class="company-opportunity-toolbar"><div><h2 id="companyOpportunityTitle"></h2><p id="companyOpportunitySummary" role="status"></p></div><button type="button" class="primary" id="newCompanyOpportunity">+ إضافة فرصة</button></div><div id="companyJobList" class="company-opportunity-grid"></div><div id="companyJobApplicants" class="company-applicant-list"></div><div id="companyMessages" class="company-messages" hidden></div>';
   const main = document.getElementById('main');
   main.insertBefore(panel, main.querySelector('footer'));
   const nav = document.getElementById('navigation');
@@ -28,7 +28,8 @@
     jobs: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12a21 21 0 0 0 18 0M12 11v4"/>',
     internships: '<path d="m2 8 10-5 10 5-10 5L2 8Zm4 2v7l6 4 6-4v-7M22 8v8"/>',
     applicants:
-      '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 17a4 4 0 0 1 8 0"/>'
+      '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8 17a4 4 0 0 1 8 0"/>',
+    messages: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.7-5A8 8 0 1 1 21 12ZM9 11h7m-7 3h4"/>'
   };
   for (const kind of Object.keys(labels)) {
     const button = node('button', labels[kind]);
@@ -48,7 +49,7 @@
   const dialog = node('dialog');
   dialog.id = 'companyOpportunityEditor';
   dialog.className = 'company-opportunity-dialog';
-  dialog.innerHTML = `<form id="companyJobForm"><div class="dialog-heading"><div><p class="eyebrow">إدارة فرص شركتك</p><h2 id="companyJobEditorTitle"></h2></div><button type="button" class="icon-button" data-company-close aria-label="إغلاق">×</button></div><input name="id" type="hidden"><input name="kind" type="hidden"><div class="company-editor-grid"><label>عنوان الفرصة<input name="title" required minlength="3" maxlength="140"></label><label>اسم الشركة<input name="company" readonly></label><label>المجال<select name="category"><option value="development">برمجة وتطوير</option><option value="design">تصميم</option><option value="marketing">تسويق رقمي</option><option value="career">أخرى</option></select></label><label>نمط العمل<select name="location"><option value="remote">عن بُعد</option><option value="onsite">في الموقع</option><option value="hybrid">هجين</option></select></label><label><span id="companyContractLabel">نوع الدوام</span><select name="itemType"></select></label><label><span id="companyExtraLabel">الخبرة</span><select name="extra"></select></label><label>المقابل الشهري بالدولار<input name="offer" type="number" min="0" max="100000000" step="0.01" placeholder="اختياري"></label><label>آخر موعد للتقديم<input name="deadline" type="date" required></label><label class="company-field-wide">نبذة عن الفرصة<textarea name="description" required minlength="20" maxlength="3000" rows="3"></textarea></label><label class="company-field-wide">المتطلبات — كل متطلب بسطر<textarea name="requirements" required maxlength="3000" rows="3"></textarea></label></div><p id="companyJobStatus" role="status" class="form-error"></p><div class="dialog-actions"><button type="button" class="secondary" data-company-close>إلغاء</button><button type="submit" class="primary">نشر الفرصة</button></div></form>`;
+  dialog.innerHTML = `<form id="companyJobForm"><div class="dialog-heading"><div><p class="eyebrow">إدارة فرص شركتك</p><h2 id="companyJobEditorTitle"></h2></div><button type="button" class="icon-button" data-company-close aria-label="إغلاق">×</button></div><input name="id" type="hidden"><input name="kind" type="hidden"><div class="company-editor-grid"><label>عنوان الفرصة<input name="title" required minlength="3" maxlength="140"></label><label>اسم الشركة<input name="company" readonly></label><label>المجال<select name="category"><option value="development">برمجة وتطوير</option><option value="design">تصميم</option><option value="marketing">تسويق رقمي</option><option value="career">أخرى</option></select></label><label>نمط العمل<select name="location"><option value="remote">عن بُعد</option><option value="onsite">في الموقع</option><option value="hybrid">هجين</option></select></label><label><span id="companyContractLabel">نوع الدوام</span><select name="itemType"></select></label><label><span id="companyExtraLabel">الخبرة</span><select name="extra"></select></label><label>المقابل الشهري بالدولار<input name="offer" type="number" min="0" max="100000000" step="0.01" placeholder="اختياري"></label><label>آخر موعد للتقديم<input name="deadline" type="date" required></label><label class="company-field-wide">نبذة عن الفرصة<textarea name="description" required minlength="20" maxlength="3000" rows="3"></textarea></label><label class="company-field-wide">المتطلبات — كل متطلب بسطر<textarea name="requirements" required maxlength="3000" rows="3"></textarea></label><label class="company-field-wide">المهارات المطلوبة — مفصولة بفواصل<input name="skills" maxlength="300" dir="auto" placeholder="مثال: C#، SQL Server، التواصل"><small class="muted">مرشد بيقارنها بالسير الذاتية لما ترتّب المتقدمين.</small></label></div><p id="companyJobStatus" role="status" class="form-error"></p><div class="dialog-actions"><button type="button" class="secondary" data-company-close>إلغاء</button><button type="submit" class="primary">نشر الفرصة</button></div></form>`;
   document.body.append(dialog);
   const form = dialog.querySelector('form'),
     status = dialog.querySelector('#companyJobStatus');
@@ -124,6 +125,7 @@
         form.elements[key].value = Array.isArray(record[key])
           ? record[key].join('\n')
           : (record[key] ?? '');
+    form.elements.skills.value = (record?.skills || []).join('، ');
     form.elements.offer.value = record?.amount ?? '';
     window.OfoqPublishing.fill(form, record || {});
     const submit = form.querySelector('[type=submit]');
@@ -142,10 +144,22 @@
     return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   };
 
-  function interviewDialog() {
+  const interviewClosed = row => ['مرفوض', 'تم التعيين', 'بدأ التدريب'].includes(row.status);
+
+  function joinLink(request) {
+    if (interviewClosed(request) || !request.interviewAt || !request.interviewUrl) return null;
+    const zoom = request.interviewProvider === 'zoom';
+    const join = node('a', zoom ? 'الانضمام إلى مقابلة Zoom ↗' : 'الدخول إلى غرفة المقابلة', 'secondary');
+    join.href = request.interviewUrl;
+    join.target = '_blank';
+    join.rel = 'noopener noreferrer';
+    return window.SaeiInterviewGate(join, request.interviewAt);
+  }
+
+  function interviewDialog(saved) {
     const dialog = node('dialog', undefined, 'company-opportunity-dialog interview-editor');
     dialog.setAttribute('aria-labelledby', 'companyInterviewTitle');
-    dialog.innerHTML = `<form autocomplete="off"><div class="dialog-heading"><div><h2 id="companyInterviewTitle">تحديد مقابلة</h2><p class="muted" data-person></p></div><button type="button" class="icon-button" data-cancel aria-label="إغلاق">×</button></div><div class="company-editor-grid"><label>موعد المقابلة · بتوقيت جهازك<input name="date" type="datetime-local" required></label><label>منصة الاجتماع<select name="provider"><option value="jitsi">Jitsi — رابط جاهز من الموقع</option><option value="zoom">Zoom — رابط جاهز</option></select></label><label class="company-field-wide" data-zoom hidden>رابط اجتماع Zoom<input name="url" type="url" dir="ltr" maxlength="1500" placeholder="https://zoom.us/j/123456789"></label></div><p class="muted">بعد الحفظ بيوصل المتقدّم إشعار ورسالة فيها الموعد ورابط الانضمام.</p><p role="alert" class="form-error"></p><div class="dialog-actions"><button type="button" class="secondary" data-cancel>إلغاء</button><button type="submit" class="primary">حفظ موعد المقابلة</button></div></form>`;
+    dialog.innerHTML = `<form autocomplete="off"><div class="dialog-heading"><div><h2 id="companyInterviewTitle">تحديد مقابلة</h2><p class="muted" data-person></p></div><button type="button" class="icon-button" data-cancel aria-label="إغلاق">×</button></div><div class="company-editor-grid"><label>موعد المقابلة · بتوقيت جهازك<input name="date" type="datetime-local" required></label><label>منصة الاجتماع<select name="provider"><option value="jitsi">غرفة سعي — مكالمة داخل الموقع</option><option value="zoom">Zoom — رابط جاهز</option></select></label><label class="company-field-wide" data-zoom hidden>رابط اجتماع Zoom<input name="url" type="url" dir="ltr" maxlength="1500" placeholder="https://zoom.us/j/123456789"></label></div><p class="muted">بعد الحفظ بيوصل المتقدّم إشعار ورسالة فيها الموعد ورابط الانضمام.</p><p role="alert" class="form-error"></p><div class="dialog-actions"><button type="button" class="secondary" data-cancel>إلغاء</button><button type="submit" class="primary">حفظ موعد المقابلة</button></div></form>`;
     const form = dialog.querySelector('form');
     const fields = form.elements;
     const error = form.querySelector('[role=alert]');
@@ -174,7 +188,8 @@
         await app.saveCompanyInterview(request, {
           provider: fields.provider.value, date: date.toISOString(), url: fields.url.value
         });
-        render();
+        dialog.close();
+        saved();
         document.getElementById('companyOpportunitySummary').textContent = 'تم حفظ المقابلة وظهر الموعد في طلبات المتقدّم.';
       } catch (failure) {
         error.textContent = failure instanceof TypeError ? 'تعذّر حفظ موعد المقابلة.' : failure.message;
@@ -201,6 +216,123 @@
     };
   }
 
+  // The comparison stays on the page while the list is refreshed, one for jobs and one for training.
+  const comparisons = { job: {}, internship: {} };
+  function rankingPanel(rows, state, openRequest) {
+    const kind = applicantKind;
+    const saved = comparisons[kind];
+    const box = node('section', undefined, 'panel company-ranking');
+    box.hidden = rows.length === 0;
+    const form = node('form');
+    const select = node('select');
+    const posts = new Map();
+    for (const row of rows) posts.set(String(row.id), { title: row.title, count: (posts.get(String(row.id))?.count || 0) + 1 });
+    for (const [id, post] of posts) select.append(new Option(post.title + ' (' + post.count + ')', id));
+    select.value = posts.has(saved.post) ? saved.post : posts.has(state.opportunity) ? state.opportunity
+      : [...posts].sort((a, b) => b[1].count - a[1].count)[0]?.[0] || '';
+    select.dataset.userContent = '';
+    const count = node('input');
+    Object.assign(count, { type: 'number', min: 1, step: 1, required: true });
+    const limit = () => {
+      count.max = posts.get(select.value)?.count || 1;
+      count.value = Math.min(saved.count || 5, count.max);
+    };
+    limit();
+    const field = (label, control) => {
+      const wrap = node('label', label);
+      wrap.append(control);
+      return wrap;
+    };
+    const submit = node('button', 'رتّب المتقدمين', 'primary');
+    submit.type = 'submit';
+    form.append(field('الفرصة', select), field('عدد النتائج', count), submit);
+    const status = node('p', saved.message);
+    status.setAttribute('role', 'status');
+    const results = node('ol', undefined, 'company-ranking-results');
+    box.append(node('h3', 'قارن المتقدمين بالذكاء الاصطناعي'),
+      node('p', 'بيقرأ السير الذاتية ويقارنها بمتطلبات الفرصة. القرار بيضل إلك.', 'muted'), form, status, results);
+    select.disabled = count.disabled = submit.disabled = Boolean(saved.busy);
+
+    const people = new Map(rows.map(row => [row.applicationId, row]));
+    const result = saved.result;
+    const line = (entry, title, text, evidence) => {
+      const person = people.get(kind + '-' + entry.applicationId);
+      if (!person) return;
+      const item = node('li', undefined, entry.score === undefined ? 'is-unrated' : undefined);
+      const head = node('div', undefined, 'company-ranking-head');
+      const name = node('strong', person.name);
+      name.dataset.userContent = '';
+      head.append(name, node('span', title, 'company-label'));
+      const view = node('button', 'تفاصيل', 'secondary');
+      view.type = 'button';
+      view.onclick = () => openRequest(person.applicationId);
+      head.append(view);
+      item.append(head, node('p', text));
+      if (evidence) {
+        const quote = node('blockquote', evidence);
+        quote.dir = 'auto';
+        quote.dataset.userContent = '';
+        item.append(quote);
+      }
+      results.append(item);
+    };
+    if (result && saved.post === select.value) {
+      for (const entry of result.applicants) line(entry, entry.score + ' / 100', entry.reason, entry.evidence);
+      for (const entry of result.unevaluated) line(entry, 'غير مقيّم بالذكاء الاصطناعي', entry.reason === 'noResume'
+        ? 'لم يُرفق المتقدّم سيرة ذاتية. راجع بياناته يدويًا، فالطلب ما زال قائمًا.'
+        : 'تعذّرت قراءة نص السيرة المرفقة. افتح الملف وراجعه يدويًا.');
+    }
+    results.hidden = !results.children.length;
+    select.onchange = () => {
+      limit();
+      saved.post = select.value;
+      saved.result = null;
+      saved.message = status.textContent = '';
+      results.replaceChildren();
+      results.hidden = true;
+    };
+    const update = () => {
+      if (current === 'applicants' && !panel.querySelector('dialog[open]')) render();
+    };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (saved.busy || !form.reportValidity()) return;
+      Object.assign(saved, { post: select.value, count: Number(count.value), busy: true, result: null,
+        message: 'جاري قراءة السير ومقارنتها بالمتطلبات…' });
+      update();
+      try {
+        const answer = await app.rankCompanyApplicants(kind, saved.post, saved.count);
+        const outside = answer.analyzed - answer.applicants.length;
+        const summary = ['تم عرض ' + answer.applicants.length + ' من أصل ' + answer.total + ' طلبًا.'];
+        if (outside > 0) summary.push('تم إخفاء ' + outside + ' طلبات خارج العدد المطلوب.');
+        if (answer.unevaluated.length) summary.push('طلبات غير مقيّمة بالذكاء الاصطناعي: ' + answer.unevaluated.length + '.');
+        saved.result = answer;
+        saved.message = summary.join(' ');
+      } catch (error) {
+        saved.message = error instanceof TypeError ? 'تعذّر تحليل السير. حاول مجددًا.' : error.message;
+      } finally {
+        saved.busy = false;
+        update();
+      }
+    };
+    return box;
+  }
+
+  // Built the first time the messages section is opened.
+  const messagesBox = document.getElementById('companyMessages');
+  const chatInterview = interviewDialog(() => chat.saved());
+  document.body.append(chatInterview.dialog);
+  let chat, recipient = new URLSearchParams(location.search).get('recipient');
+  function openChat() {
+    chat ||= window.SaeiCompanyMessages.mount(messagesBox, {
+      closed: interviewClosed,
+      interview: { open: chatInterview.open, join: joinLink, date: interviewDate }
+    });
+    chat.refresh();
+    if (recipient) chat.open(recipient);
+    recipient = null;
+  }
+
   function show(kind) {
     current = kind;
     document
@@ -210,7 +342,9 @@
     document.getElementById('pageTitle').textContent = labels[kind];
     document.getElementById('breadcrumb').textContent = labels[kind];
     document.getElementById('pageDescription').textContent =
-      kind === 'applicants'
+      kind === 'messages'
+        ? 'راسل المتقدمين على فرصك وحدد مقابلاتهم.'
+        : kind === 'applicants'
         ? 'راجع الطلبات الواردة على فرص شركتك.'
         : 'أضف التفاصيل والمتطلبات وملف PDF لفرص شركتك.';
     document.getElementById('addButton').hidden = true;
@@ -274,7 +408,7 @@
       const publishing = await window.OfoqPublishing.read(form, { persisted: true });
       const saved = await app.saveCatalog('SaveOpportunity', {
         kind, id: values.id ? Number(values.id) : null,
-        title: values.title, description: values.description, requirements: values.requirements,
+        title: values.title, description: values.description, requirements: values.requirements, skills: values.skills,
         category: values.category, workMode: values.location, itemType: values.itemType, extra: values.extra,
         amount: values.offer === '' ? null : Number(values.offer),
         applicationFee: Number(values.applicationFee) || 0, deadline: values.deadline,
@@ -348,12 +482,19 @@
       requests = document.getElementById('companyJobApplicants');
     list.replaceChildren();
     requests.replaceChildren();
+    const messageView = current === 'messages';
     const applicantView = current === 'applicants';
-    controls.hidden = applicantView;
-    list.hidden = applicantView;
+    controls.hidden = applicantView || messageView;
+    list.hidden = applicantView || messageView;
+    messagesBox.hidden = !messageView;
     requests.hidden = !applicantView;
-    document.getElementById('newCompanyOpportunity').hidden = applicantView;
+    document.getElementById('newCompanyOpportunity').hidden = applicantView || messageView;
     document.getElementById('companyOpportunityTitle').textContent = labels[current];
+    if (messageView) {
+      document.getElementById('companyOpportunitySummary').textContent = '';
+      openChat();
+      return;
+    }
     if (applicantView) {
       const allRequests = app.companyApplications();
       const rows = allRequests.filter(row => row.kind === applicantKind);
@@ -394,6 +535,8 @@
       }
       statusFilter.value = state.status;
       toolbar.append(search, opportunity, statusFilter);
+      const openRow = new Map();
+      const ranking = rankingPanel(rows, state, id => openRow.get(id)?.());
       const tableWrap = node('div', undefined, 'panel table-scroll');
       const table = node('table', undefined, 'workspace-applicants');
       const headingRow = table.createTHead().insertRow();
@@ -412,8 +555,8 @@
       close.onclick = () => dialog.close();
       const details = node('div');
       dialog.append(close, details);
-      const interview = interviewDialog();
-      requests.append(tabs, toolbar, tableWrap, empty, dialog, interview.dialog);
+      const interview = interviewDialog(render);
+      requests.append(tabs, ranking, toolbar, tableWrap, empty, dialog, interview.dialog);
       const listed = [];
       function applyFilters() {
         const query = state.query.trim().toLowerCase();
@@ -502,17 +645,11 @@
           actions.append(portfolio);
         }
         card.append(heading, actions);
-        const open = !['مرفوض', 'تم التعيين', 'بدأ التدريب'].includes(request.status);
+        const open = !interviewClosed(request);
         const interviewLines = [];
         if (open && request.interviewAt && request.interviewUrl) {
           interviewLines.push(['موعد المقابلة', request.interviewAt]);
-          const zoom = request.interviewProvider === 'zoom';
-          const room = new URL(request.interviewUrl, location.href).searchParams.get('room');
-          const join = node('a', zoom ? 'الانضمام إلى مقابلة Zoom ↗' : 'الانضمام إلى مقابلة Jitsi ↗', 'secondary');
-          join.href = zoom ? request.interviewUrl : 'https://meet.jit.si/' + encodeURIComponent(room || '');
-          join.target = '_blank';
-          join.rel = 'noopener noreferrer';
-          actions.append(window.SaeiInterviewGate(join, request.interviewAt));
+          actions.append(joinLink(request));
         }
         if (open && request.proposedInterviewAt) interviewLines.push(['موعد اقترحه المتقدّم', request.proposedInterviewAt]);
         if (open) {
@@ -543,7 +680,11 @@
         const view = node('button', 'تفاصيل', 'secondary');
         view.type = 'button';
         view.onclick = () => { details.replaceChildren(card); dialog.showModal(); };
-        actionCell.append(view);
+        openRow.set(request.applicationId, view.onclick);
+        const write = node('button', 'مراسلة', 'secondary');
+        write.type = 'button';
+        write.onclick = () => { show('messages'); chat.open(request.recipientId); };
+        actionCell.append(view, write);
         const cv = actions.querySelector('a[href^="/application-documents/"]');
         if (cv) actionCell.append(cv.cloneNode(true));
         listed.push([request, row]);

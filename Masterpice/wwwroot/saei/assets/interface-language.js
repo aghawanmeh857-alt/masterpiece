@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json?v=final-22', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-25', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 
@@ -320,6 +320,17 @@
         [/^صفحة (\d+) من (\d+)$/, m => 'Page ' + m[1] + ' of ' + m[2]],
         [/^([\d.,]+) دولار · (?:(\d+) أسابيع|(أسبوع واحد)|أسبوعان) · (بسعر ثابت|مشروع مستمر)$/, m => '$' + m[1] + ' · ' + (m[2] ? m[2] + ' weeks' : m[3] ? '1 week' : '2 weeks') + ' · ' + (m[4] === 'بسعر ثابت' ? 'Fixed price' : 'Ongoing project')],
         [/^بند #(\d+)$/, m => 'Item #' + m[1]],
+        [/^((?:المهارات المطابقة المذكورة في السيرة: (.+?)\. )?)(خبرة مباشرة في تنفيذ مسار عمل مماثل يغطي عدة متطلبات\.|خبرة تنفيذ مباشرة في عدة أجزاء من المتطلبات\.|خبرة تطبيقية في جزء من المتطلبات أو في نموذج أولي مشابه\.|خبرة في أعمال قريبة من المطلوب\.|الأعمال الموثقة في السيرة لا تكفي لإثبات خبرة مرتبطة بالمطلوب\.)(?: مهارات تحتاج تحقق: (.+)\.)?$/, m =>
+          (m[2] ? 'Matching skills in the CV: ' + m[2].replaceAll('، ', ', ') + '. ' : '') + ({
+            'خبرة مباشرة': 'Direct experience delivering similar work that covers several requirements.',
+            'خبرة تنفيذ': 'Direct experience with several parts of the requirements.',
+            'خبرة تطبيقية': 'Practical experience with one part of the requirements or a similar prototype.',
+            'خبرة في': 'Experience with closely related work.',
+            'الأعمال الموثقة': 'The work documented in the CV is not enough to show relevant experience.'
+          })[m[3].split(' ').slice(0, 2).join(' ')] + (m[4] ? ' Skills to check: ' + m[4].replaceAll('، ', ', ') + '.' : '')],
+        [/^مقابلتك ل(وظيفة|تدريب|مشروع) «(.+)»\.$/, m => 'Your interview for the ' + ({وظيفة:'job',تدريب:'training',مشروع:'project'})[m[1]] + ' “' + m[2] + '”.'],
+        [/^مقابلتك مع (.+) ل(وظيفة|تدريب|مشروع) «(.+)»\.$/, m => 'Your interview with ' + m[1] + ' for the ' + ({وظيفة:'job',تدريب:'training',مشروع:'project'})[m[2]] + ' “' + m[3] + '”.'],
+        [/^وصلتك رسالة من (.+) على سعي\.$/, m => 'You have a message from ' + m[1] + ' on Saei.'],
         [/^سحب متقدّم طلبه على «(.+)»\.$/, m => 'An applicant withdrew from “' + m[1] + '”.'],
         [/^تم عرض (\d+) من أصل (\d+) طلبًا\.(?: تم إخفاء (\d+) طلبات خارج العدد المطلوب\.)?(?: طلبات غير مقيّمة بالذكاء الاصطناعي: (\d+)\.)?$/, m =>
           'Showing ' + m[1] + ' of ' + m[2] + ' applications.' + (m[3] ? ' ' + m[3] + ' outside the requested number are hidden.' : '') + (m[4] ? ' Not assessed by AI: ' + m[4] + '.' : '')],

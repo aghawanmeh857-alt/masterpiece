@@ -1,0 +1,51 @@
+/* Company chats. The message card styles match Account/Messages/messages.css. */
+#companyMessages { --chat-canvas: #f3eee8; --chat-sent: #ffe0cb; display: grid; grid-template-columns: 300px minmax(0, 1fr); height: clamp(520px, 72dvh, 780px); overflow: hidden; border: 1px solid var(--field-border); border-radius: 18px; background: var(--surface); }
+html[data-theme='dark'] #companyMessages { --chat-canvas: #0c1723; --chat-sent: #493327; }
+#companyMessages [hidden], #companyMessages[hidden] { display: none !important; }
+#companyMessages aside { display: flex; flex-direction: column; min-height: 0; padding-top: 20px; border-inline-end: 1px solid var(--field-border); }
+#companyMessages h2 { margin: 0; font-size: 20px; }
+#companyMessages aside > h2 { margin: 0 18px 14px; }
+#companyMessages aside > input { margin: 0 14px 12px; min-height: 44px; padding-inline: 16px; border: 1px solid var(--field-border); border-radius: 14px; background: var(--field-bg); color: inherit; font: inherit; font-size: 14px; }
+.company-peers { overflow-y: auto; scrollbar-width: thin; padding: 0 8px 12px; }
+.company-peers-empty { padding: 0 18px; font-size: 13px; }
+.company-peer { display: flex; width: 100%; align-items: center; gap: 12px; margin-bottom: 4px; padding: 10px; border: 0; border-radius: 14px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.company-peer:hover { background: var(--field-bg); }
+.company-peer[aria-current='true'] { background: #ff803f20; box-shadow: inset 0 0 0 1px #ff803f; }
+.company-peer > span:last-child { min-width: 0; }
+.company-peer :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.company-peer small, .company-chat-person small { color: var(--text-muted); font-size: 12px; }
+#companyMessages .member-avatar { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; background: #203d53; color: white; font-weight: 700; }
+#companyMessages .member-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.company-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.company-chat > header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 18px; border-bottom: 1px solid var(--field-border); }
+.company-chat-person { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+#companyMessages .company-chat-person h2 { font-size: 17px; }
+.company-chat > header > select { flex: 0 1 200px; min-width: 0; min-height: 44px; padding-inline: 10px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--field-bg); color: inherit; font: inherit; font-size: 13px; }
+.company-chat-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.company-chat-actions > :is(a, button) { display: inline-grid; place-items: center; min-height: 44px; padding: 8px 14px; font-size: 13px; text-decoration: none; }
+#companyMessages .chat-messages { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding: 24px clamp(14px, 3vw, 36px); background: var(--chat-canvas); }
+#companyMessages .chat-empty { margin: auto; padding: 24px; color: var(--text-muted); text-align: center; }
+#companyMessages .chat-message-row { align-self: flex-end; max-width: min(78%, 520px); }
+#companyMessages .chat-message-row.mine { align-self: flex-start; }
+#companyMessages .chat-message-sender { display: none; }
+#companyMessages .chat-bubble { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface); color: var(--text-main); font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+#companyMessages .chat-bubble.mine { background: var(--chat-sent); }
+#companyMessages .chat-message-meta { display: block; margin-top: 4px; color: var(--text-muted); font-size: 10px; text-align: end; }
+#companyMessages .chat-interview { white-space: normal; border: 1px solid var(--field-border); border-inline-start: 4px solid #ff7a30; }
+#companyMessages .chat-interview dl { display: grid; gap: 8px; margin: 10px 0 12px; }
+#companyMessages .chat-interview dt { font-size: 12px; opacity: .75; }
+#companyMessages .chat-interview dd { margin: 0; font-weight: 600; }
+#companyMessages .chat-interview dd small { display: block; font-weight: 400; opacity: .75; }
+#companyMessages .chat-interview a { display: block; padding: 10px 14px; border-radius: 10px; background: var(--action-bg, #173f45); color: var(--action-text, #fff); font-weight: 700; text-align: center; text-decoration: none; }
+.company-chat > form { display: flex; align-items: flex-end; gap: 10px; margin: 0; padding: 12px 16px; border-top: 1px solid var(--field-border); }
+.company-chat textarea { flex: 1; min-width: 0; height: 48px; padding: 10px 16px; resize: none; border: 1px solid var(--field-border); border-radius: 16px; background: var(--field-bg); color: inherit; font: inherit; font-size: 16px; line-height: 1.6; }
+.company-chat form button { min-height: 48px; }
+.company-chat-status { margin: 0; padding: 0 18px 10px; font-size: 13px; }
+.company-chat-status:empty { display: none; }
+@media (max-width: 900px) {
+  #companyMessages { grid-template-columns: minmax(0, 1fr); height: auto; }
+  #companyMessages aside { border-inline-end: 0; border-bottom: 1px solid var(--field-border); }
+  .company-peers { max-height: 220px; }
+  .company-chat { height: min(70dvh, 640px); min-height: 420px; }
+  .company-chat-actions, .company-chat-actions > * { flex: 1 1 auto; }
+}

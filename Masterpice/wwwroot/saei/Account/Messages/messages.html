@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" href="../../assets/branding/saei-logo.svg" />
 
     <link rel="stylesheet" href="../../assets/site-base.css" />
-    <link rel="stylesheet" href="messages.css?v=chat3" />
+    <link rel="stylesheet" href="messages.css?v=profile-link" />
     <link rel="stylesheet" href="../../assets/arabic-ui.css" />
     <script src="../../assets/publishers.js"></script>
     <script defer src="../../assets/arabic-ui.js"></script>
@@ -55,8 +55,10 @@
         </aside>
         <section class="account-panel chat-panel" aria-labelledby="chatName">
           <div class="chat-heading">
-            <span id="chatAvatar" hidden></span>
-            <div class="chat-identity"><h2 id="chatName">الرسائل</h2><p id="chatRole" dir="ltr"></p></div>
+            <a id="chatProfile" class="chat-person">
+              <span id="chatAvatar" hidden></span>
+              <div class="chat-identity"><h2 id="chatName">الرسائل</h2><p id="chatRole" dir="ltr"></p></div>
+            </a>
             <details id="chatOptions" hidden>
               <summary aria-label="خيارات المحادثة" title="خيارات المحادثة">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -118,6 +120,6 @@
     </footer>
 
     <script src="../../assets/theme.js"></script>
-    <script src="messages.js?v=chat3"></script>
+    <script src="messages.js?v=profile-link"></script>
   </body>
 </html>

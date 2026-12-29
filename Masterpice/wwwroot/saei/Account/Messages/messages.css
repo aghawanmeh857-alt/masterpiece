@@ -370,3 +370,11 @@ html[data-theme='dark'] body[data-page='messages'] {
 .thread-options :is(a,button):hover { background: var(--field-bg); }
 .chat-panel { scroll-margin-block: 16px; }
 .chat-messages { background: var(--field-bg); }
+
+/* Pictures and names that open the member's profile. */
+.chat-person { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; }
+.chat-person[href]:hover h2 { text-decoration: underline; text-underline-offset: 5px; }
+.member-profile { flex: none; border-radius: 50%; text-decoration: none; }
+:is(.chat-person[href], .member-profile):hover .member-avatar { box-shadow: 0 0 0 3px #ff7a30; }
+:is(.chat-person, .member-profile):focus-visible { outline: 3px solid #ff7a30; outline-offset: 3px; }
+html body .member-match > .member-open { flex: 1; display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; cursor: pointer; }

@@ -20,8 +20,15 @@
       for (const comment of comments) {
         const row = document.createElement('p');
         const author = document.createElement('strong');
+        const person = document.createElement(comment.userId && window.OfoqPublishers ? 'a' : 'span');
         row.className = 'detail-comment';
-        author.textContent = comment.name + ': ';
+        person.textContent = comment.name;
+        if (person.tagName === 'A') {
+          person.className = 'comment-author';
+          person.href = window.OfoqPublishers.url('Profile', comment.userId);
+          person.title = 'عرض البروفايل';
+        }
+        author.append(person, ': ');
         row.append(author, document.createTextNode(comment.text));
         list.append(row);
       }

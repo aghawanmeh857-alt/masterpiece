@@ -17,10 +17,13 @@ public sealed class PublicationCommentsController(ApplicationDbContext context) 
     {
         if (!await IsPublished(kind, id, cancellation)) return NotFound();
 
+        // Only members can open member accounts, so only they receive the id.
+        var member = SaeiPageAccess.RoleFor(User) == SaeiPageAccess.Member && User.Identity?.IsAuthenticated == true;
         var comments = await context.PublicationComments.AsNoTracking()
             .Where(comment => comment.Kind == kind && comment.PublicationId == id)
             .OrderByDescending(comment => comment.Id).Take(50)
-            .Select(comment => new { comment.Id, name = comment.AuthorName, comment.Text, comment.CreatedAt })
+            .Select(comment => new { comment.Id, name = comment.AuthorName, comment.Text, comment.CreatedAt,
+                userId = member ? comment.UserId : null })
             .ToListAsync(cancellation);
         return Json(comments);
     }
@@ -57,7 +60,7 @@ public sealed class PublicationCommentsController(ApplicationDbContext context) 
         context.PublicationComments.Add(comment);
         await context.SaveChangesAsync(cancellation);
 
-        return Json(new { comment.Id, name = comment.AuthorName, comment.Text, comment.CreatedAt });
+        return Json(new { comment.Id, name = comment.AuthorName, comment.Text, comment.CreatedAt, userId = comment.UserId });
     }
 
     private Task<bool> IsPublished(string kind, int id, CancellationToken cancellation) => kind switch

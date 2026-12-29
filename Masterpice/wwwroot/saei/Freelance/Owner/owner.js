@@ -132,9 +132,19 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
           const card = el('article', undefined, 'applicant-card'),
             heading = el('div', undefined, 'applicant-heading'),
             info = el('div'),
-            avatar = el('span', r.name.slice(0, 1), 'candidate-avatar');
+            avatar = el('a', r.name.slice(0, 1), 'candidate-avatar'),
+            name = el('h3'),
+            nameLink = el('a', r.name);
+          for (const link of [avatar, nameLink]) {
+            link.href = window.OfoqPublishers.url('Profile', r.application.recipientId);
+            link.title = 'عرض البروفايل';
+            link.dataset.userContent = '';
+          }
+          avatar.setAttribute('aria-hidden', 'true');
+          avatar.tabIndex = -1;
+          name.append(nameLink);
           info.append(
-            el('h3', r.name),
+            name,
             el('p', [r.specialty, r.experience, r.application.email].filter(Boolean).join(' · '))
           );
           heading.append(

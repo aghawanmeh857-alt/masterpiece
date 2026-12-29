@@ -63,6 +63,8 @@
       photo.hidden = false;
     }
     options.hidden = false;
+    get('chatProfile').href = window.OfoqPublishers.url('Profile', peer.id);
+    get('chatProfile').title = 'عرض البروفايل';
     selected = peer;
     get('chatName').textContent = peer.name;
     get('chatRole').textContent = '@' + peer.username;
@@ -100,6 +102,8 @@
     options.open = false;
     options.hidden = true;
     get('chatAvatar').hidden = true;
+    get('chatProfile').removeAttribute('href');
+    get('chatProfile').removeAttribute('title');
     get('chatName').textContent = peer.name || 'المحادثة';
     get('chatRole').textContent = '';
     selected = peer;
@@ -158,25 +162,34 @@
   }
 
   function memberRow(peer) {
-    const row = element('button', '', 'member-match');
-    row.type = 'button';
+    // The picture opens the profile, and the rest of the row opens the chat.
+    const row = element('div', '', 'member-match');
+    const chat = element('button', '', 'member-open');
+    chat.type = 'button';
     row.dataset.peer = peer.id;
     row.setAttribute('aria-current', String(selected?.id === peer.id));
-    row.title = 'فتح محادثة مع ' + peer.name;
+    chat.title = 'فتح محادثة مع ' + peer.name;
     const info = element('span', '', 'member-info');
     const name = element('strong', peer.name);
     name.dir = 'auto';
     const username = element('small', '@' + peer.username);
     username.dir = 'ltr';
     info.append(name, username);
-    row.onclick = async () => {
+    row.onclick = async event => {
+      if (event.target.closest('a')) return;
       await openPeer(peer);
       if (selected?.id === peer.id && !form.hidden) {
         input.focus({ preventScroll: true });
         panel.scrollIntoView({ block: 'nearest' });
       }
     };
-    row.append(avatar(peer), info);
+    const profile = element('a', '', 'member-profile');
+    profile.href = window.OfoqPublishers.url('Profile', peer.id);
+    profile.title = 'عرض البروفايل';
+    profile.setAttribute('aria-label', 'عرض البروفايل');
+    profile.append(avatar(peer));
+    chat.append(info);
+    row.append(profile, chat);
     return row;
   }
 

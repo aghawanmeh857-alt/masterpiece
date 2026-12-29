@@ -27,3 +27,8 @@ a.publisher-strip-account:hover bdi { text-decoration: underline; text-underline
 #profileAvatar.member-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .card-preview .publisher-strip { padding-bottom: 10px; border-bottom: 1px solid var(--card-stroke, #d2dce3); }
 #profileAvatar.member-avatar img { border: 3px solid #ff7a30; }
+.candidate-avatar[href] { text-decoration: none; }
+.candidate-avatar[href]:hover { box-shadow: 0 0 0 3px #ff7a30; }
+:is(.applicant-heading h3 a, .comment-author) { color: inherit; text-decoration: none; }
+:is(.applicant-heading h3 a, .comment-author):hover { text-decoration: underline; text-underline-offset: 4px; }
+:is(.applicant-heading h3 a, .comment-author):focus-visible { outline: 3px solid #ff7a30; outline-offset: 3px; border-radius: 4px; }

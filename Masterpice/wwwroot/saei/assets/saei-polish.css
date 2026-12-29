@@ -930,3 +930,23 @@ html body #mainContent .learning-art .art-label { color: #c4d6e6; }
 }
 html body #mainContent .featured-meta span { font-size: 12.5px; }
 @media (max-width: 720px) { html body .saei-standing > button { min-height: 40px; } }
+
+/* Match score of a ranked applicant, from red (far) to green (close). */
+.saei-match {
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px;
+  border: 1.5px solid var(--match); background: color-mix(in srgb, var(--match) 14%, transparent); color: var(--match-text);
+  font-size: 14px; font-weight: 700; line-height: 1.5; white-space: nowrap;
+}
+.saei-match b { font-size: 18px; font-weight: 800; }
+.saei-match i { width: 64px; height: 8px; border-radius: 8px; background: linear-gradient(var(--match), var(--match)) no-repeat right / var(--score) 100% color-mix(in srgb, var(--match) 25%, transparent); }
+[dir='ltr'] .saei-match i { background-position: left; }
+.saei-match.is-1 { --match: #cf3a45; --match-text: #9c1f2a; }
+.saei-match.is-2 { --match: #e0701c; --match-text: #8f3f06; }
+.saei-match.is-3 { --match: #d19a08; --match-text: #6f5000; }
+.saei-match.is-4 { --match: #6fa52a; --match-text: #3f6410; }
+.saei-match.is-5 { --match: #16845f; --match-text: #0b5f43; }
+[data-theme='dark'] .saei-match.is-1 { --match-text: #ffa3aa; }
+[data-theme='dark'] .saei-match.is-2 { --match-text: #ffb27d; }
+[data-theme='dark'] .saei-match.is-3 { --match-text: #f7d26a; }
+[data-theme='dark'] .saei-match.is-4 { --match-text: #bfe487; }
+[data-theme='dark'] .saei-match.is-5 { --match: #2fb888; --match-text: #84e3c0; }

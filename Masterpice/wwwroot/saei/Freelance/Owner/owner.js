@@ -163,7 +163,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
           if (result) {
             const assessment = el('div', undefined, 'applicant-ranking-result');
             const title = el('div', undefined, 'applicant-ranking-result-title');
-            title.append(el('strong', 'الترتيب ' + position), el('span', result.score + ' / 100', 'candidate-state'));
+            title.append(el('strong', 'الترتيب ' + position), window.SaeiMatch(result.score));
             assessment.append(title, el('p', result.reason));
             if (result.evidence) {
               const excerpt = el('blockquote', result.evidence);

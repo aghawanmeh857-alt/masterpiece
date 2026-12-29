@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json?v=final-31', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-32', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 

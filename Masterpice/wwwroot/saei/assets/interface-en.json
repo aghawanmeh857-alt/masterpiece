@@ -1,4 +1,9 @@
 {
+  "مطابقة ممتازة": "Excellent match",
+  "مطابقة جيدة": "Good match",
+  "مطابقة متوسطة": "Fair match",
+  "مطابقة ضعيفة": "Weak match",
+  "مطابقة ضعيفة جدًا": "Very weak match",
   "مقابلتك بدأت الآن": "Your interview has started",
   "ادخل المقابلة": "Join interview",
   "تم حذف فرصة قدّمت عليها": "An opportunity you applied to was deleted",

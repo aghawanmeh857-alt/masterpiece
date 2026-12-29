@@ -294,7 +294,7 @@
       const head = node('div', undefined, 'company-ranking-head');
       const name = node('strong', person.name);
       name.dataset.userContent = '';
-      head.append(name, node('span', title, 'company-label'));
+      head.append(name, entry.score === undefined ? node('span', title, 'company-label') : window.SaeiMatch(entry.score));
       const view = node('button', 'تفاصيل', 'secondary');
       view.type = 'button';
       view.onclick = () => openRequest(person.applicationId);
@@ -309,7 +309,7 @@
       results.append(item);
     };
     if (result && saved.post === select.value) {
-      for (const entry of result.applicants) line(entry, entry.score + ' / 100', entry.reason, entry.evidence);
+      for (const entry of result.applicants) line(entry, '', entry.reason, entry.evidence);
       for (const entry of result.unevaluated) line(entry, 'غير مقيّم بالذكاء الاصطناعي', entry.reason === 'noResume'
         ? 'لم يُرفق المتقدّم سيرة ذاتية. راجع بياناته يدويًا، فالطلب ما زال قائمًا.'
         : 'تعذّرت قراءة نص السيرة المرفقة. افتح الملف وراجعه يدويًا.');

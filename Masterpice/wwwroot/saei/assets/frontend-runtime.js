@@ -5,6 +5,23 @@
     window.SaeiDateLocale = localStorage.getItem('saei.interfaceLanguage') === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn';
   } catch { window.SaeiDateLocale = 'ar-JO-u-nu-latn'; }
   // Why the server refused a request that came back without a message of its own.
+  // How close an applicant is to what was asked for: the number, its name and a colour from red to green.
+  window.SaeiMatch = score => {
+    const [level, name] = score >= 80 ? [5, 'مطابقة ممتازة'] : score >= 60 ? [4, 'مطابقة جيدة']
+      : score >= 40 ? [3, 'مطابقة متوسطة'] : score >= 20 ? [2, 'مطابقة ضعيفة'] : [1, 'مطابقة ضعيفة جدًا'];
+    const badge = document.createElement('span');
+    badge.className = 'saei-match is-' + level;
+    const value = document.createElement('b');
+    value.dir = 'ltr';
+    value.textContent = score + '%';
+    const bar = document.createElement('i');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.style.setProperty('--score', score + '%');
+    const label = document.createElement('span');
+    label.textContent = name;
+    badge.append(value, bar, label);
+    return badge;
+  };
   window.SaeiRefusal = (status) => ({
     400: 'تغيّر الحساب المسجّل بهالمتصفح. حدّث الصفحة وحاول مرة ثانية.',
     404: 'هذا العنصر انحذف أو مش تابع لحسابك الحالي. حدّث الصفحة.'

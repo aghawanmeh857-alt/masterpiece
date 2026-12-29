@@ -138,3 +138,22 @@ html body.saei-admin #sidebar #navigation{scrollbar-width:thin;scrollbar-color:#
 .company-ranking-head button { margin-inline-start: auto; min-height: 44px; }
 .company-ranking-results p { margin: 6px 0 0; }
 .company-ranking-results blockquote { margin: 8px 0 0; padding-inline-start: 10px; border-inline-start: 3px solid #ff7a30; font-size: .88rem; }
+
+/* An amount that does not apply, such as the price of a free course. */
+#companyJobForm input:disabled,
+input[data-free-price]:disabled { opacity: .5; border-style: dashed; cursor: not-allowed; }
+
+/* One job or training of the company: status, title, facts and actions. */
+.company-opportunity-name { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+#main .company-opportunity-name .text-button { min-height: 0; padding: 0; }
+#main .company-opportunity-name > .text-button { min-height: 32px; font-size: 13px; }
+@media (min-width: 1000px) {
+  #main #companyJobList .company-opportunity-card { grid-template-columns: 6rem minmax(150px, 1fr) minmax(0, 2.4fr) 12rem; gap: 16px; }
+  #companyJobList .company-opportunity-card > .company-label { align-self: center; text-align: center; }
+  #companyJobList .company-opportunity-card > .row-actions { margin: 0; padding: 0; border: 0; }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  #main #companyJobList .company-opportunity-card { grid-template-columns: 6rem minmax(0, 1fr) 12rem; }
+  html body #main #companyJobList .company-opportunity-card dl { grid-column: 1 / -1; grid-row: 2; }
+}
+#main .company-opportunity-name h3, #main .company-opportunity-name h3 .text-button { font-size: 16px; }

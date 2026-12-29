@@ -24,7 +24,7 @@
     }
     const response = await fetch(new URL(path, social), options);
     const result = response.status === 204 ? null : await response.json().catch(() => null);
-    if (!response.ok) throw Object.assign(new Error(result?.error || 'تعذّر إتمام الطلب. حاول مرة ثانية.'), { status: response.status });
+    if (!response.ok) throw Object.assign(new Error(result?.error || window.SaeiRefusal(response.status) || 'تعذّر إتمام الطلب. حاول مرة ثانية.'), { status: response.status });
     return result;
   }
 

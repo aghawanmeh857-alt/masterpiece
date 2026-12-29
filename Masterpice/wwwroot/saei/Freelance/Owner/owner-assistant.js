@@ -179,7 +179,7 @@ export function mountOwnerAssistant({ app, project, actions }) {
         body: JSON.stringify({ message })
       });
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data) throw new Error(data?.reply || 'تعذّر تشغيل مساعد سعي. حاول مجددًا.');
+      if (!response.ok || !data) throw new Error(data?.reply || window.SaeiRefusal(response.status) || 'تعذّر تشغيل مساعد سعي. حاول مجددًا.');
 
       input.value = '';
       if (data.ranking) await actions.rank(data.ranking, data.ranking.count);

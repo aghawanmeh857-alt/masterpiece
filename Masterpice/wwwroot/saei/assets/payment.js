@@ -215,7 +215,7 @@
     const response = await fetch(new URL(action, checkoutUrl), options);
     const data = await response.json().catch(() => ({}));
     if (!response.ok || response.redirected) {
-      throw Object.assign(new Error(data.error || 'تعذّر الاتصال بالدفع. حدّث الصفحة وحاول مجددًا.'), { data });
+      throw Object.assign(new Error(data.error || window.SaeiRefusal(response.status) || 'تعذّر الاتصال بالدفع. حدّث الصفحة وحاول مجددًا.'), { data });
     }
     return data;
   }

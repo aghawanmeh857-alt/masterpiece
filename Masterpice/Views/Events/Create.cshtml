@@ -64,8 +64,8 @@
                 <span asp-validation-for="EndsAt" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Price" class="form-label">السعر بالدولار · صفر للمجاني</label>
-                <input asp-for="Price" min="0" class="form-control" type="number" step="any" />
+                <label asp-for="Price" class="form-label">السعر بالدولار</label>
+                <input asp-for="Price" data-free-price="price" min="0" class="form-control" type="number" step="any" />
                 <span asp-validation-for="Price" class="text-danger"></span>
             </div>
             <div class="mb-3">

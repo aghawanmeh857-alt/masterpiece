@@ -4,6 +4,11 @@
   try {
     window.SaeiDateLocale = localStorage.getItem('saei.interfaceLanguage') === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn';
   } catch { window.SaeiDateLocale = 'ar-JO-u-nu-latn'; }
+  // Why the server refused a request that came back without a message of its own.
+  window.SaeiRefusal = (status) => ({
+    400: 'تغيّر الحساب المسجّل بهالمتصفح. حدّث الصفحة وحاول مرة ثانية.',
+    404: 'هذا العنصر انحذف أو مش تابع لحسابك الحالي. حدّث الصفحة.'
+  })[status];
   // Keeps a "join" link closed until the interview starts, then opens it without a reload.
   window.SaeiInterviewGate = (link, startsAt) => {
     const start = new Date(startsAt).getTime();
@@ -269,7 +274,7 @@
                 ? 'You cannot apply for this project because you own it.'
                 : failure.error);
             }
-            throw new Error(failure.error || 'تعذّر حفظ الطلب. حاول مجددًا.');
+            throw new Error(failure.error || window.SaeiRefusal(response.status) || 'تعذّر حفظ الطلب. حاول مجددًا.');
           }
           return true;
         } catch (error) {
@@ -396,7 +401,7 @@
       });
       if (!reply.ok) {
         const result = await reply.json().catch(() => null);
-        throw new Error(result?.error || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
+        throw new Error(result?.error || window.SaeiRefusal(reply.status) || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
       }
       session.reviewApplication(kind + '-' + id, reviewLabels[status], 'company');
     };
@@ -409,7 +414,7 @@
         body: JSON.stringify({ count })
       });
       const result = await reply.json().catch(() => null);
-      if (!reply.ok || !result) throw new Error(result?.error || 'تعذّر تحليل السير. حاول مجددًا.');
+      if (!reply.ok || !result) throw new Error(result?.error || window.SaeiRefusal(reply.status) || 'تعذّر تحليل السير. حاول مجددًا.');
       return result;
     };
     session.saveCompanyInterview = async (request, values) => {
@@ -421,7 +426,7 @@
         body: JSON.stringify(values)
       });
       const result = await reply.json().catch(() => null);
-      if (!reply.ok || !result) throw new Error(result?.error || 'تعذّر حفظ موعد المقابلة.');
+      if (!reply.ok || !result) throw new Error(result?.error || window.SaeiRefusal(reply.status) || 'تعذّر حفظ موعد المقابلة.');
       Object.assign(request, result);
     };
     session.storeProject = (project) => {
@@ -543,7 +548,7 @@
         body: values && !form ? JSON.stringify(values) : values
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(result?.error || 'تعذّر حفظ بيانات الحساب. حاول مجددًا.');
+      if (!response.ok) throw new Error(result?.error || window.SaeiRefusal(response.status) || 'تعذّر حفظ بيانات الحساب. حاول مجددًا.');
       return result;
     };
 

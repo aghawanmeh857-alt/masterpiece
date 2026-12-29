@@ -62,7 +62,7 @@
           body: JSON.stringify({ provider: fields.provider.value, date: chosen.toISOString(), url: fields.url.value })
         });
         const result = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(result?.error || 'تعذّر حفظ موعد المقابلة.');
+        if (!response.ok) throw new Error(result?.error || window.SaeiRefusal(response.status) || 'تعذّر حفظ موعد المقابلة.');
         dialog.close();
         saved();
       } catch (failure) {

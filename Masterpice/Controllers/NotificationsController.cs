@@ -33,7 +33,18 @@ public sealed class NotificationsController(ApplicationDbContext db, SaeiNotific
             var items = await notifications.OrderByDescending(row => row.Id).Take(30)
                 .Select(row => new { row.Id, row.Title, row.Message, row.Link, row.CreatedAt, row.ReadAt, row.MeetingAt })
                 .ToListAsync(cancellation);
-            return Json(new { unread, items });
+            var open = items.Any(row => row.Title == InterviewReminders.NowTitle)
+                ? await reminders.OpenAsync(userId, cancellation) : [];
+            return Json(new
+            {
+                unread,
+                items = items.Select(row => new
+                {
+                    row.Id, row.Title, row.Message, row.Link, row.CreatedAt, row.ReadAt, row.MeetingAt,
+                    joinUrl = row.Title != InterviewReminders.NowTitle ? null
+                        : open.FirstOrDefault(meeting => meeting.At == row.MeetingAt && meeting.Message == row.Message)?.Url
+                })
+            });
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {

@@ -805,3 +805,16 @@ a:focus-visible {
 .stage-footer #meetingStatus { font-size: 14px; }
 #inviteBox button { width: 100%; margin-top: 12px; }
 @media (max-width: 600px) { #callButtons, #callButtons button { flex: 1 1 auto; } }
+
+/* Call buttons are icons: a line through the icon means it is off. */
+.stage-footer #callButtons button { display: grid; flex: none; place-items: center; width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 50%; }
+#callButtons svg { width: 24px; height: 24px; }
+#callButtons .off-line { display: none; }
+#callButtons .is-off .off-line { display: inline; }
+#callButtons .is-off { border-color: #c62f3b; background: #c62f3b; color: #fff; }
+#callButtons #leaveMeeting { width: 64px; border: 0; border-radius: 26px; background: #c62f3b; color: #fff; cursor: pointer; }
+#callButtons #leaveMeeting:hover { background: #a82530; }
+#callButtons button:focus-visible { outline: 3px solid #1b6fa8; outline-offset: 3px; }
+#peerMuted:not([hidden]) { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+#peerMuted svg { width: 20px; height: 20px; }
+@media (max-width: 600px) { #callButtons { flex: 1 1 100%; justify-content: center; } }

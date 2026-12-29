@@ -287,7 +287,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
           body: JSON.stringify({ count })
         });
         const data = await response.json().catch(() => null);
-        if (!response.ok || !data) throw new Error(data?.error || 'تعذّر تحليل السير. حاول مجددًا.');
+        if (!response.ok || !data) throw new Error(data?.error || window.SaeiRefusal(response.status) || 'تعذّر تحليل السير. حاول مجددًا.');
         await showRanking(data, count);
       } catch (error) {
         rankingStatus.textContent = error.message || 'تعذّر تحليل السير. حاول مجددًا.';
@@ -316,7 +316,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
       });
       if (!response.ok) {
         const result = await response.json().catch(() => null);
-        throw new Error(result?.error || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
+        throw new Error(result?.error || window.SaeiRefusal(response.status) || 'تعذّر حفظ حالة الطلب. حاول مجددًا.');
       }
       record.application.status = reviewStates[status];
       render();
@@ -438,7 +438,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
           })
         });
         const result = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(result?.error || 'تعذّر حفظ موعد المقابلة.');
+        if (!response.ok) throw new Error(result?.error || window.SaeiRefusal(response.status) || 'تعذّر حفظ موعد المقابلة.');
         Object.assign(record.application, result);
         $('meetingDialog').close();
         render();

@@ -79,12 +79,12 @@
             </div>
             <div class="mb-3">
                 <label asp-for="Price" class="form-label"></label>
-                <input asp-for="Price" class="form-control" type="number" step="any" />
+                <input asp-for="Price" data-free-price="fee" class="form-control" type="number" step="any" />
                 <span asp-validation-for="Price" class="text-danger"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="MonthlyStipend" class="form-label"></label>
-                <input asp-for="MonthlyStipend" class="form-control" type="number" step="any" />
+                <input asp-for="MonthlyStipend" data-free-price="stipend" class="form-control" type="number" step="any" />
                 <span asp-validation-for="MonthlyStipend" class="text-danger"></span>
             </div>
             <div class="mb-3">

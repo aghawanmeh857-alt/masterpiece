@@ -64,6 +64,7 @@ builder.Services.AddSingleton<PublishedCovers>();
 builder.Services.AddSingleton<ApplicationDocuments>();
 builder.Services.AddSingleton<CompanyDocuments>();
 builder.Services.AddScoped<ContentFiles>();
+builder.Services.AddScoped<RemovalNotices>();
 builder.Services.AddScoped<ContentRemoval>();
 builder.Services.AddScoped<UserRemoval>();
 builder.Services.AddScoped<Masterpice.Services.ConfirmationMail>();

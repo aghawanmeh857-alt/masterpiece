@@ -141,3 +141,37 @@
 .saei-meeting-reminder button { min-height: 40px; min-width: 40px; padding: 6px 14px; border: 0; border-radius: 10px; font: inherit; cursor: pointer; }
 .saei-reminder-open { background: #ff7a30; color: #17263a; font-weight: 700 !important; }
 .saei-reminder-close { background: transparent; color: inherit; }
+
+/* Enters an interview straight from its notification. */
+.saei-notification-join {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px;
+  border-radius: 10px; background: #ff7a30; color: #17263a !important; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.saei-notification-list .saei-notification-join { margin: 0 14px 14px; }
+.saei-notification-join:focus-visible { outline: 3px solid #1b6fa8; outline-offset: 2px; }
+
+/* One notification: icon, text and, when an interview is open, its button, all inside one card. */
+.saei-notification-list { gap: 10px; }
+.saei-notification-card {
+  display: grid; overflow: hidden; border: 1px solid var(--field-border, #cdd8e1); border-radius: 14px;
+  background: var(--surface, #fff); transition: border-color .15s;
+}
+.saei-notification-card:hover { border-color: #ff7a30; }
+.saei-notification-card.is-unread { background: color-mix(in srgb, #ff7a30 7%, var(--surface, #fff)); }
+.saei-notification-card .saei-notification-link {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 0; border-radius: 0; background: transparent; cursor: pointer;
+}
+.saei-notification-card .saei-notification-link:focus-visible { outline: 3px solid #1b6fa8; outline-offset: -3px; }
+.saei-notification-text { display: grid; flex: 1; gap: 3px; min-width: 0; font-size: 14px; font-weight: 400; line-height: 1.7; overflow-wrap: anywhere; }
+.saei-notification-text strong { font-size: 15px; font-weight: 700; }
+.saei-notification-text small { font-size: 12.5px; }
+.is-unread .saei-notification-text strong::after {
+  content: ''; display: inline-block; width: 8px; height: 8px; margin-inline-start: 8px; border-radius: 50%; background: #ff7a30; vertical-align: middle;
+}
+.saei-notification-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #1b6fa81f; color: #1b6fa8; }
+.saei-notification-icon svg { width: 21px; height: 21px; }
+.saei-notification-icon.is-meeting { background: #ff7a302b; color: #b8480c; }
+.saei-notification-icon.is-removed { background: #c62f3b1f; color: #c62f3b; }
+[data-theme='dark'] .saei-notification-icon { color: #8cc8f2; }
+[data-theme='dark'] .saei-notification-icon.is-meeting { color: #ffa26e; }
+[data-theme='dark'] .saei-notification-icon.is-removed { color: #ff9aa2; }

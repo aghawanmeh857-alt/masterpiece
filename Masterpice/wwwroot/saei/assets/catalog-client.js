@@ -61,14 +61,23 @@
     };
   }
 
+  // Refusals that come from the server without a message of their own.
+  const refusals = {
+    400: 'تغيّر الحساب المسجّل بهالمتصفح. حدّث الصفحة وحاول مرة ثانية.',
+    404: 'هذا المنشور انحذف أو مش تابع لحسابك الحالي. حدّث الصفحة، وأضفه من جديد إذا بدك ياه.'
+  };
+
   async function request(root, action, options = {}, kind) {
     const url = new URL('Catalog/' + action, root);
     if (kind) url.searchParams.set('kind', kind);
-    const response = await fetch(url, { cache: 'no-store', redirect: 'error', ...options });
+    const response = await fetch(url, { cache: 'no-store', redirect: 'error', ...options }).catch((error) => {
+      if (options.method !== 'POST' || !(error instanceof TypeError)) throw error;
+      throw new Error('انتهى تسجيل الدخول أو انقطع الاتصال. حدّث الصفحة وحاول مرة ثانية.');
+    });
     if (response.status === 204) return;
     const json = response.headers.get('Content-Type')?.includes('application/json');
     const result = json ? await response.json() : null;
-    if (!response.ok || !json) throw new Error(result?.message || 'تعذّر إكمال الطلب. حاول مرة ثانية.');
+    if (!response.ok || !json) throw new Error(result?.message || refusals[response.status] || 'تعذّر إكمال الطلب. حاول مرة ثانية.');
     return result;
   }
 

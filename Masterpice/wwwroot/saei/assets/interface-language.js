@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json?v=final-25', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-30', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 
@@ -328,6 +328,9 @@
             'خبرة في': 'Experience with closely related work.',
             'الأعمال الموثقة': 'The work documented in the CV is not enough to show relevant experience.'
           })[m[3].split(' ').slice(0, 2).join(' ')] + (m[4] ? ' Skills to check: ' + m[4].replaceAll('، ', ', ') + '.' : '')],
+        [/^تم حذف (وظيفة|تدريب|مشروع|دورة|فعالية) «(.+)» من قبل (إدارة سعي|الشركة|صاحب المشروع)، وانتهى (طلبك|تسجيلك)\.$/, m => 'The ' + ({وظيفة:'job',تدريب:'training',مشروع:'project',دورة:'course',فعالية:'event'})[m[1]] + ' “' + m[2] + '” was deleted by ' + ({'إدارة سعي':'Saei administration','الشركة':'the company','صاحب المشروع':'the project owner'})[m[3]] + '. Your ' + (m[4] === 'طلبك' ? 'application' : 'registration') + ' has ended.'],
+        [/^تم حذف (وظيفة|تدريب|مشروع) «(.+)» من حسابك من قبل إدارة سعي\.$/, m => 'The ' + ({وظيفة:'job',تدريب:'training',مشروع:'project',دورة:'course',فعالية:'event'})[m[1]] + ' “' + m[2] + '” was deleted from your account by Saei administration.'],
+        [/^تم حذف شركة «(.+)» مع وظائفها وتدريباتها من قبل إدارة سعي\.$/, m => 'The company “' + m[1] + '” was deleted with its jobs and training by Saei administration.'],
         [/^مقابلتك ل(وظيفة|تدريب|مشروع) «(.+)»\.$/, m => 'Your interview for the ' + ({وظيفة:'job',تدريب:'training',مشروع:'project'})[m[1]] + ' “' + m[2] + '”.'],
         [/^مقابلتك مع (.+) ل(وظيفة|تدريب|مشروع) «(.+)»\.$/, m => 'Your interview with ' + m[1] + ' for the ' + ({وظيفة:'job',تدريب:'training',مشروع:'project'})[m[2]] + ' “' + m[3] + '”.'],
         [/^وصلتك رسالة من (.+) على سعي\.$/, m => 'You have a message from ' + m[1] + ' on Saei.'],

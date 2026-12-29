@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1"
     /><meta name="theme-color" content="#f3f6fb" /><title>غرفة المقابلة — سعي</title
     ><link rel="icon" href="../assets/branding/saei-logo.svg" />
-    <link rel="stylesheet" href="meeting.css?v=room" />
+    <link rel="stylesheet" href="meeting.css?v=icons" />
     <link rel="stylesheet" href="../assets/arabic-ui.css" />
     <script src="../assets/publishers.js"></script>
     <link rel="stylesheet" href="../assets/fonts.css" />
@@ -46,16 +46,16 @@
           <div id="meet" hidden>
             <video id="peerVideo" autoplay playsinline></video>
             <div id="peerCard"><span id="peerInitial" aria-hidden="true">؟</span><strong id="peerName" data-user-content>الطرف الآخر</strong></div>
-            <span id="peerMuted" hidden>صوت الطرف الآخر مكتوم</span>
+            <span id="peerMuted" role="img" aria-label="صوت الطرف الآخر مكتوم" title="صوت الطرف الآخر مكتوم" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="off-line" d="M4 4l16 16"/></svg></span>
             <video id="selfVideo" autoplay playsinline muted aria-label="صورتك"></video>
           </div>
           <div class="stage-footer">
             <div><p id="meetingStatus" role="status">جارٍ تحميل المقابلة…</p>
               <p id="mediaNote" hidden>الكاميرا أو الميكروفون مش متاح. راجع إذن المتصفح، أو سكّر البرنامج اللي بيستخدمه.</p></div>
             <div id="callButtons" hidden>
-              <button id="toggleMic" class="secondary" type="button">كتم الصوت</button>
-              <button id="toggleCamera" class="secondary" type="button">إيقاف الكاميرا</button>
-              <button id="leaveMeeting" class="primary" type="button">مغادرة المقابلة</button>
+              <button id="toggleMic" class="secondary" type="button" aria-label="كتم الصوت" title="كتم الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="off-line" d="M4 4l16 16"/></svg></button>
+              <button id="toggleCamera" class="secondary" type="button" aria-label="إيقاف الكاميرا" title="إيقاف الكاميرا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-4v12l-6-4Z"/><path class="off-line" d="M4 4l16 16"/></svg></button>
+              <button id="leaveMeeting" type="button" aria-label="مغادرة المقابلة" title="مغادرة المقابلة"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-3.6 0-6.9 1-9.4 2.9-.8.6-1 1.7-.6 2.6l.8 1.7c.4.8 1.3 1.2 2.1.9l2.6-.9c.7-.2 1.2-.9 1.2-1.7v-1.7a13 13 0 0 1 6.6 0v1.7c0 .8.5 1.5 1.2 1.7l2.6.9c.8.3 1.7-.1 2.1-.9l.8-1.7c.4-.9.2-2-.6-2.6A15.600 15.600 0 0 0 12 9Z"/></svg></button>
             </div>
           </div>
         </section>
@@ -80,5 +80,5 @@
     </main
     >
     <script defer src="../assets/theme.js"></script>
-    <script type="module" src="meeting.js?v=room"></script> </body
+    <script type="module" src="meeting.js?v=icons"></script> </body
 ></html>

@@ -42,7 +42,7 @@
     if (!document.querySelector('link[data-saei-assistant-style]')) {
       const stylesheet = el('link');
       stylesheet.rel = 'stylesheet';
-      stylesheet.href = new URL('assets/account-assistant.css?v=2', site).href;
+      stylesheet.href = new URL('assets/account-assistant.css?v=4', site).href;
       stylesheet.dataset.saeiAssistantStyle = 'true';
       document.head.append(stylesheet);
     }
@@ -77,7 +77,23 @@
     dialog.append(heading, readAll, status, list);
     document.body.append(dialog);
 
+    const icons = {
+      meeting: '<rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-4v12l-6-4Z"/>',
+      removed: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+      message: '<path d="M4 5h16v11H9l-5 4Z"/>',
+      other: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'
+    };
+    function iconFor(item) {
+      const kind = item.meetingAt ? 'meeting' : item.title.startsWith('تم حذف') ? 'removed'
+        : item.link.includes('recipient=') ? 'message' : 'other';
+      const icon = el('span', '', 'saei-notification-icon is-' + kind);
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[kind] + '</svg>';
+      return icon;
+    }
+
     let refreshing = false;
+    let startTimer;
     async function update() {
       if (refreshing) return;
       refreshing = true;
@@ -90,17 +106,25 @@
         trigger.setAttribute('aria-label', result.unread ? 'الإشعارات، ' + result.unread + ' غير مقروءة' : 'الإشعارات');
         readAll.disabled = result.unread === 0;
         remind(result.items);
+        // An interview that is about to start is announced at its time, not at the next check.
+        const waits = result.items.map(item => new Date(item.meetingAt || 0) - Date.now()).filter(left => left > 0);
+        clearTimeout(startTimer);
+        if (waits.length && Math.min(...waits) < 35000) startTimer = setTimeout(update, Math.min(...waits) + 500);
         list.replaceChildren();
         status.textContent = result.items.length ? '' : 'ما عندك إشعارات حاليًا.';
         for (const item of result.items) {
-          const row = el('li');
+          const row = el('li', '', 'saei-notification-card');
+          row.classList.toggle('is-unread', !item.readAt);
           const button = el('button', '', 'saei-notification-link');
           button.type = 'button';
-          if (!item.readAt) button.classList.add('is-unread');
-          button.append(el('strong', item.title), el('span', item.message), el('small', date(item.createdAt)));
-          if (item.meetingAt) button.append(el('span', 'الموعد: ' + date(item.meetingAt)));
+          // An interview shows its own time; anything else shows when it arrived.
+          const text = el('span', '', 'saei-notification-text');
+          text.append(el('strong', item.title), el('span', item.message),
+            el('small', item.meetingAt ? 'الموعد: ' + date(item.meetingAt) : date(item.createdAt)));
+          button.append(iconFor(item), text);
           button.addEventListener('click', () => openItem(item, button));
           row.append(button);
+          if (item.joinUrl) row.append(joinLink(item));
           list.append(row);
         }
       } catch {
@@ -130,10 +154,31 @@
       }
     }
 
+    // Opens the interview itself: the site's room here, or Zoom in a new tab.
+    function joinLink(item, done) {
+      const link = el('a', 'ادخل المقابلة', 'saei-notification-join');
+      const target = new URL(item.joinUrl, appRoot);
+      const inside = target.origin === site.origin;
+      link.href = target.href;
+      if (!inside) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      link.addEventListener('click', event => {
+        if (inside) {
+          event.preventDefault();
+          openItem({ ...item, link: target.href }, link);
+        } else markRead(item.id + '/read').then(update).catch(() => {});
+        done?.();
+      });
+      return link;
+    }
+
     // An interview reminder also appears on the page itself, once in each tab.
     function remind(items) {
       const titles = ['تذكير: عندك مقابلة خلال ساعة', 'مقابلتك بتبدأ خلال دقائق'];
-      const item = items.find(row => titles.includes(row.title) && !row.readAt && new Date(row.meetingAt) > Date.now());
+      const item = items.find(row => !row.readAt && (row.joinUrl ||
+        titles.includes(row.title) && new Date(row.meetingAt) > Date.now()));
       if (!item) return;
       try {
         const key = 'saei.reminder.' + item.id;
@@ -147,9 +192,13 @@
       banner.setAttribute('role', 'alert');
       const text = el('div');
       text.append(el('strong', item.title), el('span', item.message), el('small', date(item.meetingAt)));
-      const open = el('button', 'فتح', 'saei-reminder-open');
-      open.type = 'button';
-      open.addEventListener('click', () => { banner.remove(); openItem(item, open); });
+      let open;
+      if (item.joinUrl) open = joinLink(item, () => banner.remove());
+      else {
+        open = el('button', 'فتح', 'saei-reminder-open');
+        open.type = 'button';
+        open.addEventListener('click', () => { banner.remove(); openItem(item, open); });
+      }
       const hide = el('button', '×', 'saei-reminder-close');
       hide.type = 'button';
       hide.setAttribute('aria-label', 'إغلاق');

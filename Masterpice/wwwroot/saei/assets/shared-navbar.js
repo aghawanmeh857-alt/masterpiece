@@ -69,7 +69,7 @@
   script.replaceWith(header);
   if (mode !== "auth") {
     const notifications = document.createElement("script");
-    notifications.src = new URL("assets/notifications.js?v=4", root).href;
+    notifications.src = new URL("assets/notifications.js?v=6", root).href;
     document.head.append(notifications);
   }
   if (script.dataset.workspace !== undefined) {

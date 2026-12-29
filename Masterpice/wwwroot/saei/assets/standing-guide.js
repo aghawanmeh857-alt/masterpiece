@@ -50,7 +50,7 @@ export function mount(language, assets) {
       if (!window.SaeiAccountToolsReady) {
         loadingScript ??= new Promise((resolve, reject) => {
           const script = document.createElement('script');
-          script.src = new URL('notifications.js?v=4', assets).href;
+          script.src = new URL('notifications.js?v=6', assets).href;
           script.onload = resolve;
           script.onerror = () => { loadingScript = undefined; script.remove(); reject(new Error()); };
           document.head.append(script);

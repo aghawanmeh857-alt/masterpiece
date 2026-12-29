@@ -164,7 +164,7 @@
           body: JSON.stringify({ date: date.toISOString() })
         });
         const result = await response.json().catch(() => null);
-        if (!response.ok || !result) throw new Error(result?.error || 'تعذّر إرسال الموعد.');
+        if (!response.ok || !result) throw new Error(result?.error || window.SaeiRefusal(response.status) || 'تعذّر إرسال الموعد.');
         item.proposedInterviewAt = result.proposedInterviewAt;
         const shared = app.applications.find(row => row.kind === item.kind && row.id === item.id);
         if (shared) shared.proposedInterviewAt = result.proposedInterviewAt;
@@ -252,7 +252,7 @@
             });
             if (!response.ok) {
               const failure = await response.json().catch(() => null);
-              throw new Error(failure?.error || 'تعذّر سحب الطلب. حدّث الصفحة وحاول مجددًا.');
+              throw new Error(failure?.error || window.SaeiRefusal(response.status) || 'تعذّر سحب الطلب. حدّث الصفحة وحاول مجددًا.');
             }
           } catch (error) {
             alert(error instanceof TypeError ? 'تعذّر سحب الطلب. حدّث الصفحة وحاول مجددًا.' : error.message);

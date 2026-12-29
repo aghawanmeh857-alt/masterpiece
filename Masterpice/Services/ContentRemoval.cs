@@ -12,7 +12,7 @@ public sealed record RemovalPreview(int Id, string Kind, string Title, IReadOnly
     // Accounts are identified by text; every other record uses its number.
     public string? Key { get; init; }
 }
-public sealed class ContentRemoval(ApplicationDbContext db, ContentFiles files)
+public sealed class ContentRemoval(ApplicationDbContext db, ContentFiles files, RemovalNotices notices)
 {
     public static string Label(string? value) => value?.ToLowerInvariant() switch
     {
@@ -51,6 +51,7 @@ public sealed class ContentRemoval(ApplicationDbContext db, ContentFiles files)
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var plan = await Prepare(kind, id, owner, ct);
         if (plan == null || plan.Preview.Stamp != stamp) return false;
+        await notices.AddAsync(kind, id, owner, ct);
         await plan.Preserve();
         foreach (var step in plan.Steps) await step.Delete();
         if (await plan.Remove() != 1) return false;

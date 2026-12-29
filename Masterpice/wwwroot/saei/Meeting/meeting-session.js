@@ -87,8 +87,10 @@ export function initializeMeeting() {
       ['toggleCamera', media.getVideoTracks()[0], 'إيقاف الكاميرا', 'تشغيل الكاميرا']
     ]) {
       get(id).disabled = !track;
-      get(id).textContent = track?.enabled ? on : off;
-      get(id).setAttribute('aria-pressed', String(!!track?.enabled));
+      // The icon shows the state; the name is for the tooltip and screen readers.
+      get(id).title = track?.enabled ? on : off;
+      get(id).setAttribute('aria-label', get(id).title);
+      get(id).classList.toggle('is-off', !track?.enabled);
     }
     get('selfVideo').hidden = !media.getVideoTracks()[0]?.enabled;
   }

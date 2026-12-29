@@ -16,6 +16,12 @@
   form.addEventListener('reset', () => {
     editingId = null;
   });
+  // A new project must not be saved over one whose editing was closed without saving.
+  get('openPost').addEventListener('click', () => {
+    if (!editingId) return;
+    form.reset();
+    get('postName').value = app.profile.name;
+  });
   const text = (card, selector, value) => {
     card.querySelector(selector).textContent = value;
   };

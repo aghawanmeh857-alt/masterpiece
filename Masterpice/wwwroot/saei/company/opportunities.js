@@ -54,10 +54,26 @@
   const form = dialog.querySelector('form'),
     status = dialog.querySelector('#companyJobStatus');
   window.OfoqPublishing.mount(form);
+  const feeChoiceField = node('label', 'نوع رسوم التدريب');
+  const feeChoice = node('select');
+  feeChoice.append(new Option('بدون رسوم', 'free'), new Option('برسوم', 'paid'));
+  feeChoiceField.append(feeChoice);
   const feeField = node('label');
   feeField.innerHTML =
-    'رسوم التدريب على المتدرّب بالدولار — صفر للمجاني<input name="applicationFee" type="number" min="0" max="100000" step="0.01" value="0"><small>رسوم يدفعها المتدرّب للالتحاق. ضع صفرًا إذا كان التدريب دون رسوم.</small>';
-  form.querySelector('.company-editor-grid').append(feeField);
+    'رسوم التدريب على المتدرّب بالدولار<input name="applicationFee" type="number" min="0.01" max="100000" step="0.01"><small>رسوم يدفعها المتدرّب للالتحاق.</small>';
+  form.querySelector('.company-editor-grid').append(feeChoiceField, feeField);
+  // The amounts can be typed only when the training is paid or has a fee.
+  const updatePrices = () => {
+    const training = form.elements.kind.value === 'internships';
+    const { offer, applicationFee } = form.elements;
+    window.SaeiFreePrice.set(offer, !training || form.elements.extra.value === 'paid');
+    offer.required = training && !offer.disabled;
+    offer.min = training ? '0.01' : '0';
+    offer.placeholder = training ? '' : 'اختياري';
+    window.SaeiFreePrice.set(applicationFee, training && feeChoice.value === 'paid');
+  };
+  form.elements.extra.addEventListener('change', updatePrices);
+  feeChoice.addEventListener('change', updatePrices);
   const options = (field, rows, value) => {
     field.replaceChildren(
       ...rows.map(([key, label]) => {
@@ -71,10 +87,16 @@
   function edit(kind, record = null) {
     form.reset();
     status.textContent = '';
+    // A form reset keeps hidden fields, so a new post would be saved over the last edited one.
+    form.elements.id.value = '';
     form.elements.kind.value = kind;
-    feeField.hidden = kind !== 'internships';
-    form.elements.applicationFee.disabled = kind !== 'internships';
-    form.elements.applicationFee.value = record?.applicationFee || 0;
+    feeChoiceField.hidden = feeField.hidden = kind !== 'internships';
+    feeChoice.value = record?.applicationFee > 0 ? 'paid' : 'free';
+    for (const field of [form.elements.applicationFee, form.elements.offer]) {
+      field.disabled = false;
+      delete field.dataset.amount;
+    }
+    form.elements.applicationFee.value = record?.applicationFee || '';
     options(
       form.elements.itemType,
       kind === 'jobs'
@@ -126,7 +148,8 @@
           ? record[key].join('\n')
           : (record[key] ?? '');
     form.elements.skills.value = (record?.skills || []).join('، ');
-    form.elements.offer.value = record?.amount ?? '';
+    form.elements.offer.value = record?.amount || '';
+    updatePrices();
     window.OfoqPublishing.fill(form, record || {});
     const submit = form.querySelector('[type=submit]');
     submit.textContent = record ? 'حفظ التعديلات' : 'نشر الفرصة';
@@ -410,7 +433,7 @@
         kind, id: values.id ? Number(values.id) : null,
         title: values.title, description: values.description, requirements: values.requirements, skills: values.skills,
         category: values.category, workMode: values.location, itemType: values.itemType, extra: values.extra,
-        amount: values.offer === '' ? null : Number(values.offer),
+        amount: values.offer ? Number(values.offer) : null,
         applicationFee: Number(values.applicationFee) || 0, deadline: values.deadline,
         publisherDetails: publishing.details.join('\n')
       }, window.OfoqPublishing.fileChanges(form));
@@ -724,7 +747,7 @@
         }
         card.append(
           node('span', stateOf(row) === 'expired' ? 'منتهية' : row.status === 'published' ? 'منشورة' : 'متوقفة', 'company-label'),
-          node('h3', row.title),
+          node('div', undefined, 'company-opportunity-name'),
           node('p', row.description)
         );
         const info = node('dl');
@@ -739,7 +762,10 @@
           info.append(group);
         }
         card.append(info);
-        const heading = card.querySelector('h3');
+        // The attachment sits under the title, so the row keeps the same columns with or without it.
+        const heading = node('h3', row.title);
+        const name = card.querySelector('.company-opportunity-name');
+        name.append(heading);
         heading.dataset.userContent = '';
         card.querySelector('p').dataset.userContent = '';
         const details = node('button',row.title,'text-button');
@@ -779,7 +805,7 @@
           modal.showModal();
         };
         heading.replaceChildren(details);
-        attachment(row, card);
+        attachment(row, name);
         const actions = node('div', undefined, 'row-actions');
         const editButton = node('button', 'تعديل', 'secondary');
         editButton.type = 'button';

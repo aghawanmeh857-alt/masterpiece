@@ -184,6 +184,7 @@ public class CompanyDataController : Controller
                 avatar = _context.UserClaims.Where(c => c.UserId == application.UserId && c.ClaimType == MemberProfileController.AvatarClaim)
                     .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Job.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl,
                 application.Phone, application.Location, application.ExperienceYears, application.CoverLetter, application.PortfolioUrl,
+                application.InterviewAt, application.InterviewProvider, application.InterviewUrl, application.ProposedInterviewAt,
                 completeness = ApplicationCompleteness.Job(application.FullName, application.Email, application.Phone, application.Location,
                     application.ExperienceYears, application.CoverLetter, application.PortfolioUrl, application.ResumeUrl) }).ToListAsync();
         var internshipApplications = await _context.InternshipApplications.AsNoTracking()
@@ -193,6 +194,7 @@ public class CompanyDataController : Controller
                 avatar = _context.UserClaims.Where(c => c.UserId == application.UserId && c.ClaimType == MemberProfileController.AvatarClaim)
                     .OrderByDescending(c => c.Id).Select(c => c.ClaimValue).FirstOrDefault(), Title = application.Internship.Title, application.Status, application.ReviewedAt, application.AppliedAt, application.ResumeUrl, application.Experience,
                 application.CoverLetter,
+                application.InterviewAt, application.InterviewProvider, application.InterviewUrl, application.ProposedInterviewAt,
                 completeness = ApplicationCompleteness.Internship(application.FullName, application.Email, application.Experience,
                     application.CoverLetter, application.ResumeUrl) }).ToListAsync();
 

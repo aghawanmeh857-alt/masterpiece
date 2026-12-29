@@ -217,7 +217,7 @@ document.querySelectorAll('form').forEach((form) => (form.autocomplete = 'off'))
               join.target = '_blank';
               join.rel = 'noopener noreferrer';
             }
-            meeting.append(join, button('نسخ رابط المقابلة', 'copy', r));
+            meeting.append(window.SaeiInterviewGate(join, r.meeting.date), button('نسخ رابط المقابلة', 'copy', r));
             card.append(meeting);
           }
           const actions = el('div', undefined, 'candidate-actions');

@@ -80,6 +80,7 @@ builder.Services.AddScoped<ProjectApplicantRanking>();
 builder.Services.AddScoped<SaeiRecommendations>();
 builder.Services.AddScoped<MurshidAccount>();
 builder.Services.AddScoped<SaeiNotifications>();
+builder.Services.AddScoped<Masterpice.MemberChats>();
 builder.Services.AddSingleton<LessonVideos>();
 builder.Services.AddScoped<CheckoutFulfillment>();
 builder.Services.AddScoped<PayPalConfirmation>();

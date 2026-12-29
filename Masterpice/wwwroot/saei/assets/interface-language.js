@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json?v=final-20', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-22', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 
@@ -379,7 +379,7 @@
         const node = walker.currentNode;
         if (!/\p{Script=Arabic}/u.test(node.nodeValue)) continue;
         const owner = node.parentElement;
-        if (owner.closest('script, style, textarea, [translate=no], [contenteditable], [data-user-content], .card-publisher, .listing-description, .project-description, .course-description, .card-popup-description, .chat-bubble, .message-content, #profileName, #profileBio, #profileSkills, .listing-card h2, .project-card h2, .course-card h2')) continue;
+        if (owner.closest('script, style, textarea, [translate=no], [contenteditable], [data-user-content], .card-publisher, .listing-description, .project-description, .course-description, .card-popup-description, .chat-bubble:not(.chat-interview), .message-content, #profileName, #profileBio, #profileSkills, .listing-card h2, .project-card h2, .course-card h2')) continue;
         const arabic = normalize(node.nodeValue);
         const english = (translations.get(arabic) || translateGeneratedLabel(arabic))?.replace(/←(?=\s*$)/, "→").replace(/^(\s*)→(?=\s*\S)/, "$1←");
         if (!english) continue;

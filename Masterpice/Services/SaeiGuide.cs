@@ -75,7 +75,7 @@ internal sealed record SaeiGuide(string Id, string Hint, string[] Keywords, stri
             new("management", "admin dashboard, company requests, statistics", ["شرك","إحصا","احصا","لوحة"], "من لوحة الإدارة راجع طلبات الشركات وإحصاءات سعي.", "Home/Management")
         ],
         SaeiPageAccess.Company => [
-            new("applicants", "reviewing applicants, accepting or rejecting them", ["متقدم","طلبات","قبول","رفض"], "من لوحة الشركة اختر المتقدمون، ثم فلتر حسب الفرصة وحدد حالة الطلب.", "saei/company/dashboard.html"),
+            new("applicants", "reviewing applicants, accepting or rejecting them, setting an interview", ["متقدم","طلبات","قبول","رفض","مقابل"], "من لوحة الشركة اختر المتقدمون، ثم فلتر حسب الفرصة وافتح التفاصيل لتحدد حالة الطلب أو موعد مقابلة.", "saei/company/dashboard.html"),
             new("publish", "publishing or editing jobs and training opportunities", ["نشر","وظيف","وظائف","تدريب","فرصة"], "افتح الوظائف أو فرص التدريب، أضف الفرصة وحدد آخر موعد ثم انشرها. رسوم التدريب صفر للتدريب المجاني.", "saei/company/dashboard.html"),
             new("account", "company profile details, password, sign in, sign out", ["كلمة المرور","كلمة السر","حساب"], "عدّل بيانات الشركة من الملف الشخصي في لوحة الشركة. لتغيير كلمة المرور استخدم «نسيت كلمة المرور» في صفحة الدخول.", "saei/company/dashboard.html")
         ],

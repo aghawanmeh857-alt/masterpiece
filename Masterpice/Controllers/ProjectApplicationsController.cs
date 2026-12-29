@@ -1,3 +1,4 @@
+using Masterpice;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -108,7 +109,7 @@ public class ProjectApplicationsController : Controller
         {
             try
             {
-                _context.Update(projectApplication);
+                _context.UpdateKeepingInterview(projectApplication);
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)

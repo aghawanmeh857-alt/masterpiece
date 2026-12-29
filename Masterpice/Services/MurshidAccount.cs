@@ -66,6 +66,13 @@ public sealed class MurshidAccount(ApplicationDbContext db)
         var rows = await db.ProjectApplications.AsNoTracking()
             .Where(x => x.UserId == user && x.Status != "Rejected" && x.InterviewAt != null && x.InterviewAt >= now.AddHours(-1))
             .OrderBy(x => x.InterviewAt).Take(6).Select(x => new { x.Project.Title, x.InterviewAt }).ToListAsync(stop);
+        rows.AddRange(await db.JobApplications.AsNoTracking()
+            .Where(x => x.UserId == user && x.Status != "Rejected" && x.Status != "Hired" && x.InterviewAt != null && x.InterviewAt >= now.AddHours(-1))
+            .OrderBy(x => x.InterviewAt).Take(6).Select(x => new { x.Job.Title, x.InterviewAt }).ToListAsync(stop));
+        rows.AddRange(await db.InternshipApplications.AsNoTracking()
+            .Where(x => x.UserId == user && x.Status != "Rejected" && x.Status != "Started" && x.InterviewAt != null && x.InterviewAt >= now.AddHours(-1))
+            .OrderBy(x => x.InterviewAt).Take(6).Select(x => new { x.Internship.Title, x.InterviewAt }).ToListAsync(stop));
+        rows = rows.OrderBy(row => row.InterviewAt).Take(6).ToList();
         if (rows.Count == 0) return new("ما في عندك مقابلات محددة حاليًا. أول ما يتحدد موعد بيوصلك إشعار وبتلاقيه في طلباتي.",
             "You have no interviews scheduled. You will get a notification when one is set.", [], Dashboard + "application");
         var next = Time(rows[0].InterviewAt!.Value);

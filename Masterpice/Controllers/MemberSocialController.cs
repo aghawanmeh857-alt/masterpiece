@@ -14,7 +14,7 @@ namespace Masterpice.Controllers;
 [Authorize(Policy = "SaeiMember")]
 [Route("social")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifications notifications) : Controller
+public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifications notifications, MemberChats chats) : Controller
 {
     private string Me => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -104,21 +104,24 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
             .Select(row => row.FirstUserId == Me ? row.SecondUserId : row.FirstUserId)
             .Take(80).ToListAsync(cancellation);
         var members = await Members().Where(m => peers.Contains(m.Id)).ToDictionaryAsync(m => m.Id, cancellation);
-        return Json(peers.Distinct().Where(members.ContainsKey).Select(id => Card(members[id])));
+        var cards = members.ToDictionary(row => row.Key, row => Card(row.Value));
+        foreach (var company in await CompanyPeers(peers, cancellation)) cards.TryAdd(company.Id, company);
+        return Json(peers.Distinct().Where(cards.ContainsKey).Select(id => cards[id]));
     }
 
     [HttpGet("thread")]
     public async Task<IActionResult> Thread(string? recipient, CancellationToken cancellation)
     {
         if (string.IsNullOrEmpty(recipient) || recipient == Me) return NotFound();
-        var member = await Member(recipient, cancellation);
+        var member = await Member(recipient, cancellation) ?? (await CompanyPeers([recipient], cancellation)).FirstOrDefault();
         if (member == null) return NotFound();
         var messages = await db.ChatMessages.AsNoTracking()
             .Where(row => (row.Chat.FirstUserId == Me && row.Chat.SecondUserId == recipient)
                 || (row.Chat.SecondUserId == Me && row.Chat.FirstUserId == recipient))
-            .Where(row => (row.SenderUserId == Me || row.SenderUserId == recipient) && row.MessageType == "Text")
+            .Where(row => (row.SenderUserId == Me || row.SenderUserId == recipient) && (row.MessageType == "Text" || row.MessageType == MemberChats.Interview))
             .OrderByDescending(row => row.Id).Take(100)
-            .Select(row => new { row.Id, text = row.MessageContent, mine = row.SenderUserId == Me, row.SentAt }).ToListAsync(cancellation);
+            .Select(row => new { row.Id, text = row.MessageContent, mine = row.SenderUserId == Me, row.SentAt,
+                interview = row.MessageType == MemberChats.Interview, link = row.MessageType == MemberChats.Interview ? row.CallRoomUrl : null }).ToListAsync(cancellation);
         messages.Reverse();
         return Json(new { member, messages });
     }
@@ -134,25 +137,9 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
             return BadRequest(new { error = "اكتب رسالة من 1 إلى 1000 حرف." });
         if (await Member(peer, cancellation) == null) return NotFound();
 
-        var ordered = string.CompareOrdinal(Me, peer) < 0;
-        var first = ordered ? Me : peer;
-        var second = ordered ? peer : Me;
-        var lockName = "SaeiChat:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(first + "\n" + second)));
         await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
-        var result = await db.Database.SqlQuery<int>($"""
-            DECLARE @result int;
-            EXEC @result = sys.sp_getapplock @Resource = {lockName},
-                @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 3000;
-            SELECT @result AS Value;
-            """).ToListAsync(cancellation);
-        if (result[0] < 0) return StatusCode(503);
-        var chat = await db.Chats.Where(row => (row.FirstUserId == first && row.SecondUserId == second)
-            || (row.FirstUserId == second && row.SecondUserId == first)).OrderBy(row => row.Id).FirstOrDefaultAsync(cancellation);
-        if (chat == null)
-        {
-            chat = new Chat { FirstUserId = first, SecondUserId = second, CreatedAt = DateTime.UtcNow };
-            db.Chats.Add(chat);
-        }
+        var chat = await chats.OpenAsync(Me, peer, cancellation);
+        if (chat == null) return StatusCode(503);
         db.ChatMessages.Add(new ChatMessage { Chat = chat, SenderUserId = Me, MessageContent = message,
             MessageType = "Text", SentAt = DateTime.UtcNow });
         db.UserActivities.Add(new UserActivity { UserId = Me, ActivityType = "message",
@@ -252,10 +239,21 @@ public sealed class MemberSocialController(ApplicationDbContext db, SaeiNotifica
         return member == null ? null : Card(member);
     }
 
+    // A company appears only to a member it already wrote to. It is not in the member search and cannot be written to.
+    private async Task<List<MemberCard>> CompanyPeers(List<string> ids, CancellationToken cancellation)
+    {
+        var rows = await db.Companies.AsNoTracking().Where(row => ids.Contains(row.OwnerUserId) &&
+                db.ChatMessages.Any(message => message.SenderUserId == row.OwnerUserId &&
+                    (message.Chat.FirstUserId == Me || message.Chat.SecondUserId == Me)))
+            .OrderBy(row => row.Id).Select(row => new { row.OwnerUserId, row.Name, row.LogoUrl }).ToListAsync(cancellation);
+        return rows.DistinctBy(row => row.OwnerUserId)
+            .Select(row => new MemberCard(row.OwnerUserId, row.Name ?? "شركة", "", false, row.LogoUrl, true)).ToList();
+    }
+
     private static string DefaultHandle(string id) =>
         MemberHandles.ReservedPrefix + Convert.ToHexString(SHA256.HashData(Encoding.Unicode.GetBytes(id)))[..32].ToLowerInvariant();
     public sealed record HandleInput(string? Username);
     public sealed record MessageInput(string? Recipient, string? Text);
     public sealed record FollowInput(string? Recipient, bool Following);
-    private sealed record MemberCard(string Id, string Name, string Username, bool Following, string? Avatar);
+    private sealed record MemberCard(string Id, string Name, string Username, bool Following, string? Avatar, bool Company = false);
 }

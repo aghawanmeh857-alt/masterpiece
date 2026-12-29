@@ -133,6 +133,74 @@
     dialog.showModal();
     form.elements.title.focus();
   }
+  const interviewDate = value => new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
+    dateStyle: 'medium', timeStyle: 'short'
+  }).format(new Date(value));
+  // The date field works in the device's own time.
+  const localDateTime = value => {
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+
+  function interviewDialog() {
+    const dialog = node('dialog', undefined, 'company-opportunity-dialog interview-editor');
+    dialog.setAttribute('aria-labelledby', 'companyInterviewTitle');
+    dialog.innerHTML = `<form autocomplete="off"><div class="dialog-heading"><div><h2 id="companyInterviewTitle">تحديد مقابلة</h2><p class="muted" data-person></p></div><button type="button" class="icon-button" data-cancel aria-label="إغلاق">×</button></div><div class="company-editor-grid"><label>موعد المقابلة · بتوقيت جهازك<input name="date" type="datetime-local" required></label><label>منصة الاجتماع<select name="provider"><option value="jitsi">Jitsi — رابط جاهز من الموقع</option><option value="zoom">Zoom — رابط جاهز</option></select></label><label class="company-field-wide" data-zoom hidden>رابط اجتماع Zoom<input name="url" type="url" dir="ltr" maxlength="1500" placeholder="https://zoom.us/j/123456789"></label></div><p class="muted">بعد الحفظ بيوصل المتقدّم إشعار ورسالة فيها الموعد ورابط الانضمام.</p><p role="alert" class="form-error"></p><div class="dialog-actions"><button type="button" class="secondary" data-cancel>إلغاء</button><button type="submit" class="primary">حفظ موعد المقابلة</button></div></form>`;
+    const form = dialog.querySelector('form');
+    const fields = form.elements;
+    const error = form.querySelector('[role=alert]');
+    const person = form.querySelector('[data-person]');
+    let request;
+    const provider = () => {
+      const zoom = fields.provider.value === 'zoom';
+      form.querySelector('[data-zoom]').hidden = !zoom;
+      fields.url.required = zoom;
+      fields.url.disabled = !zoom;
+    };
+    fields.provider.onchange = provider;
+    form.oninput = () => { error.textContent = ''; };
+    form.querySelectorAll('[data-cancel]').forEach(button => { button.onclick = () => dialog.close(); });
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const save = form.querySelector('[type=submit]');
+      if (save.disabled || !form.reportValidity()) return;
+      const date = new Date(fields.date.value);
+      if (!Number.isFinite(date.getTime()) || date <= new Date()) {
+        error.textContent = 'اختر موعدًا في المستقبل.';
+        return;
+      }
+      save.disabled = true;
+      try {
+        await app.saveCompanyInterview(request, {
+          provider: fields.provider.value, date: date.toISOString(), url: fields.url.value
+        });
+        render();
+        document.getElementById('companyOpportunitySummary').textContent = 'تم حفظ المقابلة وظهر الموعد في طلبات المتقدّم.';
+      } catch (failure) {
+        error.textContent = failure instanceof TypeError ? 'تعذّر حفظ موعد المقابلة.' : failure.message;
+      } finally {
+        save.disabled = false;
+      }
+    };
+    return {
+      dialog,
+      open(row) {
+        request = row;
+        form.reset();
+        error.textContent = '';
+        person.replaceChildren(node('bdi', row.name || ''), ' · ', node('bdi', row.title || ''));
+        person.dataset.userContent = '';
+        form.querySelector('h2').textContent = row.interviewAt ? 'تعديل الموعد' : 'تحديد مقابلة';
+        const date = row.proposedInterviewAt || row.interviewAt;
+        fields.date.value = date ? localDateTime(date) : '';
+        fields.provider.value = row.interviewProvider || 'jitsi';
+        fields.url.value = row.interviewProvider === 'zoom' ? row.interviewUrl : '';
+        provider();
+        dialog.showModal();
+      }
+    };
+  }
+
   function show(kind) {
     current = kind;
     document
@@ -344,7 +412,8 @@
       close.onclick = () => dialog.close();
       const details = node('div');
       dialog.append(close, details);
-      requests.append(tabs, toolbar, tableWrap, empty, dialog);
+      const interview = interviewDialog();
+      requests.append(tabs, toolbar, tableWrap, empty, dialog, interview.dialog);
       const listed = [];
       function applyFilters() {
         const query = state.query.trim().toLowerCase();
@@ -433,6 +502,31 @@
           actions.append(portfolio);
         }
         card.append(heading, actions);
+        const open = !['مرفوض', 'تم التعيين', 'بدأ التدريب'].includes(request.status);
+        const interviewLines = [];
+        if (open && request.interviewAt && request.interviewUrl) {
+          interviewLines.push(['موعد المقابلة', request.interviewAt]);
+          const zoom = request.interviewProvider === 'zoom';
+          const room = new URL(request.interviewUrl, location.href).searchParams.get('room');
+          const join = node('a', zoom ? 'الانضمام إلى مقابلة Zoom ↗' : 'الانضمام إلى مقابلة Jitsi ↗', 'secondary');
+          join.href = zoom ? request.interviewUrl : 'https://meet.jit.si/' + encodeURIComponent(room || '');
+          join.target = '_blank';
+          join.rel = 'noopener noreferrer';
+          actions.append(window.SaeiInterviewGate(join, request.interviewAt));
+        }
+        if (open && request.proposedInterviewAt) interviewLines.push(['موعد اقترحه المتقدّم', request.proposedInterviewAt]);
+        if (open) {
+          const schedule = node('button', request.interviewAt ? 'تعديل الموعد' : 'تحديد مقابلة', 'primary');
+          schedule.type = 'button';
+          schedule.onclick = () => interview.open(request);
+          actions.insertBefore(schedule, actions.querySelector('a'));
+        }
+        for (const [label, value] of interviewLines) {
+          const item = node('div', undefined, 'interview-fact');
+          item.append(node('dt', label), node('dd'));
+          item.lastChild.append(node('bdi', interviewDate(value)));
+          facts.prepend(item);
+        }
         const row = body.insertRow();
         for (const value of [request.name, request.title, request.date?.slice(0,10), Number.isFinite(request.completeness) ? request.completeness + '%' : '']) {
           const cell = row.insertCell();
@@ -440,6 +534,11 @@
         }
         const stateCell = row.insertCell();
         stateCell.append(node('span', request.status, 'workspace-status'));
+        for (const [label, value] of interviewLines) {
+          const line = node('small', undefined, 'interview-line');
+          line.append(node('span', label), node('bdi', interviewDate(value)));
+          stateCell.append(line);
+        }
         const actionCell = row.insertCell();
         const view = node('button', 'تفاصيل', 'secondary');
         view.type = 'button';
@@ -566,6 +665,9 @@
       }
     }
   }
+  addEventListener('ofoq:company-records', () => {
+    if (current === 'applicants' && !panel.hidden && !panel.querySelector('dialog[open]')) render();
+  });
   addEventListener('hashchange', () => {
     const kind = location.hash.slice(1);
     if (labels[kind]) show(kind);

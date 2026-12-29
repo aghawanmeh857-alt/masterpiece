@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Masterpice.Models
 {
     [Index(nameof(UserId), nameof(JobId), IsUnique = true)]
-    public class JobApplication
+    public class JobApplication : IInterviewed
     {
         public int Id { get; set; }
         public int JobId { get; set; }
@@ -24,6 +25,12 @@ namespace Masterpice.Models
         public IdentityUser? ReviewedByUser { get; set; }
         public DateTime? ReviewedAt { get; set; }
         public DateTime? AppliedAt { get; set; }
+        public DateTimeOffset? InterviewAt { get; set; }
+        public DateTimeOffset? ProposedInterviewAt { get; set; }
+        [MaxLength(12)]
+        public string? InterviewProvider { get; set; }
+        [MaxLength(2048)]
+        public string? InterviewUrl { get; set; }
 
         public ICollection<UserActivity> Activities { get; set; }
     }

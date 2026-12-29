@@ -137,7 +137,7 @@
   function proposeInterview(item) {
     const dialog = document.createElement('dialog');
     dialog.className = 'interview-dialog';
-    dialog.setAttribute('aria-label', 'اقتراح موعد مع صاحب المشروع');
+    dialog.setAttribute('aria-label', item.kind === 'project' ? 'اقتراح موعد مع صاحب المشروع' : 'اقتراح موعد مع الشركة');
     dialog.innerHTML = '<form><h2>اقتراح موعد مقابلة</h2><label>الموعد بتوقيت عمّان <input class="form-control" type="datetime-local" required></label><p class="profile-status" role="status"></p><div class="dialog-buttons"><button class="btn btn-orange" type="submit">إرسال الموعد</button><button class="btn btn-small-outline" type="button">إلغاء</button></div></form>';
     const form = dialog.querySelector('form');
     const dateField = form.querySelector('input');
@@ -157,7 +157,7 @@
       }
       submit.disabled = true;
       try {
-        const endpoint = new URL('../checkout/project/' + encodeURIComponent(item.id) + '/interview-request', root);
+        const endpoint = new URL('../checkout/' + item.kind + '/' + encodeURIComponent(item.id) + '/interview-request', root);
         const response = await fetch(endpoint, {
           method: 'POST', redirect: 'error',
           headers: { 'Content-Type': 'application/json', RequestVerificationToken: app.user.requestToken },
@@ -166,7 +166,7 @@
         const result = await response.json().catch(() => null);
         if (!response.ok || !result) throw new Error(result?.error || 'تعذّر إرسال الموعد.');
         item.proposedInterviewAt = result.proposedInterviewAt;
-        const shared = app.applications.find(row => row.kind === 'project' && row.id === item.id);
+        const shared = app.applications.find(row => row.kind === item.kind && row.id === item.id);
         if (shared) shared.proposedInterviewAt = result.proposedInterviewAt;
         dialog.close();
         showSection('application');
@@ -223,11 +223,12 @@
           join.rel = 'noopener noreferrer';
         }
         actions.before(date);
-        actions.prepend(join);
+        actions.prepend(window.SaeiInterviewGate(join, item.interviewAt));
       }
-      if (filter === 'application' && item.kind === 'project' && item.status !== 'مرفوض') {
+      if (filter === 'application' && ['project', 'job', 'internship'].includes(item.kind) &&
+          !['مرفوض', 'تم التعيين', 'بدأ التدريب'].includes(item.status)) {
         if (item.proposedInterviewAt) {
-          const proposed = note('أُرسل الموعد المقترح لصاحب المشروع');
+          const proposed = note(item.kind === 'project' ? 'أُرسل الموعد المقترح لصاحب المشروع' : 'أُرسل الموعد المقترح للشركة');
           proposed.append(dateText(item.proposedInterviewAt));
           actions.before(proposed);
         }

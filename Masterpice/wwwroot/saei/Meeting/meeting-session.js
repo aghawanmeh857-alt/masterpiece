@@ -56,6 +56,15 @@ export function initializeMeeting(win = window, doc = document, load = () => loa
   get('externalJitsi').href = inviteUrl;
   get('externalJitsi').hidden = false;
   get('meetingContext').textContent = 'شارك رابط الانضمام مع الطرف الآخر للدخول إلى نفس الغرفة.';
+  // Job and training interviews come from the member's applications, not from a freelance project.
+  const opening = { job: 'مقابلة وظيفة', internship: 'مقابلة تدريب' }[pageUrl.searchParams.get('kind')];
+  if (opening) {
+    get('meetingTitle').textContent = opening;
+    get('projectDetails').hidden = true;
+    get('projectNotes').hidden = true;
+    get('backToProject').href = new URL('../Account/Dashboard/dashboard.html?tab=application', pageUrl).href;
+    get('backToProject').textContent = 'العودة إلى طلباتي ←';
+  }
   if (recipient) {
     doc.title = 'مقابلة مع ' + recipient.name + ' — سعي';
     get('meetingTitle').textContent = 'مقابلة مع ' + recipient.name;

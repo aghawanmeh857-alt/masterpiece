@@ -4,6 +4,32 @@
   try {
     window.SaeiDateLocale = localStorage.getItem('saei.interfaceLanguage') === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn';
   } catch { window.SaeiDateLocale = 'ar-JO-u-nu-latn'; }
+  // Keeps a "join" link closed until the interview starts, then opens it without a reload.
+  window.SaeiInterviewGate = (link, startsAt) => {
+    const start = new Date(startsAt).getTime();
+    const href = link.getAttribute('href');
+    const label = link.textContent;
+    const check = () => {
+      const left = start - Date.now();
+      if (left > 0) {
+        setTimeout(check, Math.min(left + 50, 30000));
+        return;
+      }
+      link.setAttribute('href', href);
+      link.textContent = label;
+      link.removeAttribute('aria-disabled');
+      link.style.opacity = link.style.cursor = '';
+    };
+    if (!(start > Date.now())) return link;
+    link.removeAttribute('href');
+    link.textContent = 'سوف يتفعّل وقت المقابلة';
+    link.setAttribute('role', 'link');
+    link.setAttribute('aria-disabled', 'true');
+    link.style.opacity = '.6';
+    link.style.cursor = 'not-allowed';
+    check();
+    return link;
+  };
   const root = new URL('../', document.currentScript.src);
   const appRoot = new URL('../', root);
   function identityPage(action, next) {
@@ -374,6 +400,18 @@
       }
       session.reviewApplication(kind + '-' + id, reviewLabels[status], 'company');
     };
+    session.saveCompanyInterview = async (request, values) => {
+      const endpoint = new URL('CompanyData/Interview', appRoot);
+      endpoint.search = new URLSearchParams({ kind: request.kind, id: request.applicationId.slice(request.kind.length + 1) });
+      const reply = await fetch(endpoint, {
+        method: 'POST', redirect: 'error',
+        headers: { 'Content-Type': 'application/json', RequestVerificationToken: session.user.requestToken },
+        body: JSON.stringify(values)
+      });
+      const result = await reply.json().catch(() => null);
+      if (!reply.ok || !result) throw new Error(result?.error || 'تعذّر حفظ موعد المقابلة.');
+      Object.assign(request, result);
+    };
     session.storeProject = (project) => {
       const items = session.catalogData.projects ||= [];
       const index = items.findIndex((item) => item.id === project.id);
@@ -417,11 +455,14 @@
       const page = url.pathname.slice(root.pathname.length).toLowerCase();
       const profile = ['account/profile/profile.html', 'account/dashboard/dashboard.html'].includes(page)
         && !url.searchParams.has('user');
-      await Promise.all([loadCatalog(url), profile ? loadParticipation() : null]);
+      const company = page.startsWith('company/');
+      await Promise.all([loadCatalog(url), profile ? loadParticipation() : company ? loadCompanyRecords() : null]);
       if (requested !== navigation) return;
 
       history[replace ? 'replaceState' : 'pushState']({ ofoq: true }, '', url);
       frame.contentWindow.location.replace(url.href);
+      // A link to a section of the open dashboard does not reload it, so it is told about the new records.
+      if (company) frame.contentWindow.dispatchEvent(new Event('ofoq:company-records'));
     };
     session.syncURL = (href) => {
       const url = allowed(href);
@@ -434,6 +475,21 @@
         session.syncURL(frame.contentWindow.location.href);
       } catch {}
     });
+
+    async function loadCompanyRecords() {
+      if (!session.user.signedIn || session.user.role !== 'company') return;
+      try {
+        const response = await fetch(new URL('CompanyData/Index', appRoot), {cache:'no-store'});
+        if (!response.ok) return;
+        const data = await response.json();
+        const records = [];
+        for (const [kind, rows] of [['job', data.jobApplications], ['internship', data.internshipApplications]]) {
+          for (const row of rows) records.push({ ...row, kind, name:row.fullName, id:String(row.postId),
+            applicationId:kind+'-'+row.applicationId, ownedByCompany:true, reviewedAt:row.reviewedAt, date:row.appliedAt, status:reviewLabels[row.status] || row.status });
+        }
+        session.applications = records;
+      } catch {}
+    }
 
     async function loadParticipation() {
       if (!session.user.signedIn || session.user.role !== 'member') return;
@@ -513,14 +569,7 @@
               await Promise.all([loadParticipation(), loadMemberProfile(), window.loadMemberLists(session, root)
                 .catch(() => alert('تعذّر تحميل السلة والمفضلة. أعد تحميل الصفحة قبل التعديل.'))]);
             } else if (account.role === 'company') {
-              const response = await fetch(new URL('CompanyData/Index', appRoot), {cache:'no-store'});
-              if (response.ok) {
-                const data = await response.json();
-                for (const [kind, rows] of [['job', data.jobApplications], ['internship', data.internshipApplications]]) {
-                  for (const row of rows) session.applications.push({ ...row, kind, name:row.fullName, id:String(row.postId),
-                    applicationId:kind+'-'+row.applicationId, ownedByCompany:true, reviewedAt:row.reviewedAt, date:row.appliedAt, status:reviewLabels[row.status] || row.status });
-                }
-              }
+              await loadCompanyRecords();
             }
           }
         }

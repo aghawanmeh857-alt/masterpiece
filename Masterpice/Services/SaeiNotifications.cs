@@ -83,5 +83,6 @@ public sealed class SaeiNotifications(ApplicationDbContext db)
 
     public static string ProjectOwnerLink(int projectId) => $"saei/Freelance/Owner/owner.html?id={projectId}";
     public const string MyApplicationsLink = "saei/Account/Dashboard/dashboard.html?tab=application";
+    public const string CompanyApplicantsLink = "saei/company/dashboard.html#applicants";
     public const string CompanyDashboardLink = "saei/company/dashboard.html#companyData";
 }

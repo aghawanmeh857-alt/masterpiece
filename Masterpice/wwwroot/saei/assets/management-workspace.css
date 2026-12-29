@@ -110,3 +110,12 @@ html body.saei-admin #sidebar #navigation{scrollbar-width:thin;scrollbar-color:#
   html body.saei-admin #sidebar #navigation :is(a,summary){min-height:40px;padding-block:6px}
   html body.saei-admin #sidebar #navigation .management-nav-links a{min-height:36px;padding-block:5px}
 }
+
+/* Interview appointments of job and training applicants. */
+.interview-line { display: block; margin-top: 6px; font-size: .78rem; line-height: 1.6; }
+.interview-line > span::after { content: ': '; }
+.applicant-facts > .interview-fact { border-color: #ff7a30; background: color-mix(in srgb, #ff7a30 8%, transparent); }
+.interview-editor [hidden] { display: none !important; }
+.interview-editor { overflow-x: hidden; }
+.interview-editor .dialog-heading > div { flex: 1; min-width: 0; text-align: start; }
+@media (max-width: 700px) { .interview-editor .dialog-actions { margin-inline: 0; } }

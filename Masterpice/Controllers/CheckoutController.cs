@@ -572,7 +572,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
     [HttpPost("project/{projectId:int}/applicants/{applicationId:int}/interview")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(4096)]
-    public async Task<IActionResult> SaveProjectInterview(int projectId, int applicationId,
+    public async Task<IActionResult> SaveProjectInterview([FromServices] MemberChats chats, int projectId, int applicationId,
         [FromBody] InterviewInput? input, CancellationToken cancellation)
     {
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -580,47 +580,18 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
             row.Id == applicationId && row.ProjectId == projectId && row.Project.OwnerUserId == user, cancellation);
         if (application == null) return NotFound();
         if (application.Status == "Rejected") return Conflict(new { error = "أعد الطلب إلى المراجعة قبل تحديد مقابلة." });
-        if (input == null || input.Date <= DateTimeOffset.UtcNow)
-            return BadRequest(new { error = "اختر موعدًا في المستقبل." });
 
-        string interviewUrl;
-        if (input.Provider == "zoom")
+        var first = application.InterviewAt == null;
+        var error = Interviews.Schedule(application, input, Request.PathBase, "project", out var changed);
+        if (error != null) return BadRequest(new { error });
+        if (changed)
         {
-            if (input.Url is not { Length: <= 1500 } || !Uri.TryCreate(input.Url.Trim(), UriKind.Absolute, out var zoom) ||
-                zoom.Scheme != Uri.UriSchemeHttps || zoom.UserInfo.Length > 0 || !zoom.IsDefaultPort ||
-                !(zoom.Host.Equals("zoom.us", StringComparison.OrdinalIgnoreCase) ||
-                  zoom.Host.EndsWith(".zoom.us", StringComparison.OrdinalIgnoreCase)))
-                return BadRequest(new { error = "أدخل رابط HTTPS صالحًا من Zoom." });
-            interviewUrl = zoom.AbsoluteUri;
+            var title = await context.Projects.Where(row => row.Id == projectId).Select(row => row.Title).SingleAsync(cancellation);
+            if (!await chats.SaveInterviewAsync(notifications, application, user!, application.UserId, "project", title, first, cancellation))
+                return StatusCode(503, new { error = "تعذّر حفظ موعد المقابلة." });
         }
-        else if (input.Provider == "jitsi")
-        {
-            interviewUrl = application.InterviewProvider == "jitsi" && application.InterviewUrl != null
-                ? application.InterviewUrl
-                : $"{Request.PathBase}/saei/Meeting/meeting.html?room=OfoqInterview-{Guid.NewGuid():N}";
-        }
-        else return BadRequest();
-
-        var previousDate = application.InterviewAt;
-        var scheduledAt = input.Date.ToUniversalTime();
-        if (previousDate == scheduledAt && application.InterviewProvider == input.Provider &&
-            application.InterviewUrl == interviewUrl && application.ProposedInterviewAt == null)
-            return Json(new { application.InterviewAt, application.InterviewProvider, application.InterviewUrl, application.ProposedInterviewAt });
-
-        application.InterviewAt = scheduledAt;
-        application.ProposedInterviewAt = null;
-        application.InterviewProvider = input.Provider;
-        application.InterviewUrl = interviewUrl;
-        var title = await context.Projects.Where(row => row.Id == projectId).Select(row => row.Title).SingleAsync(cancellation);
-        notifications.Add(application.UserId, previousDate == null ? "تم تحديد مقابلة" : "تم تعديل موعد المقابلة",
-            $"موعد مقابلتك لمشروع «{title}».", SaeiNotifications.MyApplicationsLink, scheduledAt);
-        await context.SaveChangesAsync(cancellation);
-
-        return Json(new { application.InterviewAt, application.InterviewProvider, application.InterviewUrl, application.ProposedInterviewAt });
+        return Json(Interviews.View(application));
     }
-
-    public sealed record InterviewInput(string Provider, DateTimeOffset Date, string? Url);
-
 
     public sealed record ReviewInput(string Status);
 
@@ -647,9 +618,17 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
     {
         var user = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var job = await context.JobApplications.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "job", id = x.JobId, x.Job.Title, x.Status, date = x.AppliedAt, x.ResumeUrl }).ToListAsync(cancellation);
+            .Select(x => new { kind = "job", id = x.JobId, x.Job.Title, x.Status, date = x.AppliedAt, x.ResumeUrl,
+                interviewAt = x.Status == "Rejected" || x.Status == "Hired" ? null : x.InterviewAt,
+                interviewProvider = x.Status == "Rejected" || x.Status == "Hired" ? null : x.InterviewProvider,
+                interviewUrl = x.Status == "Rejected" || x.Status == "Hired" ? null : x.InterviewUrl,
+                proposedInterviewAt = x.Status == "Rejected" || x.Status == "Hired" ? null : x.ProposedInterviewAt }).ToListAsync(cancellation);
         var internship = await context.InternshipApplications.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "internship", id = x.InternshipId, x.Internship.Title, x.Status, date = x.AppliedAt, x.ResumeUrl }).ToListAsync(cancellation);
+            .Select(x => new { kind = "internship", id = x.InternshipId, x.Internship.Title, x.Status, date = x.AppliedAt, x.ResumeUrl,
+                interviewAt = x.Status == "Rejected" || x.Status == "Started" ? null : x.InterviewAt,
+                interviewProvider = x.Status == "Rejected" || x.Status == "Started" ? null : x.InterviewProvider,
+                interviewUrl = x.Status == "Rejected" || x.Status == "Started" ? null : x.InterviewUrl,
+                proposedInterviewAt = x.Status == "Rejected" || x.Status == "Started" ? null : x.ProposedInterviewAt }).ToListAsync(cancellation);
         var project = await context.ProjectApplications.AsNoTracking().Where(x => x.UserId == user)
             .Select(x => new { kind = "project", id = x.ProjectId, x.Project.Title, x.Status, date = x.AppliedAt, x.ResumeUrl,
                 interviewAt = x.Status == "Rejected" ? null : x.InterviewAt,

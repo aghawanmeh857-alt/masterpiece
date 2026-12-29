@@ -635,6 +635,17 @@ namespace Masterpice.Data.Migrations
                     b.Property<int>("InternshipId")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("InterviewAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("InterviewProvider")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("InterviewUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
                     b.Property<int?>("OrderItemId")
                         .HasColumnType("int");
 
@@ -643,6 +654,9 @@ namespace Masterpice.Data.Migrations
 
                     b.Property<string>("PortfolioUrl")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("ProposedInterviewAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("ResumeUrl")
                         .HasColumnType("nvarchar(max)");
@@ -763,6 +777,17 @@ namespace Masterpice.Data.Migrations
                     b.Property<string>("FullName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTimeOffset?>("InterviewAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("InterviewProvider")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("InterviewUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
                     b.Property<int>("JobId")
                         .HasColumnType("int");
 
@@ -774,6 +799,9 @@ namespace Masterpice.Data.Migrations
 
                     b.Property<string>("PortfolioUrl")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("ProposedInterviewAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("ResumeUrl")
                         .HasColumnType("nvarchar(max)");

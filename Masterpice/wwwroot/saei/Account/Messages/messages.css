@@ -378,3 +378,13 @@ html[data-theme='dark'] body[data-page='messages'] {
 :is(.chat-person[href], .member-profile):hover .member-avatar { box-shadow: 0 0 0 3px #ff7a30; }
 :is(.chat-person, .member-profile):focus-visible { outline: 3px solid #ff7a30; outline-offset: 3px; }
 html body .member-match > .member-open { flex: 1; display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; cursor: pointer; }
+
+/* The message the site sends when an interview is set. */
+.chat-interview { white-space: normal; min-width: min(280px, 100%); border: 1px solid var(--field-border); border-inline-start: 4px solid #ff7a30; }
+.chat-interview > strong { font-size: 15px; }
+.chat-interview dl { display: grid; gap: 8px; margin: 10px 0 12px; }
+.chat-interview dt { font-size: 12px; font-weight: 500; opacity: .75; }
+.chat-interview dd { margin: 0; font-weight: 600; }
+.chat-interview dd small { display: block; font-weight: 400; opacity: .75; }
+.chat-interview .btn { width: 100%; }
+.chat-company-note { margin: 0; padding: 14px 22px; border-top: 1px solid var(--field-border); color: var(--text-muted); font-size: 13px; }

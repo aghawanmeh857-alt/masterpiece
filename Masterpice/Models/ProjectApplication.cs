@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Masterpice.Models
 {
     [Index(nameof(UserId), nameof(ProjectId), IsUnique = true)]
-    public class ProjectApplication
+    public class ProjectApplication : IInterviewed
     {
         public int Id { get; set; }
         public int ProjectId { get; set; }

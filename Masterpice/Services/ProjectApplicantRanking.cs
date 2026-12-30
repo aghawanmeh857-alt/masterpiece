@@ -216,7 +216,7 @@ public sealed class ProjectApplicantRanking(
             reasonParts.Add($"مهارات تحتاج تحقق: {string.Join("، ", review)}.");
         if (candidate.Resume.Completeness < 100)
             reasonParts.Add($"الطلب غير مكتمل ({candidate.Resume.Completeness}%)، وترتيبه بعد الطلبات المكتملة.");
-        var evidence = assessment.EvidenceLine > 0 ? candidate.Lines[assessment.EvidenceLine - 1] : null;
+        var evidence = assessment.EvidenceLine > 0 ? candidate.Lines[assessment.EvidenceLine - 1].TrimStart('-', '•', '*', '–', ' ') : null;
         return new RankedApplicant(candidate.Resume.Id, candidate.Resume.Name ?? "متقدّم",
             skillPoints + experiencePoints, assessment.Level, string.Join(" ", reasonParts), evidence,
             candidate.Resume.Completeness);

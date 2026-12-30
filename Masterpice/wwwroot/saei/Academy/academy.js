@@ -6,9 +6,9 @@ const courses = window.OfoqCourses;
   let store = OfoqLearning.create(courses);
   const get = (id) => document.getElementById(id);
   const labels = {
-    development: 'التطوير',
-    design: 'التصميم',
-    marketing: 'التسويق',
+    development: 'برمجة وتطوير',
+    design: 'تصميم',
+    marketing: 'تسويق رقمي',
     career: 'المهارات المهنية',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',

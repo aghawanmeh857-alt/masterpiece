@@ -17,9 +17,9 @@ public sealed class MurshidAccount(ApplicationDbContext db)
     [
         ("interviews", new(@"(?:متي|موعد|امتي|ايمتا|عندي|هل في).*مقابل|مقابلاتي|(?:when|have).*\binterview", Plain)),
         ("applications", new(@"(?:شو صار|وين وصل|حاله|وضع|كم|شو وضع).*(?:طلب|تقديم)|^\W*طلباتي\W*$|(?:انقبلت|قبلوني|رفضوني|انرفضت|ردوا علي)|وظائف قدمت|(?:status|how many).*\bapplications?\b|\bapplications?\b.*status", Plain)),
-        ("courses", new(@"(?:كم|شو|ما هي).*(?:دوراتي|دور[هة] (?:عندي|مسجل)|دورات (?:عندي|مسجل))|^\W*(?:دوراتي|تعلمي)\W*$|(?:كم|شو) (?:نسبه )?(?:تقدمي|انجازي)|my progress", Plain)),
-        ("events", new(@"(?:متي|كم|شو).*(?:فعالياتي|حجوزاتي|فعاليات? (?:عندي|مسجل|حجزت))|^\W*(?:فعالياتي|حجوزاتي)\W*$", Plain)),
-        ("notifications", new(@"(?:كم|في|عندي|شو).*(?:اشعار جديد|اشعارات جديده|اشعار عندي)", Plain))
+        ("courses", new(@"(?:كم|شو|ما هي).*(?:دوراتي|دور[هة] (?:عندي|مسجل)|(?:ال)?دورات (?:الي |اللي |يلي )?(?:عندي|مسجل|سجلت|خلصت))|(?:كم|شو) (?:درس|دورة|دوره) (?:خلصت|انهيت|كملت)|(?:خلصت|انهيت|كملت) (?:كم|شو) (?:درس|دورة|دوره)|^\W*(?:دوراتي|تعلمي)\W*$|(?:كم|شو) (?:نسبه )?(?:تقدمي|انجازي)|my progress", Plain)),
+        ("events", new(@"(?:متي|كم|شو).*(?:فعالياتي|حجوزاتي|(?:ال)?فعاليات? (?:الي |اللي |يلي )?(?:عندي|مسجل|حجزت))|^\W*(?:فعالياتي|حجوزاتي)\W*$", Plain)),
+        ("notifications", new(@"(?:كم|في|عندي|شو).*(?:اشعار جديد|اشعارات جديده|اشعار عندي)|(?:شو|اخر|احدث|اعرض).*اشعاراتي|شو اشعارات", Plain))
     ];
 
     // The words are matched against the normalized question. How-to questions belong to the guide.
@@ -91,7 +91,7 @@ public sealed class MurshidAccount(ApplicationDbContext db)
         var finished = rows.Count(row => row.Total > 0 && row.Done >= row.Total);
         return new($"مسجّل في {Count(rows.Count, "دورة واحدة", "دورتين", "دورات", "دورة")}، وخلّصت منها {finished}.",
             $"You are enrolled in {rows.Count} course{(rows.Count == 1 ? "" : "s")} and finished {finished}.",
-            rows.Take(6).Select(row => new Line(row.Title ?? "", row.Total == 0 ? "0%" : Math.Min(100, row.Done * 100 / row.Total) + "%")).ToArray(), Dashboard + "course");
+            rows.Take(6).Select(row => new Line(row.Title ?? "", row.Total == 0 ? "0%" : $"{Math.Min(row.Done, row.Total)}/{row.Total} · {Math.Min(100, row.Done * 100 / row.Total)}%")).ToArray(), Dashboard + "course");
     }
 
     private async Task<Result> Events(string user, CancellationToken stop)
@@ -117,6 +117,27 @@ public sealed class MurshidAccount(ApplicationDbContext db)
             : new($"عندك {Count(rows.Count, "إشعار جديد", "إشعارين جديدين", "إشعارات جديدة", "إشعار جديد")}. اضغط الجرس في الشريط العلوي لتقرأها.",
                 $"You have {rows.Count} new notification{(rows.Count == 1 ? "" : "s")}. Open the bell in the top bar.",
                 rows.Take(5).Select(title => new Line(title, "")).ToArray(), Dashboard + "application");
+    }
+
+    // The interviews a company has coming.
+    public static bool AsksInterviews(string normalized) => Regex.IsMatch(normalized, @"(?:متي|موعد|امتي|ايمتا|عندي|هل في|شو|كم|اعرض).*مقابل|^\W*(?:ال)?مقابلات(?:ي)?(?: القادمه| الجايه| اليوم)?\W*$|(?:when|have|any|upcoming).*\binterview", Plain);
+    public async Task<Result> CompanyInterviewsAsync(string user, CancellationToken stop)
+    {
+        var from = DateTimeOffset.UtcNow.AddHours(-1);
+        var rows = await db.JobApplications.AsNoTracking()
+            .Where(x => x.Job.Company.OwnerUserId == user && x.Status != "Rejected" && x.Status != "Hired" && x.InterviewAt >= from)
+            .Select(x => new { x.FullName, x.Job.Title, x.InterviewAt }).ToListAsync(stop);
+        rows.AddRange(await db.InternshipApplications.AsNoTracking()
+            .Where(x => x.Internship.Company.OwnerUserId == user && x.Status != "Rejected" && x.Status != "Started" && x.InterviewAt >= from)
+            .Select(x => new { x.FullName, x.Internship.Title, x.InterviewAt }).ToListAsync(stop));
+        const string path = "saei/company/dashboard.html#applicants";
+        if (rows.Count == 0) return new("ما في مقابلات قادمة على فرص شركتك. بتحدد الموعد من تفاصيل المتقدّم أو من محادثته.",
+            "You have no upcoming interviews. You can set one from the applicant's details or chat.", [], path);
+        rows = rows.OrderBy(row => row.InterviewAt).ToList();
+        var next = Time(rows[0].InterviewAt!.Value);
+        return new($"عندك {Count(rows.Count, "مقابلة واحدة", "مقابلتين", "مقابلات", "مقابلة")} قادمة، أقربها يوم {next}.",
+            $"You have {rows.Count} upcoming interview{(rows.Count == 1 ? "" : "s")}. The next is on {next}.",
+            rows.Take(6).Select(row => new Line($"{row.FullName} · {row.Title}", Time(row.InterviewAt!.Value))).ToArray(), path);
     }
 
     // What waits for a company: applications to its own jobs and training that nobody has decided on.

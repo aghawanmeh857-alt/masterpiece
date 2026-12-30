@@ -163,7 +163,7 @@ if (window.OfoqFrontend?.contentFor)
 
         const price = document.createElement('p');
         price.className = 'project-price';
-        price.textContent = 'الميزانية ' + money(project.budget);
+        price.textContent = 'الميزانية ' + (project.budget ? money(project.budget) : 'بالاتفاق');
 
         const duration = document.createElement('p');
         duration.className = 'project-duration';

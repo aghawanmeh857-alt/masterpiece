@@ -18,7 +18,7 @@
     }
     else
     {
-        <div class="table-scroll"><table>
+        <div class="table-scroll course-lessons"><table>
             <thead><tr><th scope="col">الترتيب</th><th scope="col">عنوان الدرس</th><th scope="col">الفيديو</th><th scope="col">الإجراءات</th></tr></thead>
             <tbody>
             @for (var index = 0; index < lessons.Count; index++)
@@ -52,10 +52,10 @@
     </div>
     <dl class="row">
         <dt class="col-sm-3">الوصف</dt><dd class="col-sm-9 text-break" data-user-content dir="auto">@Model.Description</dd>
-        <dt class="col-sm-3">المجال</dt><dd class="col-sm-9" data-user-content>@Model.Category</dd>
+        <dt class="col-sm-3">المجال</dt><dd class="col-sm-9" >@(Masterpice.AdminLabels.Display("Category", Model.Category) ?? "—")</dd>
         <dt class="col-sm-3">السعر</dt><dd class="col-sm-9">@(Model.Price.GetValueOrDefault() > 0 ? Model.Price?.ToString("N2") + " USD" : "مجاني")</dd>
         <dt class="col-sm-3">عدد المقاعد</dt><dd class="col-sm-9">@(Model.Capacity?.ToString() ?? "غير محدد")</dd>
-        <dt class="col-sm-3">الحالة</dt><dd class="col-sm-9">@Model.Status</dd>
+        <dt class="col-sm-3">الحالة</dt><dd class="col-sm-9">@(Masterpice.AdminLabels.Display("Status", Model.Status) ?? "—")</dd>
     </dl>
 </section>
 

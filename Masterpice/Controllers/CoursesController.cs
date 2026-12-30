@@ -100,6 +100,12 @@ public class CoursesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Publish(int id, CancellationToken cancellation)
     {
+        // Without a lesson nobody can learn from the course or finish it.
+        if (!await _context.CourseLessons.AnyAsync(lesson => lesson.CourseId == id && lesson.Title != null, cancellation))
+        {
+            TempData["CoursePublishNotice"] = "أضف درسًا واحدًا على الأقل من «إدارة الدروس» قبل نشر الدورة.";
+            return RedirectToAction(nameof(Index), new { theme = Request.Query["theme"].ToString() });
+        }
         var published = await _context.Courses.Where(course => course.Id == id && course.Status == "Draft")
             .ExecuteUpdateAsync(setters => setters.SetProperty(course => course.Status, "Published"), cancellation);
         TempData["CoursePublishNotice"] = published == 1

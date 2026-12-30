@@ -35,10 +35,10 @@ const pageData = {
     '2-months': 'شهران',
     '3-months': '3 أشهر',
     '6-months': '6 أشهر',
-    development: 'التطوير',
-    design: 'التصميم',
-    marketing: 'التسويق',
-    career: 'المسار المهني والمجتمع',
+    development: 'برمجة وتطوير',
+    design: 'تصميم',
+    marketing: 'تسويق رقمي',
+    career: 'مهارات مهنية',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',
     remote: 'عن بُعد',
@@ -158,7 +158,7 @@ const pageData = {
       addFact('الجهة', record.company);
       addFact('نمط العمل', record.location);
       addFact('مدة التدريب', record.itemType);
-      addFact(Number(record.reward || 0) > 0 ? 'المكافأة والرسوم' : 'رسوم التدريب', record.offer);
+      addFact(Number(record.reward || 0) > 0 ? 'المكافأة والرسوم' : Number(record.applicationFee || 0) > 0 ? 'رسوم التدريب' : 'المقابل', record.offer);
       addFact(
         kind === 'event' ? 'تاريخ الفعالية' : 'آخر موعد للتقديم',
         record.deadline ? new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -224,13 +224,7 @@ const pageData = {
     if (!await window.OfoqFrontend.apply('internship', record.id, record.title, location.href, details)) return;
     form.reset();
     form.hidden = true;
-    get('previewSuccess').querySelector('h3') &&
-      (get('previewSuccess').querySelector('h3').textContent = 'تم تقديم الطلب');
-    get('previewSuccess').querySelector('p') &&
-      (get('previewSuccess').querySelector('p').textContent =
-        'يمكنك متابعة نشاطك من لوحة حسابك.');
-    get('previewSuccess').hidden = false;
-    get('previewSuccess').focus();
+    window.SaeiOpportunityApplication.sent(get('previewSuccess'));
   });
 
 

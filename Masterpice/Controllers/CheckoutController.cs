@@ -640,7 +640,7 @@ public sealed class CheckoutController(ApplicationDbContext context, Application
                 completedLessons = x.ProgressEntries.Count(entry => entry.IsCompleted == true &&
                     entry.Lesson.CourseId == x.CourseId && entry.Lesson.Title != null) }).ToListAsync(cancellation);
         var @event = await context.EventRegistrations.AsNoTracking().Where(x => x.UserId == user)
-            .Select(x => new { kind = "event", id = x.EventId, x.Event.Title, x.Status, date = x.RegisteredAt }).ToListAsync(cancellation);
+            .Select(x => new { kind = "event", id = x.EventId, x.Event.Title, x.Status, date = x.RegisteredAt, startsAt = x.Event.StartsAt }).ToListAsync(cancellation);
         return Json(new { job, internship, project, course, @event });
     }
 

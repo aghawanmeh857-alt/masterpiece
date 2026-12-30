@@ -123,6 +123,11 @@ public sealed class ProjectAssistantController(
         if (text is "مساعدة" or "مساعدة سعي" or "كيف بتساعدني بمشروعي")
             return new Intent("help", 0, 0);
 
+        // "Who suits my project best, and why?" The ranking shows the reasons beside each applicant.
+        if (Regex.IsMatch(text, @"^(?:(?:مين|من|منو|شو) (?:هو |هي |هم )?(?:ال)?(?:افضل|انسب|احسن|اقوى|اقوي|مناسب)|(?:رتب|قارن)(?:لي)? (?:بين )?(?:ال)?متقد|who(?:'s| is| are) (?:the )?(?:best|most suitable))", RegexOptions.IgnoreCase)
+            && !Regex.IsMatch(text, @"[0-9٠-٩]"))
+            return new Intent("rank", 0, 0);
+
         var match = Regex.Match(text, @"^(?:(?:رتب|اعرض|هات) )?افضل ([0-9٠-٩]{1,6})(?: متقدمين| متقدم| طلبات)?$");
         if (!match.Success) return null;
         var count = 0;
@@ -166,8 +171,8 @@ public sealed class ProjectAssistantController(
             .ToListAsync(cancellation);
         if (candidates.Count == 0) return Say("لا توجد طلبات على هذا المشروع بعد.");
         if (count == 0) count = Math.Min(5, candidates.Count);
-        if (count < 1 || count > candidates.Count)
-            return Say($"اختر عددًا من 1 إلى {candidates.Count}.");
+        // Asking for the best five of three applicants ranks the three.
+        count = Math.Clamp(count, 1, candidates.Count);
 
         var analysis = await ranking.AnalyzeAsync(project, candidates, cancellation);
         var applicants = analysis.Results.Take(count).ToArray();

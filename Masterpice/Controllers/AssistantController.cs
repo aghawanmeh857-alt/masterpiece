@@ -85,7 +85,8 @@ namespace Masterpice.Controllers
             var canSuggest = role == SaeiPageAccess.Member && userId != null;
             async Task<IActionResult> Own(string id)
             {
-                var found = id == "applicants" ? await account.ApplicantsAsync(userId!, cancellation) : await account.AnswerAsync(id, userId!, cancellation);
+                var found = id == "applicants" ? await account.ApplicantsAsync(userId!, cancellation)
+                    : id == "company-interviews" ? await account.CompanyInterviewsAsync(userId!, cancellation) : await account.AnswerAsync(id, userId!, cancellation);
                 return Json(new { answer = english ? found.English : found.Answer, voice = speech.Register(userId, found.Answer),
                     lines = found.Lines, link = Url.Content("~/" + found.Path) });
             }
@@ -93,12 +94,17 @@ namespace Masterpice.Controllers
             if (SaeiGuide.IsChore(plainText)) return Reply(null, false);
             if (canSuggest)
             {
+                // "How many seats are left in the CV workshop?" is about the workshop, although it names a CV.
+                if (SaeiRecommendations.LookupKinds(plainText) is { } priced && SaeiRecommendations.AsksForFigures(plainText)) return await Suggest(priced, true);
                 // Exact subjects come first, then the member's own records, then what the site offers now.
                 if (SaeiGuide.ForExact(plainText) is { } exact) return Reply(exact, true);
                 if (MurshidAccount.Asked(plainText) is { } own) return await Own(own);
             }
-            if (role == SaeiPageAccess.Company && userId != null && !System.Text.RegularExpressions.Regex.IsMatch(plainText, "كيف|وين|how|where") &&
-                MurshidAccount.AsksApplicants(plainText)) return await Own("applicants");
+            if (role == SaeiPageAccess.Company && userId != null && !System.Text.RegularExpressions.Regex.IsMatch(plainText, @"كيف|وين|\bhow (?:do|can|to)\b|where"))
+            {
+                if (MurshidAccount.AsksInterviews(plainText)) return await Own("company-interviews");
+                if (MurshidAccount.AsksApplicants(plainText)) return await Own("applicants");
+            }
             // A clear request for suggestions needs no language model.
             if (canSuggest && SaeiRecommendations.KindsIn(question) is { } named) return await Suggest(named);
             if (canSuggest && SaeiRecommendations.LookupKinds(plainText) is { } wanted) return await Suggest(wanted, true);

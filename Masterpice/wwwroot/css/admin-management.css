@@ -264,3 +264,41 @@ html[dir=ltr] .saei-admin .admin-record-form dl.row>dd{text-align:left}
 .user-chips{display:flex;flex-wrap:wrap;gap:8px}
 .user-chips a{display:inline-block;padding:6px 12px;border:1px solid var(--field-border);border-radius:999px}
 .removal-blocker{margin-block:20px;padding:14px 16px;border:1px solid #d97706;border-radius:12px}
+
+/* Between phone and desktop the records are cards in two columns, so no action is cut. */
+@media (min-width:701px) and (max-width:1240px){
+  .saei-admin .admin-records .table-scroll{overflow:visible}
+  .saei-admin .admin-records :is(table,tbody,tr,td){display:block;width:100%;min-width:0!important}
+  .saei-admin .admin-records tr[hidden]{display:none}
+  .saei-admin .admin-records thead{display:none}
+  .saei-admin .admin-records tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding:14px}
+  .saei-admin .admin-records tbody tr{display:flex;flex-direction:column;padding:14px 18px;border:1px solid var(--field-border);border-radius:14px;background:var(--surface-raised)}
+  .saei-admin .admin-records tbody tr[hidden]{display:none}
+  .saei-admin .admin-records tbody td{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 0!important;border:0;text-align:start}
+  .saei-admin .admin-records tbody td:first-child{display:block}
+  .saei-admin .admin-records tbody td:last-child{margin-top:auto;padding-top:12px!important}
+  .saei-admin .admin-records td .cell-label{display:inline;flex:none;color:var(--text-muted);font-size:.85rem}
+  html body.saei-admin .workspace #main#main .admin-records .row-actions{flex:1;flex-wrap:wrap;min-width:0;min-inline-size:0}
+  .saei-admin .admin-records .row-actions>:is(a,form){flex:1 1 auto;justify-content:center;text-align:center;min-height:40px}
+  .saei-admin .admin-records .row-actions>form>button{width:100%}
+}
+
+/* Course lessons: the number stays narrow and every action stays on screen. */
+.saei-admin .course-lessons th:first-child{white-space:nowrap}
+.saei-admin .course-lessons .row-actions form{display:flex;gap:6px;margin:0}
+.saei-admin .course-lessons .row-actions form button{min-width:40px;padding-inline:0}
+@media(max-width:1240px){
+  .saei-admin .course-lessons.table-scroll{overflow:visible}
+  .saei-admin .course-lessons :is(table,tbody,tr,td){display:block;width:auto;min-width:0!important}
+  .saei-admin .course-lessons thead{display:none}
+  .saei-admin .course-lessons tbody{display:grid;gap:12px;padding:12px}
+  .saei-admin .course-lessons tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding:14px 16px;border:1px solid var(--field-border);border-radius:14px;background:var(--surface-raised)}
+  .saei-admin .course-lessons td{padding:0!important;border:0}
+  .saei-admin .course-lessons td:first-child{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#10263f;color:#fff}
+  .saei-admin .course-lessons td:nth-child(2){font-weight:700}
+  .saei-admin .course-lessons td:nth-child(3){color:var(--text-muted);font-size:13px!important}
+  .saei-admin .course-lessons td:last-child{grid-column:1/-1}
+}
+
+/* Room between the lessons and the course facts. */
+.saei-admin section[aria-labelledby="courseSummaryTitle"]{margin-top:28px}

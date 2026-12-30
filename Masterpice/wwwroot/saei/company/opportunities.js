@@ -46,6 +46,9 @@
     nav.insertBefore(button, nav.querySelector('[data-view="companyActivity"]'));
     button.addEventListener('click', () => show(kind));
   }
+  // The buttons name the action. The keys stay the saved states.
+  const decisions = { مقبول: 'قبول', مرفوض: 'رفض', 'قيد المراجعة': 'إعادة للمراجعة' };
+  const countText = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many);
   const dialog = node('dialog');
   dialog.id = 'companyOpportunityEditor';
   dialog.className = 'company-opportunity-dialog';
@@ -609,7 +612,7 @@
       opportunity.onchange = () => { state.opportunity = opportunity.value; applyFilters(); };
       statusFilter.onchange = () => { state.status = statusFilter.value; applyFilters(); };
       document.getElementById('companyOpportunitySummary').textContent =
-        rows.length + ' طلبات على فرص شركتك';
+        countText(rows.length, 'طلب واحد', 'طلبان', 'طلبات', 'طلب') + (applicantKind === 'job' ? ' على وظائف شركتك' : ' على تدريبات شركتك');
       for (const request of rows) {
         const card = node('article', undefined, 'panel company-applicant-card'),
           heading = node('div');
@@ -638,13 +641,15 @@
           if (own) content.dataset.userContent = '';
           detail.append(content);
           item.append(node('dt', label), detail);
+          if (['الخبرات', 'رسالة المتقدّم'].includes(label)) item.className = 'is-wide';
           facts.append(item);
         }
         heading.append(facts);
         const actions = node('div', undefined, 'row-actions');
-        for (const decision of (['تم التعيين','بدأ التدريب'].includes(request.status) ? [] : ['مقبول', 'مرفوض', 'قيد المراجعة'])) {
-          const button = node('button', decision, 'secondary');
+        for (const decision of (['تم التعيين','بدأ التدريب'].includes(request.status) ? [] : Object.keys(decisions))) {
+          const button = node('button', decisions[decision], 'secondary');
           button.type = 'button';
+          button.dataset.decision = decision;
           button.disabled = request.status === decision;
           button.addEventListener('click', async () => {
             actions.querySelectorAll('button').forEach(b => b.disabled = true);
@@ -657,8 +662,8 @@
               dispatchEvent(new Event('ofoq:company-content'));
             } catch (error) {
               document.getElementById('companyOpportunitySummary').textContent = error.message;
-              button.textContent = decision;
-              actions.querySelectorAll('button').forEach(b => b.disabled = b.textContent === request.status);
+              button.textContent = decisions[decision];
+              actions.querySelectorAll('button').forEach(b => b.disabled = b.dataset.decision === request.status);
             }
           });
           actions.append(button);
@@ -700,9 +705,11 @@
         const row = body.insertRow();
         for (const value of [request.name, request.title, request.date?.slice(0,10), Number.isFinite(request.completeness) ? request.completeness + '%' : '']) {
           const cell = row.insertCell();
+          cell.dataset.label = ['الاسم', 'الفرصة', 'تاريخ التقديم', 'اكتمال الطلب'][cell.cellIndex];
           cell.append(node('bdi', value || '—'));
         }
         const stateCell = row.insertCell();
+        stateCell.dataset.label = 'الحالة';
         stateCell.append(node('span', request.status, 'workspace-status'));
         for (const [label, value] of interviewLines) {
           const line = node('small', undefined, 'interview-line');
@@ -739,8 +746,7 @@
       const rows = sources[current].filter(row => (!filter.value || stateOf(row) === filter.value) &&
         [row.title,row.description,row.location].join(' ').toLowerCase().includes(query.value.trim().toLowerCase()));
       document.getElementById('companyOpportunitySummary').textContent = rows.length
-        ? rows.length +
-          ' فرص · ' +
+        ? countText(rows.length, 'فرصة واحدة', 'فرصتان', 'فرص', 'فرصة') + ' · ' +
           rows.filter((row) => stateOf(row) === 'published').length +
           ' منشورة'
         : '';

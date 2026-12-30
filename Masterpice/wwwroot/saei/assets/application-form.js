@@ -163,27 +163,8 @@
     )) return;
     form.reset();
     form.hidden = true;
-    const success = document.getElementById('previewSuccess');
     review.hidden = true;
-    success.replaceChildren();
-    const message = document.createElement('p');
-    message.textContent = 'أُضيف طلبك إلى لوحة المتابعة. الحالة: قيد المراجعة.';
-    const link = document.createElement('a');
-    link.className = 'btn btn-orange';
-    link.textContent = 'متابعة طلباتي ←';
-    link.href = new URL(
-      'Account/Dashboard/dashboard.html?tab=application',
-      new URL(
-        '../',
-        [...document.scripts].find((script) =>
-          script.src.includes('/assets/application-form.js')
-        ).src
-      )
-    ).href;
-    success.append(message, link);
-    success.hidden = false;
-    success.tabIndex = -1;
-    success.focus();
+    window.SaeiOpportunityApplication.sent(document.getElementById('previewSuccess'));
   });
   window.SaeiOpportunityApplication?.enhance(form);
   form.addEventListener('reset', () => {

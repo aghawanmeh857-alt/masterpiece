@@ -58,7 +58,7 @@ internal sealed class AdminLabels : IDisplayMetadataProvider, IValidationMetadat
         ["Started"] = "بدأ التدريب", ["Enrolled"] = "مسجّل", ["Registered"] = "مسجّل", ["Completed"] = "مكتمل",
         ["remote"] = "عن بُعد", ["onsite"] = "من مقر العمل", ["hybrid"] = "هجين", ["full-time"] = "دوام كامل",
         ["part-time"] = "دوام جزئي", ["contract"] = "عقد مؤقت", ["junior"] = "مبتدئ", ["mid"] = "متوسط الخبرة", ["senior"] = "خبير",
-        ["development"] = "برمجة وتطوير", ["design"] = "تصميم", ["marketing"] = "تسويق رقمي", ["career"] = "مهارات مهنية",
+        ["development"] = "برمجة وتطوير", ["Web"] = "برمجة وتطوير", ["design"] = "تصميم", ["marketing"] = "تسويق رقمي", ["career"] = "مهارات مهنية",
         ["fixed"] = "بسعر ثابت", ["ongoing"] = "مشروع مستمر", ["beginner"] = "مبتدئ", ["intermediate"] = "متوسط", ["advanced"] = "متقدم"
     };
 

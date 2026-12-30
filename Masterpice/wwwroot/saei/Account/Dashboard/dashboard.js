@@ -93,7 +93,7 @@
     })),
     course: app.enrollments.map((row) => ({
       title: row.title,
-      kind: 'course', label: 'دورة', date: row.date,
+      id: row.courseId, kind: 'course', label: 'دورة', date: row.date,
       percent: row.totalLessons ? Math.round(100 * row.completedLessons / row.totalLessons) : row.progress || 0,
       href: new URL('Academy/Course/course.html?id=' + row.courseId, root).href
     })),
@@ -212,6 +212,10 @@
         actions: [link]
       });
       card.dataset.activity = filter;
+      if (item.kind === 'course' && item.percent === 100) {
+        link.textContent = 'مراجعة الدروس ←';
+        actions.prepend(action('عرض الشهادة', new URL('../checkout/course/' + encodeURIComponent(item.id) + '/certificate', root).href, true));
+      }
       if (item.description && !rows[filter].length) body.append(note(item.description));
       if (filter === 'application' && item.interviewAt && item.interviewUrl) {
         const date = note('');

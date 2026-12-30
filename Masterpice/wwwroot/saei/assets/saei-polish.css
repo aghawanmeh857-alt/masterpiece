@@ -949,3 +949,6 @@ html body #mainContent .featured-meta span { font-size: 12.5px; }
 [data-theme='dark'] .saei-match.is-3 { --match-text: #f7d26a; }
 [data-theme='dark'] .saei-match.is-4 { --match-text: #bfe487; }
 [data-theme='dark'] .saei-match.is-5 { --match: #2fb888; --match-text: #84e3c0; }
+
+/* Arabic titles that mix in a Latin word keep their order on the English pages. */
+html[lang='en'] :is(#detailTitle, #detailDescription, #lessonTitle, #lessonBody, #learningOutcomes li, .curriculum-lesson) { unicode-bidi: plaintext; text-align: left; }

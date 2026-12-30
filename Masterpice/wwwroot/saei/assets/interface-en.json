@@ -2279,5 +2279,21 @@
   "من صورتك في الشريط العلوي بتفتح ملفك الشخصي وإعدادات الحساب، ومن نفس القائمة بتسجّل خروج.": "Your picture in the top bar opens your profile and account settings, and the same menu signs you out.",
   "بدون حد": "No limit",
   "باقي مقعد واحد": "1 seat left",
-  "باقي مقعدين": "2 seats left"
+  "باقي مقعدين": "2 seats left",
+  "حدّد موعد بداية الفعالية.": "Set when the event starts.",
+  "موعد البداية مضى. اختر موعدًا قادمًا.": "The start time has passed. Choose a later one.",
+  "موعد النهاية لازم يكون بعد موعد البداية.": "The end time must be after the start time.",
+  "أضف درسًا واحدًا على الأقل من «إدارة الدروس» قبل نشر الدورة.": "Add at least one lesson from “Manage lessons” before publishing the course.",
+  "يُحفظ تقدّمك وملاحظاتك في حسابك أثناء التعلّم.": "Your progress and notes are saved to your account as you learn.",
+  "مراجعة الدروس ←": "Review lessons →",
+  "عرض الشهادة": "View certificate",
+  "الميزانية بالاتفاق": "Budget by agreement",
+  "الميزانية: بالاتفاق": "Budget: by agreement",
+  "الشركة بتقدر تراسلك بعد ما تقدّم على فرصها، وبتلاقي رسالتها في الرسائل وبتقدر ترد عليها من هناك.": "A company can message you after you apply to its openings. You will find its message in Messages and can reply there.",
+  "من إدارة الدورات اضغط إضافة دورة واملأ بياناتها، وبتقدر تعدّلها بأي وقت.": "In course management, add a course and fill in its details. You can edit it at any time.",
+  "أضف دروس الدورة أول، ثم من إدارة الدورات اضغط «نشر الدورة» جنبها. بعدها بتظهر للأعضاء في الأكاديمية.": "Add the course lessons first, then press “Publish course” beside it in course management. Members then see it in the Academy.",
+  "من قائمة لوحة الإدارة افتح المستخدمين لتشوف كل الحسابات وتبحث فيها.": "Open Users in the admin menu to see and search every account.",
+  "بعد ما تقبل المتقدّم افتح «الموظفون» للوظائف أو «المتدربون» للتدريب، واضغط تأكيد التعيين أو تأكيد بدء التدريب جنب اسمه.": "After you accept an applicant, open Employees for jobs or Trainees for training, and confirm the hiring or the training start beside the name.",
+  "افتح الوظائف أو فرص التدريب، واضغط «حذف الفرصة» على بطاقتها. الفرصة بتختفي من الموقع وبيوصل إشعار للي قدّموا عليها.": "Open Jobs or Training and press “Delete opening” on its card. It leaves the site and the people who applied are notified.",
+  "من «المتقدمون» افتح تفاصيل المتقدّم واضغط «تحديد مقابلة» واختر الموعد. بيوصله إشعار ورسالة فيها التفاصيل، وبتنضم إلها من نفس المحادثة وقت الموعد.": "In Applicants, open the applicant, press “Schedule interview” and choose a time. They get a notification and a message with the details, and you join from the same chat when it starts."
 }

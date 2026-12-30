@@ -927,3 +927,5 @@ html[data-theme] body #mainContent.profile-organized .account-grid .profile-cent
 html[data-theme] body #mainContent.profile-organized .profile-centered #editProfile{
   background:#ff7a30;color:#10263f;border-color:#ff7a30
 }
+/* The page path is plain text, without a card behind it. */
+html body #mainContent.profile-organized > .account-heading { box-shadow: none; border: 0; background: none; min-height: 0; margin-bottom: 14px; }

@@ -21,11 +21,11 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  function day(value) {
+  function day(value, timed) {
     const date = new Date(value);
     if (!value || !Number.isFinite(date.getTime())) return null;
     const time = el('time', 'record-date', new Intl.DateTimeFormat(window.SaeiDateLocale || 'ar-JO', {
-      dateStyle: 'medium', timeZone: 'Asia/Amman'
+      dateStyle: 'medium', ...(timed && { timeStyle: 'short' }), timeZone: 'Asia/Amman'
     }).format(date));
     time.dateTime = date.toISOString();
     return time;
@@ -57,7 +57,8 @@
     heading.append(name);
     const facts = el('div', 'record-facts');
     if (label) facts.append(el('span', 'record-kind', label));
-    const time = day(date);
+    // An event shows when it takes place, with its hour.
+    const time = day(date, kind === 'event');
     if (time) facts.append(time);
     body.append(heading, facts);
     if (percent !== undefined) {

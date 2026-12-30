@@ -408,12 +408,18 @@
       const name = document.createElement('strong');
       name.textContent = row.name || 'اسم غير متاح';
       const detail = document.createElement('span');
-      detail.textContent = [row.email, row.title].filter(Boolean).join(' · ');
-      detail.dir = 'auto';
+      // Each part keeps its own direction, so an email never scrambles an Arabic title.
+      [row.title, row.email].filter(Boolean).forEach((value, index) => {
+        const part = document.createElement('bdi');
+        part.textContent = value;
+        detail.append(index ? ' · ' : '', part);
+      });
+      detail.className = 'company-person-detail';
       const avatar = document.createElement(row.avatar ? 'img' : 'span');
       avatar.style.cssText = 'display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#10263f;color:white;object-fit:cover';
       if (row.avatar) { avatar.src = row.avatar; avatar.alt = ''; }
       else avatar.textContent = name.textContent.trim()[0] || '';
+      name.dataset.userContent = detail.dataset.userContent = avatar.dataset.userContent = '';
       item.append(avatar,name, detail);
       target.append(item);
     }
@@ -476,14 +482,16 @@
           person(row,entry);
           if (!entry.childElementCount) continue;
           count++;
-          entry.firstChild.dataset.userContent = '';
+          // One grid row: picture, name with its details, then state, date and action.
+          const line = entry.firstChild;
           const meta = document.createElement('p');
+          meta.className = 'workspace-status';
           meta.textContent = row.status;
-          entry.append(meta);
+          line.append(meta);
           if (row.reviewedAt) {
             const date = document.createElement('time');
             date.textContent = String(row.reviewedAt).slice(0,10);
-            entry.append(date);
+            line.append(date);
           }
           if (row.status === 'مقبول') {
             const button = document.createElement('button');
@@ -504,13 +512,14 @@
                 button.removeAttribute('aria-busy');
               }
             };
-            entry.append(button);
+            line.append(button);
           }
           group.append(entry);
         }
         title.textContent = heading;
         title.append(document.createElement('span'));
-        title.lastChild.textContent = ' (' + count + ')';
+        title.lastChild.textContent = '(' + count + ')';
+        title.lastChild.style.cssText = 'unicode-bidi:isolate;margin-inline-start:6px';
         if (!count) {
           const empty = document.createElement('p');
           empty.textContent = 'لا توجد سجلات لعرضها حاليًا.';

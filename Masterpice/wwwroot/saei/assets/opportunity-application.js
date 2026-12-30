@@ -137,6 +137,26 @@
     }
   }
 
-  window.SaeiOpportunityApplication = { gate, prefill, enhance, stateFor, text, summary };
+  // The same confirmation after applying to a job, a training or a project.
+  function sent(box) {
+    const link = document.createElement('a');
+    link.className = 'btn btn-orange';
+    link.href = new URL('../../Account/Dashboard/dashboard.html?tab=application', location.href).href;
+    link.textContent = 'متابعة طلباتي ←';
+    const title = document.createElement('h3');
+    title.textContent = 'تم تقديم الطلب';
+    const note = document.createElement('p');
+    note.textContent = 'أُضيف طلبك إلى لوحة المتابعة. الحالة: قيد المراجعة.';
+    const mark = document.createElement('span');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '✓';
+    box.className = 'application-sent';
+    box.replaceChildren(mark, title, note, link);
+    box.tabIndex = -1;
+    box.hidden = false;
+    box.focus();
+  }
+
+  window.SaeiOpportunityApplication = { sent, gate, prefill, enhance, stateFor, text, summary };
 })();
 

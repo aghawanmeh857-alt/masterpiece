@@ -34,7 +34,7 @@
         offer: training
           ? [
               item.amount > 0 ? 'مكافأة شهرية ' + money(item.amount) : null,
-              item.applicationFee > 0 ? 'رسوم التدريب ' + money(item.applicationFee) : 'بدون رسوم تدريب'
+              item.applicationFee > 0 ? 'رسوم التدريب ' + money(item.applicationFee) : item.amount > 0 ? 'بدون رسوم تدريب' : 'دون مقابل مالي'
             ].filter(Boolean).join(' · ')
           : item.amount == null ? 'بالاتفاق' : money(item.amount) + ' / شهر'
       };

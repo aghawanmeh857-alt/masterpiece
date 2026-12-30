@@ -102,6 +102,6 @@
   }
 
   const localization = document.createElement('script');
-  localization.src = new URL('assets/interface-language.js?v=application-prefill', root).href;
+  localization.src = new URL('assets/interface-language.js?v=walk5', root).href;
   document.head.append(localization);
 })();

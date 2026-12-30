@@ -138,3 +138,13 @@ body[data-kind='internship'] .opportunity-layout > .internship-application {
 @media (max-width: 991px) {
   .apply-screen .opportunity-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Confirmation after applying: the same for a job, a training and a project. */
+.application-sent { display: grid; justify-items: center; gap: 10px; padding: 34px 16px; text-align: center; }
+.application-sent[hidden] { display: none; }
+.application-sent > span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #d9f2e6; color: #0f6b4a; font-size: 30px; font-weight: 800; }
+[data-theme='dark'] .application-sent > span { background: #1b443d; color: #a4e5d2; }
+.application-sent h3 { margin: 6px 0 0; font-size: 1.35rem; }
+.application-sent p { margin: 0 0 8px; color: var(--text-muted); }
+.apply-screen .application-heading > div > p { display: none; }
+body[data-kind='internship'].apply-screen .opportunity-layout > .internship-application { padding: clamp(14px, 2vw, 24px); }

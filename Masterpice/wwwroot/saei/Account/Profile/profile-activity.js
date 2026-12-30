@@ -216,7 +216,7 @@
           kind: item.type, title: item.title, label: item.label, status: item.status,
           date: item.date, percent: item.percent, cover,
           actions: item.href
-            ? [action(item.type === 'course' ? 'متابعة التعلّم ←' : 'عرض التفاصيل ←', item.href, item.type === 'course' && item.percent !== 100)]
+            ? [action(item.type === 'course' ? (item.percent === 100 ? 'مراجعة الدروس ←' : 'متابعة التعلّم ←') : 'عرض التفاصيل ←', item.href, item.type === 'course' && item.percent !== 100)]
             : []
         }).card);
       }

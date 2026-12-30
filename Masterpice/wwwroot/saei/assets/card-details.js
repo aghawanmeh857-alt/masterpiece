@@ -116,7 +116,7 @@ function sectionsFor(card, data) {
       metadata.push(`${fieldLabel}: ${paidEvent ? 'مدفوع' : labels[data[key]] || data[key]}`);
     }
   }
-  if (data.budget !== undefined) metadata.push(`الميزانية: ${data.budget} دولار`);
+  if (data.budget !== undefined) metadata.push(`الميزانية: ${data.budget ? data.budget + ' دولار' : 'بالاتفاق'}`);
   if (data.weeks) metadata.push('مدة التنفيذ: ' + (data.weeks === 1 ? 'أسبوع واحد' : data.weeks === 2 ? 'أسبوعان' : data.weeks + (data.weeks > 10 ? ' أسبوعًا' : ' أسابيع')));
   if (data.price !== undefined)
     metadata.push(`السعر: ${data.price ? data.price + ' دولار' : 'مجاني'}`);
@@ -348,7 +348,7 @@ function enhance(root = document) {
       item.append(node('small', label), node('span', value));
       summary.append(item);
     };
-    if (data.budget !== undefined) add('الميزانية', data.budget + ' دولار');
+    if (data.budget !== undefined) add('الميزانية', data.budget ? data.budget + ' دولار' : 'بالاتفاق');
     else if (data.price !== undefined) add('السعر', data.price ? data.price + ' دولار' : 'مجاني');
     else if (
       document.body.dataset.section === 'internships' &&

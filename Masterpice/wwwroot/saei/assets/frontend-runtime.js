@@ -544,7 +544,7 @@
           const id = String(row.id);
           const saved = { ...session.person(), ...row, id, href: new URL(paths[row.kind] + '.html?id=' + id, root).href };
           if (row.kind === 'course') enrollments.push({ ...saved, courseId: id });
-          else if (row.kind === 'event') registrations.push(saved);
+          else if (row.kind === 'event') registrations.push({ ...saved, date: row.startsAt ? row.startsAt + '+03:00' : row.date });
           else {
             const labels = { Pending: 'قيد المراجعة', Shortlist: 'قيد المراجعة', Accepted: 'مقبول', Hired: 'تم التعيين', Started: 'بدأ التدريب', Rejected: 'مرفوض' };
             applications.push({ ...saved, applicationId: row.kind + '-' + id, status: labels[row.status] || row.status });

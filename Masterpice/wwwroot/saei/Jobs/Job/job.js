@@ -36,10 +36,10 @@ const pageData = {
     '2-months': 'شهران',
     '3-months': '3 أشهر',
     '6-months': '6 أشهر',
-    development: 'التطوير',
-    design: 'التصميم',
-    marketing: 'التسويق',
-    career: 'المسار المهني والمجتمع',
+    development: 'برمجة وتطوير',
+    design: 'تصميم',
+    marketing: 'تسويق رقمي',
+    career: 'مهارات مهنية',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',
     remote: 'عن بُعد',
@@ -192,8 +192,6 @@ const pageData = {
     )) return;
     applicationForm.reset();
     applicationForm.hidden = true;
-    applicationStatus.textContent = 'أُضيف طلبك إلى لوحة المتابعة. الحالة: قيد المراجعة.';
-    applicationStatus.hidden = false;
-    applicationStatus.focus();
+    window.SaeiOpportunityApplication.sent(applicationStatus);
   });
 })();

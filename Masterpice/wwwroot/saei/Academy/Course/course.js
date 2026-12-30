@@ -16,7 +16,8 @@ const courses = window.OfoqCourses;
   document.title = course.title + ' — سعي';
   get('detailTitle').textContent = course.title;
   get('detailDescription').textContent = course.description;
-  get('courseInstructor').insertAdjacentHTML(
+  if (course.price > 0) get('courseNotice').textContent = 'الدفع متاح عبر PayPal. احفظ تقدّمك في حسابك أثناء التعلّم.';
+  if (course.instructor) get('courseInstructor').insertAdjacentHTML(
     'beforeend',
     OfoqPublishers.card(OfoqPublishers.forRecord('course', course))
   );
@@ -229,6 +230,9 @@ const courses = window.OfoqCourses;
       const latest = rows.filter(row => row.playbackSeconds > 0 && content.some(item => item.id === row.lessonId))
         .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
       if (latest) lesson = content.findIndex(item => item.id === latest.lessonId);
+      // Reopen at the video that was left in the middle, or at the first lesson still to finish.
+      const finished = index => store.state.progress[id].includes(index);
+      if (!latest || finished(lesson)) lesson = Math.max(0, content.findIndex((_, index) => !finished(index)));
       get('lessonNotes').value = store.state.notes[id + ':' + lesson] || '';
       progressReady = true;
     } catch {

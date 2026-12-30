@@ -1,7 +1,7 @@
 (() => {
   if (window.SaeiInterfaceLanguageLoaded) return;
   window.SaeiInterfaceLanguageLoaded = true;
-  const catalogUrl = new URL('./interface-en.json?v=final-33', document.currentScript.src);
+  const catalogUrl = new URL('./interface-en.json?v=final-35', document.currentScript.src);
   const assets = new URL('.',document.currentScript.src);
   const languageKey = 'saei.interfaceLanguage';
 
@@ -269,7 +269,7 @@
     for (const stylesheet of document.querySelectorAll('link[rel="stylesheet"][href*="bootstrap.rtl.min.css"]')) {
       stylesheet.href = stylesheet.href.replace('bootstrap.rtl.min.css', 'bootstrap.min.css');
     }
-    const uiAttributes = ['aria-label', 'placeholder', 'title', 'alt', 'data-val-length', 'data-val-regex', 'data-val-range', 'data-val-phone', 'data-val-url', 'data-val-stringlength', 'data-val-minlength', 'data-val-maxlength', 'data-val-required', 'data-val-email', 'data-val-equalto'];
+    const uiAttributes = ['aria-label', 'placeholder', 'data-label', 'title', 'alt', 'data-val-length', 'data-val-regex', 'data-val-range', 'data-val-phone', 'data-val-url', 'data-val-stringlength', 'data-val-minlength', 'data-val-maxlength', 'data-val-required', 'data-val-email', 'data-val-equalto'];
     const normalize = (value) => value.replace(/\s+/g, ' ').trim();
     const resultKinds = {
       المشاريع: 'project', الوظائف: 'job', الدورات: 'course',
@@ -300,12 +300,18 @@
       if (records) return records[1] + (records[1] === '1' ? ' record' : ' records');
       const payments = /^(\d+) دفعات مؤكدة · Sandbox$/.exec(text);
       if (payments) return payments[1] + ' confirmed payments · Sandbox';
-      const requestCount = /^(\d+) طلبات على فرص شركتك$/.exec(text);
-      if (requestCount) return requestCount[1] + ' applications for your opportunities';
+      const requestCount = /^(?:(\d+) )?(طلب واحد|طلبان|طلبات|طلب) على (وظائف|تدريبات) شركتك$/.exec(text);
+      if (requestCount) {
+        const total = requestCount[1] || (requestCount[2] === 'طلبان' ? '2' : '1');
+        return total + (total === '1' ? ' application' : ' applications') + (requestCount[3] === 'وظائف' ? ' for your jobs' : ' for your training openings');
+      }
       const room = /^(\d+\s*\/\s*)(.+)$/.exec(text);
       if (room && translations.has(room[2])) return room[1] + translations.get(room[2]);
-      const totals = /^(\d+) فرص · (\d+) منشورة$/.exec(text);
-      if (totals) return totals[1] + ' opportunities · ' + totals[2] + ' published';
+      const totals = /^(?:(\d+) )?(فرصة واحدة|فرصتان|فرص|فرصة) · (\d+) منشورة$/.exec(text);
+      if (totals) {
+        const total = totals[1] || (totals[2] === 'فرصتان' ? '2' : '1');
+        return total + (total === '1' ? ' opportunity · ' : ' opportunities · ') + totals[3] + ' published';
+      }
       const more = !catalogReady ? [] : [
         [/^(\d+) عناصر في سلتك$/, m => m[1] + ' items in your cart'],
         [/^(دفعة|طلب|محادثة|رسالة|تسجيل|سجل|عنصر) #(\d+)$/, m => ({دفعة:'Payment',طلب:'Order',محادثة:'Conversation',رسالة:'Message',تسجيل:'Registration',سجل:'Record',عنصر:'Item'})[m[1]] + ' #' + m[2]],

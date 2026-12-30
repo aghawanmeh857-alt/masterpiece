@@ -35,10 +35,10 @@ const pageData = {
     '2-months': 'شهران',
     '3-months': '3 أشهر',
     '6-months': '6 أشهر',
-    development: 'التطوير',
-    design: 'التصميم',
-    marketing: 'التسويق',
-    career: 'المسار المهني والمجتمع',
+    development: 'برمجة وتطوير',
+    design: 'تصميم',
+    marketing: 'تسويق رقمي',
+    career: 'مهارات مهنية',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',
     remote: 'عن بُعد',
@@ -186,10 +186,14 @@ const pageData = {
     }
   }
 
-  async function showFreeTicket() {
+  async function showFreeTicket(justBooked) {
     get('previewForm').hidden = true;
     get('bookSeat').hidden = true;
     get('previewSuccess').hidden = false;
+    if (justBooked && record.seatsLeft > 0) {
+      const seats = [...get('detailFacts').querySelectorAll('dt')].find(term => term.textContent === 'المقاعد المتبقية');
+      if (seats) seats.nextElementSibling.textContent = record.seatsLeft = record.seatsLeft - 1;
+    }
     try {
       const ticket = await OfoqPayment.access('events', record.id);
       if (ticket.granted) showEventLinks(ticket);
@@ -245,7 +249,7 @@ const pageData = {
     if (!record || record.reward > 0 || !form.reportValidity()) return;
     if (!await window.OfoqFrontend.register(record.id, record.title, location.href)) return;
     form.reset();
-    await showFreeTicket();
+    await showFreeTicket(true);
     get('previewSuccess').focus();
   });
 

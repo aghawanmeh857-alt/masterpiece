@@ -79,6 +79,9 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
         (new("^(?:فوتوشوب)$", Plain), "photoshop"), (new("^(?:php|بي اتش بي)$", Plain), "php"), (new("^(?:ويب)$", Plain), "web")
     ];
 
+    // A price or a number of seats of one thing.
+    public static bool AsksForFigures(string normalized) => Regex.IsMatch(normalized, @"(?:^|\s)(?:كم|سعر\S*|بكم|قديش|اديش|price|cost|how much|how many)(?:\s|$)|مقعد|مقاعد|seats?", Plain);
+
     public static string[]? LookupKinds(string normalized)
     {
         var kinds = NamedKinds(normalized);
@@ -91,7 +94,7 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
     {
         var items = (await Available("", kinds, stop, true)).ToArray();
         var subjects = Regex.Matches(normalized, @"[\p{L}\p{N}#+.]{2,}").Select(match => match.Value.Trim('.'))
-            .Where(word => !Filler.Contains(word) && !Asks.IsMatch(word) && !Regex.IsMatch(word, @"^متاح|^متوفر|^الجاي|^جاي|^القادم|^قادم|^مجاني|^free$|^اقرب|^ضايل|^مدفوع", Plain) &&
+            .Where(word => !Filler.Contains(word) && !Asks.IsMatch(word) && !Regex.IsMatch(word, @"^متاح|^متوفر|^الجاي|^جاي|^القادم|^قادم|^قريب|^مجاني|^free$|^اقرب|^ضايل|^مدفوع", Plain) &&
                 !Kinds.Any(kind => kind.Words.IsMatch(word))).Select(word => Regex.Replace(word, @"^(?:بال|لل|وال|ال)(?=\p{L}{2})", "")).ToArray();
         // "بتصميم" may be a word with a preposition, or a word such as "بايثون" that starts with the same letter.
         bool About(Item item, string word) => Names(item, word) || word.Length > 3 && (word[0] is 'ب' or 'ل' or 'و') && Names(item, word[1..]);
@@ -105,11 +108,11 @@ public sealed class SaeiRecommendations(ApplicationDbContext db)
         // A word of the title says more than a word of the description.
         double Points(Item item) => subjects.Sum(word => About(item, word) ? Has(MurshidAccount.Normalize(item.Title), word) ? 3.0 : 1.0 : 0);
         var free = Regex.IsMatch(normalized, @"مجاني|ببلاش|\bfree\b", Plain);
-        var soon = Regex.IsMatch(normalized, @"متي|امتي|اقرب|الجاي|القادم|when|next", Plain);
+        var soon = Regex.IsMatch(normalized, @"متي|امتي|اقرب|قريب|الجاي|القادم|when|next", Plain);
         var pool = items.Where(item => !free || item.Kind is "job" or "project" || item.Price is null or 0).ToArray();
         var scored = pool.Select(item => (Item: item, Score: Points(item))).ToArray();
         var top = scored.Length == 0 ? 0 : scored.Max(row => row.Score);
-        var found = (subjects.Length == 0 ? pool : scored.Where(row => row.Score > 0 && (subjects.Length == 1 || row.Score >= top - 1)).OrderByDescending(row => row.Score).Select(row => row.Item)).ToArray();
+        var found = (subjects.Length == 0 ? pool : scored.Where(row => row.Score > 0 && (subjects.Length == 1 && !AsksForFigures(normalized) || row.Score >= top - 1)).OrderByDescending(row => row.Score).Select(row => row.Item)).ToArray();
         if (soon) found = found.OrderBy(item => item.Date == null).ThenBy(item => item.Date).ToArray();
         var (one, two, few, many, plural, english) = kinds.Length > 1 ? ("خيار واحد", "خيارين", "خيارات", "خيار", "خيارات", "option") : kinds[0] switch
         {

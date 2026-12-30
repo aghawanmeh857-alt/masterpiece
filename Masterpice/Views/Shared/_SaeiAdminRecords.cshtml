@@ -102,7 +102,7 @@
                             }
                         </td>
                         <td><span class="cell-label">@second</span><bdi>@(string.IsNullOrWhiteSpace(row.Owner) ? "—" : row.Owner)</bdi></td>
-                        <td><span class="cell-label">@third</span><bdi>@(string.IsNullOrWhiteSpace(row.Category) ? "—" : row.Category)</bdi></td>
+                        <td><span class="cell-label">@third</span><bdi>@(string.IsNullOrWhiteSpace(row.Category) ? "—" : Masterpice.AdminLabels.Display("Category", row.Category))</bdi></td>
                         <td><span class="cell-label">الحالة</span>
                             @if (string.IsNullOrWhiteSpace(row.StatusLabel))
                             {

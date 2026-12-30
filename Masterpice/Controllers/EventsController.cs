@@ -63,6 +63,7 @@ public class EventsController : Controller
         ModelState.Remove(nameof(Event.Activities));
         if (eventRecord.Capacity is null or < 1)
             ModelState.AddModelError(nameof(Event.Capacity), "حدّد عدد المقاعد، مقعد واحد على الأقل.");
+        CheckDates(eventRecord, isNew: true);
 
         if (ModelState.IsValid)
         {
@@ -89,6 +90,17 @@ public class EventsController : Controller
             }
         }
         return View(eventRecord);
+    }
+
+    // An event ends after it starts, and a new one is still ahead. Editing a past event stays possible.
+    private void CheckDates(Event record, bool isNew)
+    {
+        if (record.StartsAt == null)
+            ModelState.AddModelError(nameof(Event.StartsAt), "حدّد موعد بداية الفعالية.");
+        else if (isNew && record.StartsAt < Masterpice.OpportunityClock.Now)
+            ModelState.AddModelError(nameof(Event.StartsAt), "موعد البداية مضى. اختر موعدًا قادمًا.");
+        if (record.EndsAt != null && record.EndsAt <= record.StartsAt)
+            ModelState.AddModelError(nameof(Event.EndsAt), "موعد النهاية لازم يكون بعد موعد البداية.");
     }
 
     // GET: Events/Edit/5
@@ -137,6 +149,7 @@ public class EventsController : Controller
         ModelState.Remove(nameof(Event.Activities));
         if (eventRecord.Capacity is null or < 1)
             ModelState.AddModelError(nameof(Event.Capacity), "حدّد عدد المقاعد، مقعد واحد على الأقل.");
+        CheckDates(eventRecord, isNew: false);
 
         if (ModelState.IsValid)
         {

@@ -22,10 +22,10 @@ if (window.OfoqFrontend?.contentFor)
     '2-months': 'شهران',
     '3-months': '3 أشهر',
     '6-months': '6 أشهر',
-    development: 'التطوير',
-    design: 'التصميم',
-    marketing: 'التسويق',
-    career: 'المسار المهني والمجتمع',
+    development: 'برمجة وتطوير',
+    design: 'تصميم',
+    marketing: 'تسويق رقمي',
+    career: 'مهارات مهنية',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',
     remote: 'عن بُعد',
@@ -81,7 +81,7 @@ if (window.OfoqFrontend?.contentFor)
     addFact('المجال', record.category);
 
     if (kind === 'project') {
-      addFact('الميزانية', '$' + record.budget);
+      addFact('الميزانية', record.budget ? '$' + record.budget : 'بالاتفاق');
       addFact(
         'المدة',
         record.weeks === 1

@@ -34,10 +34,10 @@ const pageData = {
     }
 
     const labels = {
-      development: 'التطوير',
-      design: 'التصميم',
-      marketing: 'التسويق',
-      career: 'المسار المهني والمجتمع',
+      development: 'برمجة وتطوير',
+      design: 'تصميم',
+      marketing: 'تسويق رقمي',
+      career: 'مهارات مهنية',
       remote: 'عن بُعد',
       onsite: 'من مقر العمل',
       hybrid: 'هجين'
